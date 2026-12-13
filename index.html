@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- sekka build: 255613 -->
+<!-- sekka build: 255824 -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -2336,7 +2336,12 @@ function drawMascot(x,px,a,id){
   else if(id==='chef'){ px(3,0,10,4,'#ffffff'); px(4,3,8,1,'#e7e0d2'); }
   else if(id==='ninja'){ px(3,1,10,6,hair); px(4,6,8,1,'#f5efe3'); }
   else if(id==='student'){ px(4,2,8,2,hair); px(3,3,2,3,hair); px(11,3,2,3,hair); px(5,11,6,1,shirt); }
-  else { px(3,1,10,4,'#e0d6bd'); px(2,4,12,2,'#bfae8c'); px(5,3,6,1,'#63d2ff'); }
+  else { // pilot: leather cap, goggles pushed up, amber band
+    px(3,0,10,4,'#233140'); px(2,2,12,2,'#1a2635'); px(2,4,12,1,'#0e1a2b');
+    px(5,1,6,1,'#f2a93b');
+    px(4,3,3,2,'#63d2ff'); px(9,3,3,2,'#63d2ff'); px(7,3,2,1,'#2a4258');
+    px(3,1,1,2,'#2e3f52'); px(12,1,1,2,'#2e3f52');
+  }
   if(id==='robot'){ px(5,6,2,2,'#63d2ff'); px(9,6,2,2,'#63d2ff'); }
   else if(id==='ninja'){ }
   else { px(6,7,1,2,'#0e1a2b'); px(9,7,1,2,'#0e1a2b'); }
