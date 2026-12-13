@@ -334,6 +334,10 @@ footer{font-size:12px;line-height:1.9}
 .crewbadge.priv{border-color:var(--rose);color:var(--rose)}
 .chk{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--dim);margin-top:8px;cursor:pointer}
 .chk input{width:16px;height:16px;accent-color:#f2a93b}
+.lenbox{display:flex;flex-direction:column;gap:3px;background:var(--panel2);border:2px solid var(--edge);padding:9px 12px;width:100%}
+.lenbox b{font-family:"Handjet","Tahoma",sans-serif;font-size:26px;color:var(--gold);line-height:1}
+.lenbox span{font-size:11.5px;color:var(--dim)}
+.lenbox em{font-size:11px;color:var(--gold);font-style:normal;opacity:.85}
 .pavc{width:56px;height:56px;image-rendering:pixelated;border:2px solid var(--gold);box-shadow:3px 3px 0 #02060c;flex:0 0 auto}
 .seat.crewseat{flex-direction:column;height:auto;padding-bottom:11px;border-color:var(--gold)}
 .seat.crewseat canvas{width:22px;height:22px}
@@ -877,6 +881,21 @@ function renderScene(x,W,H,o){
     for(let i=0;i<5;i++){const px=((i*200+70-off*1.15)%820+820)%820-70;
       drawPalm(x,px,hz+14,18+(i%2)*6);}
   }
+  // station landmark for the place we are in
+  try{
+    const st=(typeof S!=='undefined'&&S&&S.route)?S.route.stops:null;
+    if(st&&st.length){
+      let si=0; for(let k=0;k<st.length;k++){ if(p>=st[k].f-0.02) si=k; }
+      const a=STATION_ART[st[si].n];
+      if(a){
+        x.save(); x.globalAlpha=0.10; x.fillStyle=a.tint; x.fillRect(0,0,W,hz); x.restore();
+        const f=st[si].f, seg=((si<st.length-1?st[si+1].f:1)-f)||1;
+        const prog=Math.min(1,Math.max(0,(p-f)/seg));
+        const cx=400-prog*820, sc=1.05+0.45*(1-Math.abs(0.5-prog)*2);
+        drawLandmark(x,a.lm,cx,hz+10,sc);
+      }
+    }
+  }catch(e){}
   // ground
   const gy=hz+8;
   if(o.theme==='sea'){
@@ -1010,16 +1029,68 @@ function renderScene(x,W,H,o){
 
 /* ============ app ============ */
 const ROUTES=[
- {id:'asw',from:'القاهرة',to:'أسوان',code:'CAI-ASW',theme:'desert',
+ {id:'asw',from:'القاهرة',to:'أسوان',code:'CAI-ASW',theme:'desert',realMin:80,
   stops:[{n:'القاهرة',f:0},{n:'المنيا',f:.27},{n:'سوهاج',f:.55},{n:'الأقصر',f:.78},{n:'أسوان',f:1}],
   tag:'صحرا ونيل ونخيل'},
- {id:'ssh',from:'القاهرة',to:'شرم الشيخ',code:'CAI-SSH',theme:'sea',
+ {id:'ssh',from:'القاهرة',to:'شرم الشيخ',code:'CAI-SSH',theme:'sea',realMin:60,
   stops:[{n:'القاهرة',f:0},{n:'السويس',f:.35},{n:'سانت كاترين',f:.7},{n:'شرم الشيخ',f:1}],
   tag:'بحر وجبال سينا'},
- {id:'alx',from:'الإسكندرية',to:'القاهرة',code:'ALY-CAI',theme:'coast',
+ {id:'alx',from:'الإسكندرية',to:'القاهرة',code:'ALY-CAI',theme:'coast',realMin:45,
   stops:[{n:'الإسكندرية',f:0},{n:'دمنهور',f:.34},{n:'طنطا',f:.66},{n:'القاهرة',f:1}],
   tag:'ساحل وعمارات'}
 ];
+
+/* ---- per-station landmarks: the famous thing in each place ---- */
+const STATION_ART={
+  'القاهرة':{lm:'pyramids',tint:'#c96a4a'},
+  'المنيا':{lm:'cliffs',tint:'#b07a58'},
+  'سوهاج':{lm:'temple',tint:'#c98a5a'},
+  'الأقصر':{lm:'karnak',tint:'#e0a060'},
+  'أسوان':{lm:'abusimbel',tint:'#d98a5a'},
+  'شرم الشيخ':{lm:'reef',tint:'#63d2ff'},
+  'سانت كاترين':{lm:'mount',tint:'#9a8fb0'},
+  'الإسكندرية':{lm:'lighthouse',tint:'#7fb6d9'},
+  'دمنهور':{lm:'palms',tint:'#8fc07a'},
+  'طنطا':{lm:'domes',tint:'#c9a05a'}
+};
+function drawLandmark(x,kind,cx,by,s){
+  const P=(gx,gy,gw,gh,c)=>{x.fillStyle=c;x.fillRect(Math.round(cx+gx*s),Math.round(by+gy*s),Math.max(1,Math.round(gw*s)),Math.max(1,Math.round(gh*s)));};
+  const tri=(w,h,col,ox)=>{for(let i=0;i<h;i++){const ww=Math.round(w*(1-i/h));P(ox-Math.round(ww/2),-i,ww,1,col);}};
+  if(kind==='pyramids'){
+    tri(46,30,'#c9903f',0); tri(30,20,'#d8a24c',-30); tri(26,17,'#b87a35',30);
+    P(-2,-2,4,2,'#f0d79a'); P(-30,-2,3,2,'#f0d79a');
+  } else if(kind==='cliffs'){
+    P(-60,-34,120,34,'#8a6a4e'); P(-60,-40,46,10,'#9d7b58'); P(10,-38,40,8,'#7d6047');
+    for(let i=0;i<7;i++) P(-52+i*15,-22,5,6,'#2a2118'); P(-60,-6,120,6,'#6f5540');
+  } else if(kind==='temple'){
+    P(-38,-26,20,26,'#d8b477'); P(18,-26,20,26,'#d8b477'); P(-6,-18,12,18,'#8a6a44');
+    P(-40,-30,24,5,'#e8c98c'); P(16,-30,24,5,'#e8c98c');
+    for(let i=0;i<4;i++) P(-14+i*8,-12,3,12,'#b9975f');
+  } else if(kind==='karnak'){
+    P(-44,-24,26,24,'#d9b87c'); P(18,-24,26,24,'#d9b87c'); P(-6,-16,12,16,'#7d5f3c');
+    P(-48,-28,34,5,'#eccf94'); P(14,-28,34,5,'#eccf94');
+    P(-30,-44,5,16,'#e8d9a8'); P(25,-40,4,12,'#e8d9a8');
+    for(let i=0;i<5;i++) P(-16+i*8,-14,3,14,'#c0a06a');
+  } else if(kind==='abusimbel'){
+    P(-52,-40,104,40,'#c08a55'); P(-52,-46,104,8,'#cf9a62');
+    for(let i=0;i<4;i++) P(-40+i*22,-28,12,28,'#8a5a34'); P(-6,-18,12,18,'#3a2418');
+    P(-46,-48,92,4,'#e0b078');
+  } else if(kind==='reef'){
+    P(-60,-4,120,4,'#1c6f8a'); for(let i=0;i<9;i++) P(-56+i*13,-10-(i%3)*4,6,6,'#2fa9b8');
+    P(-40,-24,3,20,'#2b7f4a'); P(30,-20,3,16,'#2b7f4a');
+  } else if(kind==='mount'){
+    tri(70,40,'#6b6480',0); tri(46,26,'#7d7594',-26); P(-2,-3,4,3,'#e8e2f0');
+  } else if(kind==='lighthouse'){
+    P(-8,-46,16,46,'#d8cdb4'); P(-12,-52,24,7,'#e8dcc0'); P(-10,-30,20,3,'#b9a887');
+    P(-2,-58,4,6,'#ffd07a'); P(-70,-6,140,6,'#1e4a6a');
+  } else if(kind==='palms'){
+    for(let i=0;i<5;i++){const ox=-46+i*24; P(ox,-16,3,16,'#2a1d12'); P(ox-6,-22,15,5,'#2b7f4a'); P(ox-3,-26,9,4,'#35915a');}
+  } else {
+    P(-40,-16,80,16,'#c9a05a'); P(-26,-24,18,10,'#d8b06a'); P(2,-28,16,14,'#d8b06a');
+    P(-30,-30,4,6,'#8a6a3a'); P(6,-34,4,6,'#8a6a3a');
+  }
+}
+
 const LINES=[
  'يلا بينا! المذاكرة أسهل مع بعض.',
  '5 دقايق كمان ونعدّي المحطة الجاية.',
@@ -1057,7 +1128,7 @@ function buildRoutes(){
     b.appendChild(meta);
     const len=document.createElement('div'); len.className='len'; len.textContent=r.code; b.appendChild(len);
     b.onclick=()=>{S.route=r;[...wrap.children].forEach(c=>c.classList.remove('sel'));b.classList.add('sel');
-      paintRouteCard(cv,r,true); toast('اتجاه: '+r.from+' → '+r.to);};
+      paintRouteCard(cv,r,true); buildLens(); toast('اتجاه: '+r.from+' → '+r.to+' · '+routeMins(r)+' دقيقة');};
     wrap.appendChild(b);
     paintRouteCard(cv,r,i===0);
   });
@@ -1079,14 +1150,14 @@ function paintRouteCard(cv,r,sel){
 /* ---- lengths ---- */
 function buildLens(){
   const wrap=$('#lenRow'); wrap.innerHTML='';
-  [15,25,45].forEach(m=>{
-    const b=document.createElement('button');
-    b.className='btn small'+(m===S.mins?'':' ghost');
-    b.textContent=ar(m)+' دقيقة';
-    b.onclick=()=>{S.mins=m;buildLens();};
-    wrap.appendChild(b);
-  });
+  S.mins=routeMins(S.route);
+  const box=document.createElement('div'); box.className='lenbox';
+  box.innerHTML='<b>'+ar(S.mins)+' دقيقة</b><span>نص وقت الطيران الحقيقي · '+
+    S.route.from+' → '+S.route.to+' ('+ar(S.route.realMin)+' دقيقة طيران)</span>'+
+    '<em>الاستراحة عند المحطات بس · 20 دقيقة كتير على كل محطة</em>';
+  wrap.appendChild(box);
 }
+function routeMins(r){ return Math.round(((r&&r.realMin)||60)/2); }
 /* ---- crew + path ---- */
 function buildCrew(){
   const c=$('#crew'); c.innerHTML='';
