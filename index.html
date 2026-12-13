@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- sekka build: 246458 -->
+<!-- sekka build: 246593 -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -1852,7 +1852,7 @@ function restoreRide(){
   if(!rt) return false;
   S.route=rt; S.mins=r.mins||routeMins(rt);
   if(!(r.el>0) || r.el>=S.mins*60){ clearRide(); return false; }
-  startFlight(); S.started=true; S.running=!!r.run;
+  startFlight(true); S.started=true; S.running=!!r.run;
   if(S.running){ S.clockBase=r.cb||r.el; S.resumedAt=Date.now(); S.elapsed=Math.min(S.mins*60,(S.clockBase)+(Date.now()-(r.at||Date.now()))/1000); }
   else { S.clockBase=r.el; S.resumedAt=0; S.elapsed=r.el; }
   S.p=Math.min(1,S.elapsed/(S.mins*60));
@@ -1860,14 +1860,15 @@ function restoreRide(){
   setView(r.view==='out'?'out':'cabin');
   return true;
 }
-function startFlight(fromRide){
+async function startFlight(fromRide){
   resetFlight(); buildCrew(); setView('cabin'); showScreen('scFlight');
   setTimeout(()=>{drawSceneNow();},30);
-  if(!fromRide){
-    if(RIDE.id && RIDE.joined) syncToRide();
-    else if(RIDE.id && !RIDE.joined) rideJoinServer();
-    else rideStartServer();
-  }
+  if(fromRide) return;
+  // never start a new crew ride before we know whether one is already running
+  try{ await rideRefresh(); }catch(e){}
+  if(RIDE.id && RIDE.joined){ syncToRide(); return; }
+  if(RIDE.id && !RIDE.joined){ rideJoinServer(); return; }
+  rideStartServer();
 }
 function beginStudy(){
   if(S.running)return;
