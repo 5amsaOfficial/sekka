@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- sekka build: 249429 -->
+<!-- sekka build: 250821 -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -1175,33 +1175,57 @@ function drawLandmark(x,kind,cx,by,s){
     P(6,-6,22,6,SD.d); P(4,-9,9,5,SD.m); P(6,-11,5,3,SD.l);
     P(-70,0,26,2,SD.m);
   } else if(kind==='cliffs'){
-    const top=[[-75,26],[-64,36],[-52,40],[-40,38],[-28,46],[-16,44],[-4,50],[8,47],[20,43],[32,45],[44,40],[56,34],[66,30],[75,24]];
+    // Beni Hassan: a steep banded cliff with rock-cut tomb porches
+    const R={lit:'#e2c68f',mid:'#bd9a5c',sh:'#9a7a44',dk:'#75592d',dk2:'#54401f'};
+    P(-75,0,150,3,R.dk2);
+    const top=[[-75,28],[-67,39],[-59,43],[-52,40],[-45,47],[-37,44],[-29,51],[-21,48],[-13,53],[-5,50],[3,54],[11,49],[19,52],[27,46],[35,49],[43,42],[51,45],[59,36],[67,39],[75,31]];
     for(let i=0;i<top.length-1;i++){ const c=top[i], n=top[i+1];
       for(let gx=c[0];gx<n[0];gx++){ const h=Math.round(c[1]+(n[1]-c[1])*(gx-c[0])/Math.max(1,(n[0]-c[0])));
-        P(gx,-h,1,h,'#b8975a'); P(gx,-h,1,2,'#e3c489'); } }
-    P(-52,-34,2,32,'#a3834a'); P(-30,-40,2,38,'#a3834a'); P(-6,-44,2,42,'#a3834a'); P(18,-38,2,36,'#a3834a'); P(40,-34,2,32,'#a3834a');
-    P(-70,-20,44,1,'#9a7a44'); P(8,-26,50,1,'#9a7a44');
-    for(let i=0;i<26;i++){ const gx=-75+i*6, h=5+((i*7)%5); P(gx,-h,6,h,'#9a7a44'); P(gx,-h,6,1,'#b8975a'); }
-    const tomb=(ox,oy,w,h)=>{ P(ox,oy,w,h,'#1e150c'); P(ox+1,oy-2,w-2,2,'#1e150c');
-      P(ox-1,oy-1,w+2,1,'#e3c489'); P(ox-1,oy,1,h+1,'#e3c489');
-      P(ox+2,oy+2,2,h-2,'#3a2a18'); P(ox+w-4,oy+2,2,h-2,'#3a2a18'); };
-    tomb(-44,-28,15,15); tomb(-16,-34,13,13); tomb(24,-24,11,11);
-    P(-44,-2,60,2,'#8f7038');
-    P(-75,0,150,3,'#7d6134'); P(-75,0,150,1,'#5f4a26');
+        P(gx,-h,1,h,R.mid); P(gx,-h,1,2,R.lit);
+        if(h>36) P(gx,-h+2,1,1,R.sh);
+      } }
+    for(let gx=-74;gx<74;gx++){ const d=13+((gx*7)%5); P(gx,-d,1,d,R.sh); }
+    // shade the recessed ledges
+    [[-52,26,26],[-20,20,22],[12,24,28]].forEach(b=>{ for(let y=0;y<4;y++) P(b[0],-b[1]-y,b[2],1,R.dk); });
+    [[-58,30],[-41,26],[-24,32],[-9,24],[7,30],[22,22],[38,28],[53,20]].forEach(c=>{
+      for(let y=0;y<c[1];y++){ if((y+c[0])%11<7) P(c[0],-c[1]+y-4,1,1,R.dk); }
+    });
+    for(let gx=-70;gx<64;gx++){ if((gx%13)<9) P(gx,-24,1,1,R.dk); }
+    for(let gx=-64;gx<70;gx++){ if(((gx+5)%17)<11) P(gx,-13,1,1,R.dk); }
+    const tomb=(ox,oy,w,h)=>{
+      P(ox-2,oy-3,w+4,3,R.lit);
+      P(ox-2,oy-1,w+4,1,R.dk);
+      P(ox,oy,w,h,'#1b120a');
+      P(ox+1,oy-3,Math.max(1,w-2),3,'#1b120a');
+      P(ox-2,oy,w+4,1,'#1b120a');
+      P(ox-2,oy-3,2,h+3,R.lit); P(ox+w,oy-3,2,h+3,R.sh);
+      P(ox+2,oy+1,1,h-1,'#3b2a13'); P(ox+w-3,oy+1,1,h-1,'#3b2a13');
+      P(ox-3,oy+h,w+6,2,R.dk);
+    };
+    tomb(-54,-25,13,12); tomb(-29,-33,12,11); tomb(-4,-37,13,12); tomb(23,-28,11,10);
+    for(let i=0;i<15;i++){ const gx=-74+i*10, h=4+((i*5)%5); P(gx,-h,10,h,R.sh); P(gx,-h,10,1,R.mid); }
+    P(-75,0,150,2,R.dk2);
   } else if(kind==='temple'){
+    // Abydos: the long temple of Seti I — colonnade behind a low wall, one doorway, two flagpoles
     P(-75,0,150,2,SD.s);
-    P(-58,-40,34,40,SN.m); P(24,-40,34,40,SN.m);
-    P(-58,-40,34,3,SN.l); P(24,-40,34,3,SN.l);
-    P(-58,-37,34,2,SN.d); P(24,-37,34,2,SN.d);
-    P(-24,-36,48,36,'#17110b'); P(-24,-36,48,4,SN.d);
-    P(-18,-32,36,32,'#0f0a06'); P(-18,-32,36,2,'#f2a93b');
-    for(let i=0;i<3;i++){ const ox=-13+i*10; P(ox,-22,5,22,'#8f6a3a'); P(ox,-22,1,22,'#5f4526'); P(ox,-24,5,2,'#c9a866'); }
-    P(-60,-43,120,3,'#f0e6cd'); P(-60,-45,120,2,'#f2a93b');
-    for(let i=0;i<7;i++){ const ox=-52+i*17; P(ox,-13,8,13,SN.l); P(ox,-13,1,13,SN.d); P(ox,-16,8,3,SN.m); }
-    P(-62,-2,124,2,SN.d);
-    for(let i=0;i<5;i++){ const ox=-60+i*9; P(ox,-5,7,5,SD.d); P(ox,-8,4,3,'#b8975a'); }
-    P(-66,-58,2,16,SN.d); P(-67,-60,4,3,'#f2a93b');
-    P(64,-56,2,14,SN.d); P(63,-58,4,3,'#f2a93b');
+    // enclosure wall
+    P(-62,-14,124,14,SN.d); P(-62,-14,124,2,SN.m); P(-62,-16,124,2,SN.l);
+    // main hall
+    P(-34,-44,68,30,SN.m); P(-34,-44,68,3,SN.l); P(-34,-17,68,3,SN.d);
+    // cornice
+    P(-37,-47,74,3,SN.l); P(-37,-44,74,1,SN.d);
+    // colonnade: seven thick columns
+    for(let i=0;i<7;i++){ const ox=-31+i*9;
+      P(ox,-40,7,23,SN.l); P(ox+5,-40,2,23,SN.d); P(ox,-42,7,2,SN.l); }
+    // central doorway with a lintel
+    P(-7,-38,14,21,'#17110b'); P(-7,-39,14,2,SN.d); P(-4,-35,8,1,'#f2a93b');
+    // steps in front of the door
+    P(-10,-9,20,3,SN.d); P(-12,-6,24,3,SN.m); P(-14,-3,28,3,SN.d);
+    // two flagpoles with pennants
+    P(-46,-56,2,42,SN.d); P(-48,-58,6,3,'#f2a93b'); P(-46,-55,1,4,'#f2a93b');
+    P(44,-54,2,40,SN.d); P(42,-56,6,3,'#f2a93b'); P(45,-53,1,4,'#f2a93b');
+    // sand drifts at the base
+    for(let i=0;i<9;i++){ const ox=-70+i*17; P(ox,-3,14,3,SD.d); P(ox+2,-5,10,2,'#b8975a'); }
   } else if(kind==='karnak'){
     P(-75,0,150,2,SD.s);
     const pylon=(ox)=>{ for(let r=0;r<50;r++){ const w=Math.round(24+12*r/49); const x0=ox-Math.round(w/2);
@@ -1914,7 +1938,10 @@ function pauseStudy(){
     const st=nearestStop();
     if(!st){ toast('الاستراحة عند المحطات بس — أقرب محطة لسه بعيدة'); return; }
     S.onBreak=true; S.breakUntil=Date.now()+20*60000; S.breakStop=st.n;
-    try{ if(AUTH.token) rpc('sekka_ride_break',{p_token:AUTH.token,p_stop:st.n,p_minutes:20}); }catch(e){}
+    // share the break with the crew; if the server function is not there yet, the break stays local (old behaviour)
+    if(AUTH.token){ Promise.resolve().then(()=>rpc('sekka_ride_break',{p_token:AUTH.token,p_stop:st.n,p_minutes:20}))
+      .then(r=>{ if(r&&r.ride){ RIDE.breakStop=r.ride.break_stop||st.n; RIDE.breakUntil=new Date(r.ride.break_until).getTime()||S.breakUntil; broadcastRide(); } })
+      .catch(()=>{}); }
     S.running=false; if(S.resumedAt){ S.elapsed=Math.min(S.mins*60,(S.clockBase||0)+(Date.now()-S.resumedAt)/1000); }
     S.resumedAt=0; S.clockBase=S.elapsed;
     saveRide(); broadcastRide(); $('#startBtn').disabled=false; $('#pauseBtn').disabled=true;
@@ -2009,7 +2036,8 @@ function loop(now){
   if(S.onBreak){
     const left=Math.round((S.breakUntil-Date.now())/1000);
     if(left<=0){ S.onBreak=false; S.breakUntil=0;
-      try{ if(AUTH.token) rpc('sekka_ride_resume',{p_token:AUTH.token}); }catch(e){}
+      if(AUTH.token){ Promise.resolve().then(()=>rpc('sekka_ride_resume',{p_token:AUTH.token}))
+        .then(()=>{ RIDE.breakStop=''; RIDE.breakUntil=0; broadcastRide(); }).catch(()=>{}); }
       beginStudy(); toast('خلصت الاستراحة — يلا نكمّل'); }
     else if(left%5===0){ const b=$('#bubble'); if(b&&b.textContent.indexOf('استراحة')===0) b.textContent='استراحة عند '+(S.breakStop||'المحطة')+' — فاضل '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0'); }
   }
