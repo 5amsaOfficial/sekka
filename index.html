@@ -93,16 +93,13 @@ body::before{
 .stage canvas#scene,.stage canvas#cabin{display:block;width:100%;height:auto;image-rendering:pixelated}
 .stage[data-view="cabin"] canvas#scene{display:none}
 .stage[data-view="out"] canvas#cabin{display:none}
-.stage[data-view="cabin"] .pathbar,.stage[data-view="cabin"] .crew,.stage[data-view="cabin"] .pilot{display:none}
+.stage[data-view="cabin"] .crew,.stage[data-view="cabin"] .pilot{display:none}
 .viewbtn{
   position:absolute;bottom:10px;left:10px;z-index:6;font:inherit;font-size:11.5px;font-weight:800;
   color:var(--cream);background:rgba(14,26,43,.82);border:2px solid var(--edge2);padding:6px 10px;cursor:pointer;
   box-shadow:3px 3px 0 #02060c;display:flex;align-items:center;gap:6px
 }
 .viewbtn:hover{border-color:var(--gold);color:var(--gold)}
-.stage[data-view="cabin"] .viewbtn{bottom:12px;left:12px}
-.stage[data-view="out"] .viewbtn{top:50%;bottom:auto;right:12px;left:auto;transform:translateY(-50%)}
-.stage[data-view="cabin"] .bubble{top:56px;bottom:auto;left:12px;max-width:240px}
 .hud-top{position:absolute;top:9px;left:9px;right:9px;display:flex;justify-content:space-between;align-items:flex-start;gap:9px;pointer-events:none}
 .hud-box{background:rgba(14,26,43,.8);border:2px solid var(--edge2);padding:5px 9px;font-size:10.5px;color:var(--dim);line-height:1.5}
 .hud-box b{display:block;font-size:13.5px;color:var(--cream);font-weight:800}
@@ -113,14 +110,12 @@ body::before{
 .seat{width:32px;height:32px;border:2px solid var(--edge2);background:rgba(14,26,43,.8);display:grid;place-items:center;position:relative}
 .seat canvas{image-rendering:pixelated;width:22px;height:22px}
 .seat.lock::after{content:"قريباً";position:absolute;bottom:-14px;right:50%;transform:translateX(50%);font-size:8px;color:var(--dim);white-space:nowrap}
-.bubble{position:absolute;bottom:74px;left:12px;max-width:250px;background:rgba(255,233,199,.97);color:#14212f;
-  border:2px solid #1a2f44;padding:7px 10px;font-size:12px;font-weight:700;line-height:1.65;
-  box-shadow:3px 3px 0 rgba(0,0,0,.5);transition:opacity .2s}
-.bubble::after{content:"";position:absolute;bottom:-7px;right:24px;width:11px;height:11px;
-  background:rgba(255,233,199,.97);border-right:2px solid #1a2f44;border-bottom:2px solid #1a2f44;transform:rotate(45deg)}
+.bubble{position:relative;background:rgba(255,233,199,.97);color:#14212f;
+  border:2px solid #1a2f44;padding:6px 9px;font-size:11.5px;font-weight:700;line-height:1.55;
+  box-shadow:3px 3px 0 rgba(0,0,0,.5);margin-bottom:9px;transition:opacity .2s}
 .pilot{position:absolute;bottom:16px;right:12px;width:48px;height:48px;image-rendering:pixelated}
-.pathbar{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(rgba(14,26,43,0),rgba(14,26,43,.74) 26%,rgba(14,26,43,.97) 58%);padding:30px 16px 26px}
-.path{position:relative;height:26px;direction:ltr}
+.pathbar{position:relative;margin-top:10px;background:var(--panel);border:2px solid var(--edge);box-shadow:4px 4px 0 #02060c;padding:10px 16px 24px}
+.path{position:relative;height:26px;direction:ltr;margin:0 16px}
 .rail{position:absolute;top:11px;left:0;right:0;height:3px;background:repeating-linear-gradient(90deg,var(--edge2) 0 6px,transparent 6px 12px)}
 .railfill{position:absolute;top:11px;left:0;height:3px;background:var(--gold);box-shadow:0 0 10px rgba(255,196,92,.7);transition:width .3s linear}
 .stop{position:absolute;top:5px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
@@ -129,6 +124,8 @@ body::before{
 .stop .nm{position:absolute;top:14px;font-size:10.5px;color:#a9c3dc;white-space:nowrap;font-weight:600;text-shadow:1.5px 1.5px 0 rgba(5,12,21,.9)}
 .stop.done .nm{color:var(--cream)}
 .planemk{position:absolute;top:1px;width:34px;height:18px;transform:translateX(-50%);transition:left .3s linear;image-rendering:pixelated;filter:drop-shadow(0 2px 0 rgba(2,6,12,.55))}
+.tb2{flex-basis:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.tb2 .btn{width:100%}
 .controls{display:grid;grid-template-columns:1fr 210px;gap:10px;margin-top:11px;align-items:stretch}
 .timerbox{display:flex;align-items:center;gap:12px;background:var(--panel);border:2px solid var(--edge);padding:9px 12px;box-shadow:4px 4px 0 #02060c;flex-wrap:wrap}
 .timerbox .lbl{font-size:10.5px;color:var(--dim);line-height:1.6}
@@ -168,8 +165,6 @@ footer{font-size:10.5px;color:#5f758c;text-align:center;line-height:1.9;margin-t
   .hud-box{font-size:8px;padding:3px 5px;line-height:1.4}
   .hud-box b{font-size:10.5px}
   .stage[data-view="cabin"] .bubble{bottom:4px;top:auto;left:6px;right:72px;max-width:none;font-size:9px;padding:3px 6px;line-height:1.4}
-  .stage[data-view="cabin"] .viewbtn{bottom:4px;right:4px;left:auto;font-size:8.5px;padding:3px 6px}
-  .stage[data-view="out"] .viewbtn{top:auto;bottom:52px;left:auto;right:6px;transform:none;font-size:8.5px;padding:3px 6px}
   .crew{display:none}
   .stop .nm{font-size:9px}
 }
@@ -192,7 +187,6 @@ body{font-size:15px;line-height:1.55}
 .btn{font-size:17.5px;line-height:1.35}
 .btn.small{font-size:15px;padding:9px 14px}
 .btnrow{gap:9px}
-.viewbtn{font-size:12.5px;padding:6px 10px}
 .hud-box{font-size:12.5px;line-height:1.6;padding:6px 10px}
 .hud-box b{font-size:16px}
 .clock{font-family:"Handjet",ui-monospace,monospace;font-size:26.5px;line-height:1.1}
@@ -239,7 +233,6 @@ footer{font-size:12px;line-height:1.9}
   .clock small{font-size:9.5px;letter-spacing:1px}
   .bubble,.stage[data-view="cabin"] .bubble{font-size:11.5px;line-height:1.6;max-width:200px;padding:6px 8px}
   .stage[data-view="cabin"] .bubble{right:134px;max-width:none}
-  .stage[data-view="cabin"] .viewbtn,.stage[data-view="out"] .viewbtn{font-size:11px;padding:5px 8px}
   .stop .nm{font-size:11px}
   .timerbox .lbl{font-size:11.5px}
   .timerbox .lbl b{font-size:14px}
@@ -270,6 +263,9 @@ footer{font-size:12px;line-height:1.9}
   .stop .nm{font-size:12px}}
 .bubble{background:rgba(245,239,227,.97);color:#0e1a2b;border-color:#2a4258}
 .bubble::after{background:rgba(245,239,227,.97);border-color:#2a4258}
+.pathbar .bubble{position:relative;top:auto;left:auto;right:auto;bottom:auto;max-width:none;width:auto;
+  margin:0 0 10px;font-size:11.5px;line-height:1.55;padding:6px 9px}
+.pathbar .bubble::after{display:none}
 .mode .tag{background:#1b2e45}
 .mini .led{background:#2a4258}
 .btn{box-shadow:0 5px 0 #8a5a12,0 5px 0 2px #02060c}
@@ -398,18 +394,19 @@ footer{font-size:12px;line-height:1.9}
 
   <section class="screen" id="scFlight">
     <div class="stage">
-      <canvas id="scene" width="480" height="270"></canvas>
+      <canvas id="scene" width="480" height="320"></canvas>
       <canvas id="cabin" width="480" height="270"></canvas>
       <div class="scan"></div>
-      <button class="viewbtn" id="viewBtn">شوف الرحلة من بره</button>
       <div class="hud-top">
         <div class="hud-box"><b id="hudRoute">القاهرة → أسوان</b><span id="hudStage">على المدرج</span></div>
         <div class="hud-box"><small>الوقت</small><div class="clock" id="clock">25:00</div></div>
       </div>
       <div class="crew" id="crew"></div>
-      <div class="bubble" id="bubble">يلا بينا! هنذاكر مع بعض لحد ما نوصل.</div>
       <canvas class="pilot" id="pilotCv" width="24" height="24"></canvas>
-      <div class="pathbar"><div class="path" id="path"></div></div>
+    </div>
+    <div class="pathbar">
+      <div class="bubble" id="bubble">يلا بينا! هنذاكر مع بعض لحد ما نوصل.</div>
+      <div class="path" id="path"></div>
     </div>
 
     <div class="controls">
@@ -418,7 +415,10 @@ footer{font-size:12px;line-height:1.9}
         <div class="btnrow" style="margin-inline-start:auto">
           <button class="btn small" id="startBtn">ابدأ المذاكرة ▶</button>
           <button class="btn ghost small" id="pauseBtn" disabled>وقفة</button>
+        </div>
+        <div class="btnrow tb2">
           <button class="btn ghost small" id="landBtn">هبط بيا</button>
+          <button class="btn ghost small" id="viewBtn">شوف الرحلة من بره</button>
         </div>
       </div>
       <div style="display:flex;flex-direction:column;gap:8px">
@@ -885,14 +885,20 @@ function renderScene(x,W,H,o){
   try{
     const st=(typeof S!=='undefined'&&S&&S.route)?S.route.stops:null;
     if(st&&st.length){
-      let si=0; for(let k=0;k<st.length;k++){ if(p>=st[k].f-0.02) si=k; }
+      const ns=st.length;
+      let kk=ns-2; for(let i=0;i<ns-1;i++){ if(p<st[i+1].f){ kk=i; break; } }
+      const f0=st[kk].f, f1=st[kk+1].f;
+      const q=Math.min(1,Math.max(0,(p-f0)/((f1-f0)||1)));
+      const si = q<0.5 ? kk : kk+1;
       const a=STATION_ART[st[si].n];
       if(a){
-        x.save(); x.globalAlpha=0.10; x.fillStyle=a.tint; x.fillRect(0,0,W,hz); x.restore();
-        const f=st[si].f, seg=((si<st.length-1?st[si+1].f:1)-f)||1;
-        const prog=Math.min(1,Math.max(0,(p-f)/seg));
-        const cx=400-prog*820, sc=1.05+0.45*(1-Math.abs(0.5-prog)*2);
-        drawLandmark(x,a.lm,cx,hz+10,sc);
+        x.save(); x.globalAlpha=0.12; x.fillStyle=a.tint; x.fillRect(0,0,W,hz); x.restore();
+        const prog = q<0.5 ? 1-2*q : 2*q-1;
+        const cx=372-prog*35;
+        const sc=1.25+0.45*prog;
+        const base=hz-4;
+        drawStationExtras(x,a.lm,cx,base,sc,hz,t);
+        drawLandmark(x,a.lm,cx,base,sc);
       }
     }
   }catch(e){}
@@ -1053,41 +1059,81 @@ const STATION_ART={
   'دمنهور':{lm:'palms',tint:'#8fc07a'},
   'طنطا':{lm:'domes',tint:'#c9a05a'}
 };
+
+function drawStationExtras(x,kind,cx,by,s,hz,t){
+  const P=(gx,gy,gw,gh,c)=>{x.fillStyle=c;x.fillRect(Math.round(cx+gx*s),Math.round(by+gy*s),Math.max(1,Math.round(gw*s)),Math.max(1,Math.round(gh*s)));};
+  if(kind==='karnak'){
+    for(let i=0;i<5;i++){const ox=-92+i*46; P(ox,-14,4,14,'#2a1d12'); P(ox-9,-21,22,6,'#2b7f4a'); P(ox-5,-26,13,5,'#35915a');}
+    P(-120,-2,240,3,'#1d4a63');
+  } else if(kind==='abusimbel'){
+    P(-130,-3,260,4,'#1b4a66');
+    P(-70,-9,26,4,'#0e1a2b'); P(-60,-22,2,14,'#0e1a2b'); P(-52,-24,12,10,'#f5efe3'); P(-49,-22,6,7,'#f2a93b');
+    P(70,-7,20,3,'#0e1a2b'); P(78,-18,2,12,'#0e1a2b'); P(80,-20,9,8,'#f5efe3');
+    for(let i=0;i<7;i++) P(-140+i*44,-5-(i%2)*2,10,2,'#2a4a63');
+  } else if(kind==='cliffs'){
+    for(let i=0;i<4;i++){const ox=-96+i*64; P(ox,-10,3,10,'#2a1d12'); P(ox-7,-16,17,5,'#2b7f4a');}
+    P(-130,-2,260,3,'#1d4a63');
+  } else if(kind==='pyramids'){
+    P(-130,-2,260,3,'#1d4a63');
+    for(let i=0;i<5;i++){const ox=-100+i*50; P(ox,-9,3,9,'#2a1d12'); P(ox-6,-14,15,4,'#2b7f4a');}
+  } else if(kind==='temple'){
+    P(-120,-2,240,3,'#1d4a63');
+    for(let i=0;i<4;i++){const ox=-84+i*56; P(ox,-9,3,9,'#2a1d12'); P(ox-6,-14,15,4,'#2b7f4a');}
+  }
+}
 function drawLandmark(x,kind,cx,by,s){
   const P=(gx,gy,gw,gh,c)=>{x.fillStyle=c;x.fillRect(Math.round(cx+gx*s),Math.round(by+gy*s),Math.max(1,Math.round(gw*s)),Math.max(1,Math.round(gh*s)));};
-  const tri=(w,h,col,ox)=>{for(let i=0;i<h;i++){const ww=Math.round(w*(1-i/h));P(ox-Math.round(ww/2),-i,ww,1,col);}};
+  const tri=(w,h,c1,c2,ox)=>{for(let i=0;i<h;i++){const ww=Math.round(w*(1-i/h));const lw=Math.max(1,Math.round(ww*0.55));P(ox-Math.round(ww/2),-i,lw,1,c1);P(ox-Math.round(ww/2)+lw,-i,Math.max(1,ww-lw),1,c2);}};
   if(kind==='pyramids'){
-    tri(46,30,'#c9903f',0); tri(30,20,'#d8a24c',-30); tri(26,17,'#b87a35',30);
-    P(-2,-2,4,2,'#f0d79a'); P(-30,-2,3,2,'#f0d79a');
+    tri(52,34,'#d9a94f','#a97a2c',14); tri(34,22,'#e0b25a','#b08232',-26); tri(28,18,'#cf9c45','#9d7028',38);
+    P(-2,-1,6,1,'#f2d79a'); P(12,-2,4,2,'#f2d79a');
+    P(-40,-5,10,5,'#3a2a1c'); P(-38,-7,6,3,'#4a3624');  // sphinx
   } else if(kind==='cliffs'){
-    P(-60,-34,120,34,'#8a6a4e'); P(-60,-40,46,10,'#9d7b58'); P(10,-38,40,8,'#7d6047');
-    for(let i=0;i<7;i++) P(-52+i*15,-22,5,6,'#2a2118'); P(-60,-6,120,6,'#6f5540');
+    const hh=[24,30,21,34,26,31,22,28];
+    for(let i=0;i<8;i++){
+      const bx=-64+i*16, h0=hh[i];
+      P(bx,-h0,16,h0,(i%2)?'#a67e56':'#96704a');
+      P(bx,-h0,16,2,'#c8a074');
+      P(bx+3,-h0+5,10,2,'#7d5c3c');
+    }
+    P(-64,-7,128,7,'#6f5236');
+    for(let i=0;i<5;i++){P(-50+i*26,-19,7,9,'#1e1710');P(-48+i*26,-17,3,5,'#3a2a1c');}
   } else if(kind==='temple'){
-    P(-38,-26,20,26,'#d8b477'); P(18,-26,20,26,'#d8b477'); P(-6,-18,12,18,'#8a6a44');
-    P(-40,-30,24,5,'#e8c98c'); P(16,-30,24,5,'#e8c98c');
-    for(let i=0;i<4;i++) P(-14+i*8,-12,3,12,'#b9975f');
+    P(-46,-28,22,28,'#e0bd80'); P(24,-28,22,28,'#e0bd80');
+    P(-46,-31,22,4,'#f0d196'); P(24,-31,22,4,'#f0d196');
+    P(-10,-20,20,20,'#8a6a44'); P(-8,-18,16,18,'#3a2a1c');
+    for(let i=0;i<5;i++) P(-20+i*9,-10,4,10,'#c9a468');
+    P(-46,-28,6,28,'#c9a468'); P(40,-28,6,28,'#c9a468');
   } else if(kind==='karnak'){
-    P(-44,-24,26,24,'#d9b87c'); P(18,-24,26,24,'#d9b87c'); P(-6,-16,12,16,'#7d5f3c');
-    P(-48,-28,34,5,'#eccf94'); P(14,-28,34,5,'#eccf94');
-    P(-30,-44,5,16,'#e8d9a8'); P(25,-40,4,12,'#e8d9a8');
-    for(let i=0;i<5;i++) P(-16+i*8,-14,3,14,'#c0a06a');
+    P(-52,-26,26,26,'#e6c48a'); P(26,-26,26,26,'#e6c48a');
+    P(-52,-30,26,5,'#f4d7a0'); P(26,-30,26,5,'#f4d7a0');
+    P(-9,-18,18,18,'#7a5a38'); P(-7,-16,14,16,'#2f2116');
+    P(-34,-44,6,18,'#f0e0b0'); P(-33,-42,4,14,'#f7edc8');
+    P(28,-40,5,14,'#f0e0b0'); P(29,-38,3,11,'#f7edc8');
+    for(let i=0;i<6;i++) P(-24+i*9,-12,4,12,'#cfae74');
+    P(-52,-26,5,26,'#cfae74'); P(47,-26,5,26,'#cfae74');
   } else if(kind==='abusimbel'){
-    P(-52,-40,104,40,'#c08a55'); P(-52,-46,104,8,'#cf9a62');
-    for(let i=0;i<4;i++) P(-40+i*22,-28,12,28,'#8a5a34'); P(-6,-18,12,18,'#3a2418');
-    P(-46,-48,92,4,'#e0b078');
+    P(-56,-40,112,40,'#c99055'); P(-56,-46,112,7,'#d9a566'); P(-56,-8,112,8,'#a9743f');
+    for(let i=0;i<4;i++){const ox=-44+i*24;
+      P(ox,-30,14,30,'#8f5f34'); P(ox+2,-26,10,26,'#a9743f');
+      P(ox+3,-34,8,8,'#b07a45'); P(ox+4,-32,6,4,'#c99055');
+      P(ox+4,-20,6,10,'#7a4f2a');
+    }
+    P(-7,-20,14,20,'#2f2116'); P(-5,-18,10,18,'#4a3320');
+    P(-6,-46,12,5,'#f2c14e');
   } else if(kind==='reef'){
-    P(-60,-4,120,4,'#1c6f8a'); for(let i=0;i<9;i++) P(-56+i*13,-10-(i%3)*4,6,6,'#2fa9b8');
-    P(-40,-24,3,20,'#2b7f4a'); P(30,-20,3,16,'#2b7f4a');
+    P(-64,-4,128,4,'#1c6f8a'); for(let i=0;i<9;i++) P(-58+i*13,-11-(i%3)*4,6,6,'#2fa9b8');
+    P(-42,-26,3,22,'#2b7f4a'); P(32,-22,3,18,'#2b7f4a');
   } else if(kind==='mount'){
-    tri(70,40,'#6b6480',0); tri(46,26,'#7d7594',-26); P(-2,-3,4,3,'#e8e2f0');
+    tri(74,42,'#7b7494','#635d7a',0); tri(48,26,'#8a83a2','#6f6988',-28); P(-2,-4,4,3,'#efeaf6');
   } else if(kind==='lighthouse'){
-    P(-8,-46,16,46,'#d8cdb4'); P(-12,-52,24,7,'#e8dcc0'); P(-10,-30,20,3,'#b9a887');
-    P(-2,-58,4,6,'#ffd07a'); P(-70,-6,140,6,'#1e4a6a');
+    P(-9,-48,18,48,'#e0d6bd'); P(-13,-55,26,7,'#f0e6cd'); P(-11,-32,22,3,'#bfae8c');
+    P(-2,-62,4,7,'#ffd07a'); P(-72,-6,144,6,'#1e4a6a');
   } else if(kind==='palms'){
-    for(let i=0;i<5;i++){const ox=-46+i*24; P(ox,-16,3,16,'#2a1d12'); P(ox-6,-22,15,5,'#2b7f4a'); P(ox-3,-26,9,4,'#35915a');}
+    for(let i=0;i<5;i++){const ox=-48+i*24; P(ox,-16,3,16,'#2a1d12'); P(ox-6,-22,15,5,'#2b7f4a'); P(ox-3,-26,9,4,'#35915a');}
   } else {
-    P(-40,-16,80,16,'#c9a05a'); P(-26,-24,18,10,'#d8b06a'); P(2,-28,16,14,'#d8b06a');
-    P(-30,-30,4,6,'#8a6a3a'); P(6,-34,4,6,'#8a6a3a');
+    P(-42,-16,84,16,'#c9a05a'); P(-28,-24,18,10,'#d8b06a'); P(2,-28,16,14,'#d8b06a');
+    P(-32,-30,4,6,'#8a6a3a'); P(6,-34,4,6,'#8a6a3a');
   }
 }
 
@@ -1584,7 +1630,7 @@ function updateHud(){
 const sceneCv=$('#scene'), scx=sceneCv.getContext('2d');
 scx.imageSmoothingEnabled=false;
 function drawSceneNow(){
-  renderScene(scx,480,270,{p:S.p,t:S.t,theme:S.route.theme,horizon:168,plane:true});
+  renderScene(scx,480,320,{p:S.p,t:S.t,theme:S.route.theme,horizon:196,plane:true});
 }
 const heroCv=$('#heroCanvas'), hcx=heroCv.getContext('2d');
 hcx.imageSmoothingEnabled=false;
@@ -2005,7 +2051,7 @@ initAuth();
     }
     return _fr.call(this,x,y,w,h);
   };
-  const T=[[document.getElementById('scene'),480,270],[document.getElementById('cabin'),480,270],[document.getElementById('heroCanvas'),480,240],[document.getElementById('authCanvas'),480,180]];
+  const T=[[document.getElementById('scene'),480,320],[document.getElementById('cabin'),480,270],[document.getElementById('heroCanvas'),480,240],[document.getElementById('authCanvas'),480,180]];
   window.__fitCanvases=function(){
     const dpr=Math.min(3,Math.max(2,window.devicePixelRatio||2));
     T.forEach(function(p){
