@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- sekka build: 246593 -->
+<!-- sekka build: 246831 -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -1846,6 +1846,7 @@ function saveRide(){
 }
 function clearRide(){ try{localStorage.removeItem(RKEY);}catch(e){} }
 function restoreRide(){
+  if(RIDE.id && RIDE.joined) return false;
   const r=ls(RKEY,null); if(!r) return false;
   if(Date.now()-(r.at||0) > 8*3600*1000){ clearRide(); return false; }
   const rt=(typeof ROUTES!=='undefined')?ROUTES.find(x=>x.from===r.f&&x.to===r.t):null;
@@ -1986,7 +1987,11 @@ function loop(now){
     else if(left%5===0){ const b=$('#bubble'); if(b&&b.textContent.indexOf('استراحة')===0) b.textContent='استراحة عند '+(S.breakStop||'المحطة')+' — فاضل '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0'); }
   }
   if(S.running){
-    if(S.resumedAt){ S.elapsed=Math.min(S.mins*60,(S.clockBase||0)+(Date.now()-S.resumedAt)/1000); }
+    if(RIDE.id && RIDE.joined && RIDE.startedAt){
+      // a crew ride runs on the server's start time for everyone
+      S.elapsed=Math.min(S.mins*60,(Date.now()-RIDE.startedAt)/1000);
+    }
+    else if(S.resumedAt){ S.elapsed=Math.min(S.mins*60,(S.clockBase||0)+(Date.now()-S.resumedAt)/1000); }
     else { S.elapsed+=dt; }
     S.p=Math.min(1,S.elapsed/(S.mins*60));
     if(!S._sv||S.t-S._sv>2){ S._sv=S.t; saveRide(); }
