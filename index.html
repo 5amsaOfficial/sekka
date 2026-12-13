@@ -408,8 +408,8 @@ footer{font-size:12px;line-height:1.9}
     </div>
 
     <div class="panel" style="margin-top:11px">
-      <h2><span class="bar"></span> مدة المذاكرة</h2>
-      <p class="hint">المؤقت هو اللي بيحرّك الطيارة. كل دقيقة مذاكرة = مسافة حقيقية في الرحلة، والمحطة الجاية أقرب.</p>
+      <h2><span class="bar"></span> مدة الرحلة</h2>
+      <p class="hint">المؤقت هو اللي بيحرّك الطيارة. كل دقيقة في الجو = مسافة حقيقية في الرحلة، والمحطة الجاية أقرب.</p>
       <div class="btnrow" id="lenRow" style="margin-top:9px"></div>
       <div class="ridebar" id="rideBanner">
         <div class="rbm"><div class="rbt"><b>الشلة في رحلة</b><span id="rbLine">—</span></div>
@@ -443,9 +443,9 @@ footer{font-size:12px;line-height:1.9}
 
     <div class="controls">
       <div class="timerbox">
-        <div class="lbl"><b id="sessName">جلسة مذاكرة 25 دقيقة</b>الطيارة بتمشي بالمذاكرة بس</div>
+        <div class="lbl"><b id="sessName">رحلة 25 دقيقة</b>الطيارة بتمشي بالمذاكرة بس</div>
         <div class="btnrow" style="margin-inline-start:auto">
-          <button class="btn small" id="startBtn">ابدأ المذاكرة ▶</button>
+          <button class="btn small" id="startBtn">ابدأ الرحلة ▶</button>
           <button class="btn ghost small" id="pauseBtn" disabled>وقفة</button>
         </div>
         <div class="btnrow tb2">
@@ -468,7 +468,7 @@ footer{font-size:12px;line-height:1.9}
           <div style="font-size:19px;font-weight:900;margin-bottom:3px" id="landTitle">القاهرة → أسوان</div>
           <p class="hint" id="landLine">خلصت رحلة كاملة. الطيارة هبطت والمذاكرة خلصت.</p>
           <div class="row2" style="margin-top:11px">
-            <div class="stat"><span class="n" id="stMins">0</span><span class="t">دقيقة مذاكرة</span></div>
+            <div class="stat"><span class="n" id="stMins">0</span><span class="t">دقيقة في الجو</span></div>
             <div class="stat"><span class="n" id="stTrips">1</span><span class="t">رحلات مكتملة</span></div>
             <div class="stat"><span class="n" id="stStops">0</span><span class="t">محطات عديتها</span></div>
             <div class="stat"><span class="n" id="stStreak">1</span><span class="t">إجمالي دقايقك</span></div>
@@ -519,7 +519,7 @@ footer{font-size:12px;line-height:1.9}
       </div>
       <div class="row2" style="margin-top:10px">
         <div class="stat"><span class="n" id="crewTrips">0</span><span class="t">رحلات الشلة</span></div>
-        <div class="stat"><span class="n" id="crewMins">0</span><span class="t">دقيقة مذاكرة</span></div>
+        <div class="stat"><span class="n" id="crewMins">0</span><span class="t">دقيقة في الجو</span></div>
       </div>
       <div class="sechead">الأعضاء <span id="crewCount" style="color:var(--dim);font-size:11px"></span></div>
       <div id="crewMembers" class="list"></div>
@@ -566,7 +566,7 @@ footer{font-size:12px;line-height:1.9}
       </div>
       <div class="row2">
         <div class="stat"><span class="n" id="pTrips">0</span><span class="t">رحلات مكتملة</span></div>
-        <div class="stat"><span class="n" id="pMins">0</span><span class="t">دقيقة مذاكرة</span></div>
+        <div class="stat"><span class="n" id="pMins">0</span><span class="t">دقيقة في الجو</span></div>
       </div>
       <label class="fld" style="margin-top:12px"><span>الشخصية بتاعتك</span></label>
       <div class="avgrid" id="avGrid"></div>
@@ -579,7 +579,7 @@ footer{font-size:12px;line-height:1.9}
     </div>
   </section>
 
-  <footer>سكة · نسخة تجريبية · المايك والصحاب أونلاين لسه مش شغالين</footer>
+  <footer>سكة · نسخة تجريبية · المايك واللعب مع الصحاب لسه مش متاحين</footer>
 </div>
 <div id="toasts"></div>
 <script>
@@ -1288,14 +1288,14 @@ function drawLandmark(x,kind,cx,by,s){
 }
 
 const LINES=[
- 'يلا بينا! المذاكرة أسهل مع بعض.',
+ 'يلا بينا! الرحلة أحلى مع بعض.',
  '5 دقايق كمان ونعدّي المحطة الجاية.',
  'إنت شغال حلو، كمّل كده.',
- 'فاضل شوية ونهبط. متسيبش المذاكرة دلوقتي!',
+ 'فاضل شوية ونهبط. خلّيك معانا لحد الآخر!',
  'كل دقيقة بتقرّب الطيارة من الأرض.',
  'ركّز في اللي في إيدك وبس، إحنا معاك.',
  'شوف، المحطة جاية في النور هناك.',
- 'أحسن مذاكرة بتحصل وإنت ماشي، مش مستني.'
+ 'أحسن رحلة بتبدأ وإنت ماشي، مش مستني.'
 ];
 const S={route:ROUTES[0],mins:25,running:false,elapsed:0,p:0,landed:false,started:false,
   trips:0,totalMins:0,lineIdx:0,lineAt:0,t:0};
@@ -1796,7 +1796,7 @@ function resetFlight(){
   $('#clock').textContent=fmt(S.mins*60);
   $('#hudRoute').textContent=S.route.from+' → '+S.route.to;
   $('#hudStage').textContent='على المدرج';
-  $('#sessName').textContent='جلسة مذاكرة '+ar(S.mins)+' دقيقة';
+  $('#sessName').textContent='رحلة '+ar(S.mins)+' دقيقة';
   $('#bubble').textContent='يلا بينا! هنذاكر مع بعض لحد ما نوصل.';
   $('#startBtn').disabled=false; $('#pauseBtn').disabled=true;
   buildPath();
@@ -1834,7 +1834,7 @@ function beginStudy(){
   if(S.onBreak){ S.onBreak=false; S.breakUntil=0; }
   S.running=true; S.started=true; saveRide();
   $('#startBtn').disabled=true; $('#pauseBtn').disabled=false;
-  $('#bubble').textContent='بدأنا! سيب الموبايل وذاكر، وأنا هقود.';
+  $('#bubble').textContent='بدأنا! سيب الموبايل واسترخي، وأنا هقود.';
 }
 function nearestStop(){
   let best=null, bd=9;
@@ -1861,7 +1861,7 @@ function land(complete){
     S.trips++; S.totalMins+=S.mins;
     pushTrip(S.mins);
     $('#landTitle').textContent=S.route.from+' → '+S.route.to;
-    $('#landLine').textContent='وصلت بالسلامة. '+ar(S.mins)+' دقيقة مذاكرة متواصلة — الطيارة هبطت والمحطات كلها عدّت.';
+    $('#landLine').textContent='وصلت بالسلامة. '+ar(S.mins)+' دقيقة في الجو من غير توقف — الطيارة هبطت والمحطات كلها عدّت.';
   } else {
     $('#landTitle').textContent='هبوط بدري · '+S.route.from+' → '+S.route.to;
     $('#landLine').textContent='نزلت قبل نهاية الرحلة، فمش هتتحسب رحلة كاملة. المذاكرة اللي عملتها محسوبة.';
@@ -1885,7 +1885,7 @@ function updateHud(){
     d.classList.toggle('done', S.p>=S.route.stops[+d.dataset.i].f-0.001);
   });
   let stage='على المدرج';
-  if(S.p>0.02&&S.p<0.9) stage='في الجو · '+(S.running?'بتذاكر':'واقف');
+  if(S.p>0.02&&S.p<0.9) stage='في الجو · '+(S.running?'ماشية':'واقفة');
   else if(S.p>=0.9&&S.p<1) stage='بتهبط في '+S.route.to;
   else if(S.p>=1) stage='وصلنا';
   if(S.running) stage=S.p<0.02?'بتقلع من '+S.route.from:'بتطير · '+Math.round(S.p*100)+'٪ من الطريق';
