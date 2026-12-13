@@ -2128,7 +2128,7 @@ async function initAuth(){
   const ok=await refreshMe();
   if(!ok) applyUser(null);
   showScreen(ok?'scHome':'scAuth');
-  if(ok){ setNav('scHome'); drawHero(); rideRefresh(); }
+  if(ok){ setNav('scHome'); drawHero(); await loadCrew(); rideRefresh(); }
   drawAuthHero();
   setTimeout(drawAuthHero,320); setTimeout(drawAuthHero,1050);
   addEventListener('resize',()=>{ if($('#scAuth').classList.contains('on')) drawAuthHero(); });
@@ -2426,7 +2426,9 @@ async function rideRefresh(){
   }catch(e){}
 }
 async function rideStartServer(){
-  if(!AUTH.token||!CREW.crew) return;
+  if(!AUTH.token) return;
+  if(!CREW.crew){ try{ await loadCrew(); }catch(e){} }
+  if(!CREW.crew) return;
   try{
     const r=await rpc('sekka_ride_start',{p_token:AUTH.token,p_from:S.route.from,p_to:S.route.to,p_mins:S.mins});
     if(r.error) return; rideApply(r.ride); broadcastRide(); await rideRefresh();
