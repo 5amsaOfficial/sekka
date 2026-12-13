@@ -371,6 +371,14 @@ footer{font-size:12px;line-height:1.9}
 /* --- scene must be clean: no scanlines, no dot grid over the art --- */
 .hero .scan,.stage .scan{display:none !important}
 body::before{opacity:.10}
+
+/* --- caption bar under the scene: nothing overlaps the cabin --- */
+.stagecap{display:flex;align-items:stretch;justify-content:space-between;gap:8px;margin-top:9px}
+.stagecap .hud-top{position:static;inset:auto;display:flex;flex:1 1 auto;justify-content:space-between;align-items:stretch;gap:8px;pointer-events:auto}
+.stagecap .placetag{position:static;inset:auto;display:none;margin:0;box-shadow:none}
+.stagecap .placetag b{font-size:14.5px;letter-spacing:.3px}
+.stagecap .placetag span{font-size:11.5px}
+.hero-tag{font-size:12.5px;letter-spacing:.2px}
 </style>
 </head>
 <body>
@@ -403,7 +411,7 @@ body::before{opacity:.10}
       <canvas id="heroCanvas" width="480" height="240"></canvas>
       <div class="herowm"><b>سكة</b><span>Sekkah</span><em>STUDY WHILE YOU FLY</em></div>
       <div class="scan"></div><div class="vig"></div>
-      <div class="hero-tag">✈️ مود الطيران · النسخة الأولى</div>
+      <div class="hero-tag">✈️ وضع الطيران · النسخة الأولى</div>
     </div>
 
     <div class="panel" style="margin-top:11px">
@@ -434,12 +442,13 @@ body::before{opacity:.10}
       <div class="scan"></div>
       <div class="hud-top">
         <div class="hud-box"><b id="hudRoute">القاهرة → أسوان</b><span id="hudStage">على المدرج</span></div>
-        <div class="hud-box"><small>الوقت</small><div class="clock" id="clock">25:00</div></div>
+        <div class="hud-box"><small>الباقي</small><div class="clock" id="clock">25:00</div></div>
       </div>
       <div class="placetag" id="placeTag"><b></b><span></span></div>
       <div class="crew" id="crew"></div>
       <canvas class="pilot" id="pilotCv" width="24" height="24"></canvas>
     </div>
+    <div class="stagecap" id="stageCap"></div>
     <div class="pathbar">
       <div class="bubble" id="bubble">يلا بينا! هنذاكر مع بعض لحد ما نوصل.</div>
       <div class="path" id="path"></div>
@@ -447,7 +456,7 @@ body::before{opacity:.10}
 
     <div class="controls">
       <div class="timerbox">
-        <div class="lbl"><b id="sessName">رحلة 25 دقيقة</b>الطيارة بتمشي بالمذاكرة بس</div>
+        <div class="lbl"><b id="sessName">رحلة 25 دقيقة</b>الطيارة بتمشي مع الوقت بس</div>
         <div class="btnrow" style="margin-inline-start:auto">
           <button class="btn small" id="startBtn">ابدأ الرحلة ▶</button>
           <button class="btn ghost small" id="pauseBtn" disabled>وقفة</button>
@@ -470,7 +479,7 @@ body::before{opacity:.10}
       <div class="landcard" style="margin-top:9px">
         <div>
           <div style="font-size:19px;font-weight:900;margin-bottom:3px" id="landTitle">القاهرة → أسوان</div>
-          <p class="hint" id="landLine">خلصت رحلة كاملة. الطيارة هبطت والمذاكرة خلصت.</p>
+          <p class="hint" id="landLine">خلصت رحلة كاملة. الطيارة هبطت والرحلة خلصت.</p>
           <div class="row2" style="margin-top:11px">
             <div class="stat"><span class="n" id="stMins">0</span><span class="t">دقيقة في الجو</span></div>
             <div class="stat"><span class="n" id="stTrips">1</span><span class="t">رحلات مكتملة</span></div>
@@ -2131,7 +2140,7 @@ const AVATARS=[
   ['pilot','كابتن','#f0b98a','#233140','#f2a93b','mascot','pilot'],
   ['student','طالب','#e8b48c','#2b1c14','#63d2ff','mascot','student'],
   ['cat','قط','#f5d3a8','#c98b3a','#f5efe3','mascot','cat'],
-  ['fox','تعلب','#ff9a4d','#c9541f','#fff2da','mascot','fox'],
+  ['fox','ثعلب','#ff9a4d','#c9541f','#fff2da','mascot','fox'],
   ['astro','رائد','#dfe9f5','#3e6482','#5fe3c0','mascot','astro'],
   ['chef','شيف','#f0b98a','#233140','#ffffff','mascot','chef'],
   ['ninja','نينجا','#e3c9a6','#16263d','#ff6b8a','mascot','ninja'],
@@ -2245,7 +2254,7 @@ function section(wrap,title,rows,emptyText){
 function renderFriends(){
   const sw=$('#fSearchWrap');
   if(SOC.search.length){
-    section(sw,'نتايج البحث',SOC.search.map(p=>prow(p,[{label:p.rel==='friends'?'صاحبك':(p.rel==='outgoing'?'اتبعت':(p.rel==='incoming'?'وافق':'إضافة')),
+    section(sw,'نتائج البحث',SOC.search.map(p=>prow(p,[{label:p.rel==='friends'?'صاحبك':(p.rel==='outgoing'?'اتبعت':(p.rel==='incoming'?'وافق':'إضافة')),
       fn:()=>quickAdd(p)}])),'');
   } else sw.innerHTML='';
   const reqs=SOC.incoming.map(p=>prow(p,[
@@ -2477,6 +2486,9 @@ if(Q.get('route')){const r=ROUTES.find(r=>r.id===Q.get('route')); if(r)S.route=r
 if(Q.get('mins'))S.mins=+Q.get('mins');
 function boot(){
   paintLogo(); setView('cabin');
+  // the route chip and the place plaque live under the scene, never over the seats
+  const cap=$('#stageCap'), hud=document.querySelector('.stage .hud-top'), pt=$('#placeTag');
+  if(cap&&hud){ cap.appendChild(hud); if(pt) cap.appendChild(pt); }
   if(document.fonts&&document.fonts.ready){document.fonts.ready.then(()=>{try{paintStamp(S.trips);drawHero();}catch(e){}});}
   $('#pilotCv').getContext('2d').drawImage(PILOT,0,0); buildRoutes(); buildLens(); $('#tripsTop').textContent=String(S.trips);
   buildCrew(); resetFlight(); requestAnimationFrame(loop);
