@@ -379,6 +379,9 @@ body::before{opacity:.10}
 .stagecap .placetag b{font-size:14.5px;letter-spacing:.3px}
 .stagecap .placetag span{font-size:11.5px}
 .hero-tag{font-size:12.5px;letter-spacing:.2px}
+
+.ridebar.joined{display:none}
+.ridebar.joined.on{display:flex;border-color:#2f8fa8}
 </style>
 </head>
 <body>
@@ -428,6 +431,12 @@ body::before{opacity:.10}
           <div class="rbav" id="rbAv"></div></div>
         <button class="btn small" id="rideJoinBtn">انضم للرحلة</button>
       </div>
+      <div class="ridebar joined" id="rideJoined">
+        <div class="rbm"><div class="rbt"><b>إنت في الرحلة</b><span id="rjLine">—</span></div>
+          <div class="rbav" id="rjAv"></div></div>
+        <button class="btn small ghost" id="rideLeaveBtn">اطلع من الرحلة</button>
+      </div>
+
       <div class="btnrow" style="margin-top:13px">
         <button class="btn" id="goBtn">اركب الطيارة ✈️</button>
         <span class="hint">3 أصحاب معاك في الرحلة · المايك والصاحب الحقيقي في المرحلة الجاية</span>
@@ -521,6 +530,11 @@ body::before{opacity:.10}
   <section class="screen" id="scCrew">
     <div class="panel" id="crewMine" style="display:none">
       <h2><span class="bar"></span> شلتك</h2>
+      <div class="ridebar joined" id="rideJoined2">
+        <div class="rbm"><div class="rbt"><b>إنت في الرحلة</b><span id="rjLine2">—</span></div>
+          <div class="rbav" id="rjAv2"></div></div>
+        <button class="btn small ghost" id="rideLeaveBtn2">اطلع من الرحلة</button>
+      </div>
       <div class="ridebar" id="rideBanner2">
         <div class="rbm"><div class="rbt"><b>الشلة في رحلة</b><span id="rbLine2">—</span></div>
           <div class="rbav" id="rbAv2"></div></div>
@@ -595,6 +609,7 @@ body::before{opacity:.10}
   <footer>سكة · نسخة تجريبية · المايك واللعب مع الصحاب لسه مش متاحين</footer>
 </div>
 <div id="toasts"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" defer></script>
 <script>
 /* ============ pixel kit ============ */
 const NAME='سكة';
@@ -1826,7 +1841,7 @@ function resetFlight(){
 const RKEY='sekka.ride';
 function saveRide(){
   if(!S.route) return;
-  lsSet(RKEY,{f:S.route.from,t:S.route.to,mins:S.mins,el:S.elapsed,run:S.running,view:S.view,at:Date.now()});
+  lsSet(RKEY,{f:S.route.from,t:S.route.to,mins:S.mins,el:S.elapsed,run:S.running,view:S.view,at:Date.now(),cb:S.clockBase||0,rs:S.resumedAt||0});
 }
 function clearRide(){ try{localStorage.removeItem(RKEY);}catch(e){} }
 function restoreRide(){
@@ -1836,8 +1851,10 @@ function restoreRide(){
   if(!rt) return false;
   S.route=rt; S.mins=r.mins||routeMins(rt);
   if(!(r.el>0) || r.el>=S.mins*60){ clearRide(); return false; }
-  startFlight(); S.elapsed=r.el; S.p=Math.min(1,S.elapsed/(S.mins*60));
-  S.started=true; S.running=!!r.run;
+  startFlight(); S.started=true; S.running=!!r.run;
+  if(S.running){ S.clockBase=r.cb||r.el; S.resumedAt=Date.now(); S.elapsed=Math.min(S.mins*60,(S.clockBase)+(Date.now()-(r.at||Date.now()))/1000); }
+  else { S.clockBase=r.el; S.resumedAt=0; S.elapsed=r.el; }
+  S.p=Math.min(1,S.elapsed/(S.mins*60));
   if(S.running){ $('#startBtn').disabled=true; $('#pauseBtn').disabled=false; }
   setView(r.view==='out'?'out':'cabin');
   return true;
@@ -1854,7 +1871,9 @@ function startFlight(fromRide){
 function beginStudy(){
   if(S.running)return;
   if(S.onBreak){ S.onBreak=false; S.breakUntil=0; }
-  S.running=true; S.started=true; saveRide();
+  S.running=true; S.started=true;
+  S.clockBase=S.elapsed; S.resumedAt=Date.now();
+  saveRide();
   $('#startBtn').disabled=true; $('#pauseBtn').disabled=false;
   $('#bubble').textContent='بدأنا! سيب الموبايل واسترخي، وأنا هقود.';
 }
@@ -1868,15 +1887,20 @@ function pauseStudy(){
     const st=nearestStop();
     if(!st){ toast('الاستراحة عند المحطات بس — أقرب محطة لسه بعيدة'); return; }
     S.onBreak=true; S.breakUntil=Date.now()+20*60000; S.breakStop=st.n;
-    S.running=false; saveRide(); $('#startBtn').disabled=false; $('#pauseBtn').disabled=true;
+    S.running=false; if(S.resumedAt){ S.elapsed=Math.min(S.mins*60,(S.clockBase||0)+(Date.now()-S.resumedAt)/1000); }
+    S.resumedAt=0; S.clockBase=S.elapsed;
+    saveRide(); broadcastRide(); $('#startBtn').disabled=false; $('#pauseBtn').disabled=true;
     $('#bubble').textContent='استراحة عند '+st.n+' — 20 دقيقة على الأكثر، وبعدها الطيارة تكمّل.';
     return;
   }
-  S.running=false; saveRide(); $('#startBtn').disabled=false; $('#pauseBtn').disabled=true;
+  S.running=false; if(S.resumedAt){ S.elapsed=Math.min(S.mins*60,(S.clockBase||0)+(Date.now()-S.resumedAt)/1000); }
+  S.resumedAt=0; S.clockBase=S.elapsed;
+  saveRide(); $('#startBtn').disabled=false; $('#pauseBtn').disabled=true;
   $('#bubble').textContent='وقفة قصيرة. رجّع تركيزك وكمّل.';
 }
 function land(complete){
-  S.running=false; clearRide(); rideEndServer();
+  S.running=false; clearRide(); S.resumedAt=0;
+  if(RIDE.mine) rideEndServer(); else rideLeaveServer();
   const mins=Math.round(S.elapsed/60);
   const passed=S.route.stops.filter(s=>S.p>=s.f-0.001).length;
   if(complete){
@@ -1960,9 +1984,11 @@ function loop(now){
     else if(left%5===0){ const b=$('#bubble'); if(b&&b.textContent.indexOf('استراحة')===0) b.textContent='استراحة عند '+(S.breakStop||'المحطة')+' — فاضل '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0'); }
   }
   if(S.running){
-    S.elapsed+=dt; S.p=Math.min(1,S.elapsed/(S.mins*60));
+    if(S.resumedAt){ S.elapsed=Math.min(S.mins*60,(S.clockBase||0)+(Date.now()-S.resumedAt)/1000); }
+    else { S.elapsed+=dt; }
+    S.p=Math.min(1,S.elapsed/(S.mins*60));
     if(!S._sv||S.t-S._sv>2){ S._sv=S.t; saveRide(); }
-    if(!S._rv||S.t-S._rv>10){ S._rv=S.t; rideRefresh(); }
+    if(!S._rv||S.t-S._rv>25){ S._rv=S.t; rideRefresh(); }
     if(S.p>=1){ land(true); }
   }
   updateHud();
@@ -1971,6 +1997,7 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 /* ---- wiring ---- */
+['#rideLeaveBtn','#rideLeaveBtn2'].forEach(sel=>{ const b=$(sel); if(b) b.onclick=()=>{ rideLeaveServer(); showScreen('scHome'); setNav('scHome'); }; });
 $('#goBtn').onclick=()=>startFlight();
 $('#startBtn').onclick=()=>beginStudy();
 $('#pauseBtn').onclick=()=>pauseStudy();
@@ -2339,13 +2366,24 @@ function rideApply(r){
   if(!r){ RIDE.id=null; RIDE.members=[]; RIDE.count=0; RIDE.joined=false; RIDE.from=''; RIDE.to=''; RIDE.mins=0; RIDE.startedAt=0; RIDE.by=''; }
   else {
     RIDE.id=r.id; RIDE.members=r.members||[]; RIDE.count=(r.count!=null?r.count:RIDE.members.length);
-    RIDE.joined=!!r.joined; RIDE.from=r.from||''; RIDE.to=r.to||''; RIDE.mins=r.mins||0; RIDE.by=r.by||'';
+    RIDE.joined=!!r.joined; RIDE.mine=!!r.mine; RIDE.from=r.from||''; RIDE.to=r.to||''; RIDE.mins=r.mins||0; RIDE.by=r.by||'';
     RIDE.startedAt=r.started_at?new Date(r.started_at).getTime():0;
   }
-  renderRideBanner(); buildCrew();
+  renderRideBanner(); buildCrew(); rideChannel();
 }
 function renderRideBanner(){
+  const inRide = !!(RIDE.id && RIDE.joined);
   const on = !!(RIDE.id && !RIDE.joined);
+  [['#rideJoined','#rjLine','#rjAv'],['#rideJoined2','#rjLine2','#rjAv2']].forEach(([barSel,lineSel,avSel])=>{
+    const bar=document.querySelector(barSel); if(!bar) return;
+    bar.classList.toggle('on',inRide);
+    if(!inRide) return;
+    const left=Math.max(0,RIDE.mins*60-Math.floor((Date.now()-RIDE.startedAt)/1000));
+    const t=document.querySelector(lineSel);
+    if(t) t.textContent=RIDE.from+' → '+RIDE.to+' · '+ar(RIDE.count)+' راكب · فاضل '+fmt(left);
+    const box=document.querySelector(avSel);
+    if(box){ box.innerHTML=''; RIDE.members.slice(0,6).forEach(m=>{ const cv=document.createElement('canvas'); cv.width=20;cv.height=20; drawAvatar(cv,m.avatar,20); cv.title=m.name||m.username; box.appendChild(cv); }); }
+  });
   ['#rideBanner','#rideBanner2'].forEach(sel=>{
     const b=$(sel); if(!b) return;
     b.classList.toggle('on',on);
@@ -2359,15 +2397,39 @@ function renderRideBanner(){
     }
   });
 }
+let SBCH=null, SB=null;
+function rideChannel(){
+  if(SBCH||!CREW.crew||!AUTH.token) return SBCH;
+  try{
+    if(!SB&&window.supabase) SB=window.supabase.createClient('https://tlonjsputkfyeybuwlbo.supabase.co',AKEY);
+    if(!SB) return null;
+    SBCH=SB.channel('sekka-ride-'+CREW.crew.id,{config:{broadcast:{self:false}}})
+      .on('broadcast',{event:'ride'},()=>{ rideRefresh(); })
+      .subscribe();
+  }catch(e){}
+  return SBCH;
+}
+function broadcastRide(){ try{ const c=rideChannel(); if(c) c.send({type:'broadcast',event:'ride',payload:{t:Date.now()}}); }catch(e){} }
+
 async function rideRefresh(){
   if(!AUTH.token) return;
-  try{ const r=await rpc('sekka_ride_me',{p_token:AUTH.token}); if(r.error) return; rideApply(r.ride); }catch(e){}
+  try{
+    const r=await rpc('sekka_ride_me',{p_token:AUTH.token}); if(r.error) return;
+    const wasJoined=!!RIDE.joined;
+    rideApply(r.ride);
+    if(RIDE.id && RIDE.joined && RIDE.startedAt && !wasJoined && !$('#scFlight').classList.contains('on')){
+      startFlight(true); syncToRide();
+    }
+    if(RIDE.id && RIDE.joined && RIDE.startedAt && $('#scFlight').classList.contains('on')){
+      syncToRide();
+    }
+  }catch(e){}
 }
 async function rideStartServer(){
   if(!AUTH.token||!CREW.crew) return;
   try{
     const r=await rpc('sekka_ride_start',{p_token:AUTH.token,p_from:S.route.from,p_to:S.route.to,p_mins:S.mins});
-    if(r.error) return; rideApply(r.ride); await rideRefresh();
+    if(r.error) return; rideApply(r.ride); broadcastRide(); await rideRefresh();
   }catch(e){}
 }
 async function rideJoinServer(){
@@ -2375,14 +2437,20 @@ async function rideJoinServer(){
   try{
     const r=await rpc('sekka_ride_join',{p_token:AUTH.token,p_ride:RIDE.id});
     if(r.error){ toast(r.error==='full'?'الرحلة كملت 10 ركاب':'مش عارف أنضم للرحلة'); return; }
-    rideApply(r.ride); await rideRefresh();
+    rideApply(r.ride); broadcastRide(); await rideRefresh();
     startFlight(true); syncToRide(); toast('انضميت للرحلة ✈️');
   }catch(e){}
+}
+async function rideLeaveServer(){
+  if(!AUTH.token) return;
+  try{ await rpc('sekka_ride_leave',{p_token:AUTH.token}); }catch(e){}
+  rideApply(null); broadcastRide();
+  toast('خرجت من الرحلة');
 }
 async function rideEndServer(){
   if(!AUTH.token) return;
   try{ await rpc('sekka_ride_end',{p_token:AUTH.token}); }catch(e){}
-  rideApply(null);
+  rideApply(null); broadcastRide();
 }
 function syncToRide(){
   if(!RIDE.id||!RIDE.startedAt) return;
