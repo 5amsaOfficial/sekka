@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- sekka build: 246831 -->
+<!-- sekka build: 248207 -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -435,7 +435,7 @@ body::before{opacity:.10}
       <div class="ridebar joined" id="rideJoined">
         <div class="rbm"><div class="rbt"><b>إنت في الرحلة</b><span id="rjLine">—</span></div>
           <div class="rbav" id="rjAv"></div></div>
-        <button class="btn small ghost" id="rideLeaveBtn">اطلع من الرحلة</button>
+        <button class="btn small" id="rideLeaveBtn">اطلع من الرحلة</button>
       </div>
 
       <div class="btnrow" style="margin-top:13px">
@@ -534,7 +534,7 @@ body::before{opacity:.10}
       <div class="ridebar joined" id="rideJoined2">
         <div class="rbm"><div class="rbt"><b>إنت في الرحلة</b><span id="rjLine2">—</span></div>
           <div class="rbav" id="rjAv2"></div></div>
-        <button class="btn small ghost" id="rideLeaveBtn2">اطلع من الرحلة</button>
+        <button class="btn small" id="rideLeaveBtn2">اطلع من الرحلة</button>
       </div>
       <div class="ridebar" id="rideBanner2">
         <div class="rbm"><div class="rbt"><b>الشلة في رحلة</b><span id="rbLine2">—</span></div>
@@ -810,9 +810,7 @@ function paintStamp(trips){
   x.textAlign='left';x.textBaseline='alphabetic';
   x.font='700 15px "Handjet",Tahoma,sans-serif';x.fillStyle=P.gold;
   x.fillText(NAME,10,18);
-  drawText(x,'BOARDING PASS',9,21,1,'#7994af');
   x.drawImage(PLANE,26,32,68,36);
-  drawText(x,'TRIP',12,80,1,P.cream);
   drawText(x,String(trips).padStart(2,'0'),40,74,2,P.gold);
 }
 /* ============ scene renderer ============ */
@@ -1368,18 +1366,43 @@ function buildRoutes(){
   });
 }
 function paintRouteCard(cv,r,sel){
+  // each route card draws the place it is about: its own sky, its own ground, its own landmark
   const x=cv.getContext('2d'); x.imageSmoothingEnabled=false;
-  const g=x.createLinearGradient(0,0,0,72);
-  g.addColorStop(0,'#122a46');g.addColorStop(.55,'#2f5876');g.addColorStop(.85,'#a2623f');g.addColorStop(1,'#f2a93b');
-  x.fillStyle=g;x.fillRect(0,0,160,72);
-  circlePx(x,124,52,9,'#ffd98a');
-  x.fillStyle='#1e3853';
-  for(let px=0;px<160;px++){const v=Math.sin(px*.06)*4+6;x.fillRect(px,60-v,1,20);}
-  x.fillStyle='#0c1722';x.fillRect(0,62,160,10);
-  for(const s of STARS){if(s.y>34)continue;x.fillStyle='rgba(255,244,220,.5)';x.fillRect(Math.round(s.x*.33),Math.round(s.y*.4),1,1);}
-  x.drawImage(PLANE,60,18,44,25);
-  x.fillStyle=sel?'rgba(255,196,92,.9)':'rgba(255,233,199,.55)';
-  for(let i=0;i<6;i++)x.fillRect(96+i*9,44,4,1);
+  const W=cv.width||160, H=cv.height||72;
+  const theme=r.theme;
+  const sky = theme==='sea'   ? ['#08192b','#103049','#1f5d72','#5fa8b3']
+            : theme==='coast' ? ['#0b1730','#1b3352','#3c6480','#b8895f']
+                              : ['#0c1728','#22395a','#7d5646','#e39a55'];
+  const g=x.createLinearGradient(0,0,0,H*0.9);
+  sky.forEach((c,i)=>g.addColorStop(i/(sky.length-1),c));
+  x.fillStyle=g; x.fillRect(0,0,W,H);
+  for(const st of STARS){ if(st.y>26) continue; x.fillStyle='rgba(255,244,220,.40)'; x.fillRect(Math.round(st.x*.33),Math.round(st.y*.40),1,1); }
+  // sun / moon low on the horizon
+  if(theme==='sea'){ circlePx(x,34,50,6,'rgba(255,226,170,.75)'); }
+  else { circlePx(x,126,50,8,'rgba(255,214,130,.85)'); }
+  // ground or water
+  if(theme==='sea'){
+    x.fillStyle='#123a52'; x.fillRect(0,56,W,H-56);
+    x.fillStyle='#2f8fa8'; x.fillRect(0,56,W,1);
+    for(let i=0;i<8;i++){ x.fillStyle='rgba(159,240,244,.5)'; x.fillRect(i*21+4,59,6,1); }
+  } else if(theme==='coast'){
+    x.fillStyle='#0d2036'; x.fillRect(0,58,W,H-58);
+    for(let px=0;px<W;px++){ const v=Math.sin(px*.085)*3+3; x.fillStyle='#1b3552'; x.fillRect(px,58-v,1,16); }
+    x.fillStyle='#0a1826'; x.fillRect(0,66,W,H-66);
+  } else {
+    x.fillStyle='#c08a52'; x.fillRect(0,58,W,H-58);
+    x.fillStyle='#8f5f28'; x.fillRect(0,67,W,H-67);
+    for(let px=0;px<W;px++){ const v=Math.sin(px*.05)*3+2; x.fillStyle='#b07a58'; x.fillRect(px,58-v,1,9); }
+  }
+  // the landmark this route is about (origin for the coast run, destination otherwise)
+  const stop = r.id==='alx' ? r.stops[0].n : r.stops[r.stops.length-1].n;
+  const a = STATION_ART[stop] || {lm:'pyramids'};
+  try{ drawLandmark(x, a.lm, 106, 58, 0.58); }catch(e){}
+  // the plane and its trail
+  if(PLANE && PLANE.width) x.drawImage(PLANE, 22, 16, 42, 24);
+  x.fillStyle=sel?'rgba(255,196,92,.9)':'rgba(255,233,199,.45)';
+  for(let i=0;i<5;i++) x.fillRect(64+i*7,34,3,1);
+  if(sel){ x.strokeStyle='rgba(255,196,92,.9)'; x.lineWidth=2; x.strokeRect(1,1,W-2,H-2); }
 }
 /* ---- lengths ---- */
 function buildLens(){
@@ -1786,7 +1809,7 @@ function renderCabin(x,o){
   x.fillStyle='#0d1824';x.fillRect(416,136,10,3);
   x.fillStyle='#63d2ff';x.fillRect(417,137,3,1);
   x.fillStyle='#f2a93b';x.fillRect(424,130,2,1);
-  drawText(x,'CAPT',404,196,1,'rgba(255,233,199,.55)');
+  x.fillStyle='rgba(255,196,92,.35)';x.fillRect(404,196,16,2);x.fillRect(404,200,11,2);
   x.fillStyle=CAB.cream;x.fillRect(452,158,3,12);                  // handle
   x.fillStyle='rgba(255,196,92,.30)';x.fillRect(452,158,1,12);
   // ---- signs + seat plate ----
@@ -1799,8 +1822,9 @@ function renderCabin(x,o){
     x.fillStyle='rgba(0,0,0,.4)';x.fillRect(sx,114,30,2);
   }
   x.fillStyle='#0d1824';x.fillRect(12,232,68,13);
+  x.fillStyle='rgba(255,196,92,.5)';x.fillRect(58,235,16,1);x.fillRect(58,238,10,1);
   x.fillStyle='rgba(255,196,92,.10)';x.fillRect(13,233,66,11);
-  drawText(x,'SEAT 14A',16,235,1,'rgba(255,196,92,.95)');
+  drawText(x,'14',16,235,1,'rgba(255,196,92,.95)');
   // ---- warm sunset grade ----
   const wm=x.createLinearGradient(480,0,60,280);
   wm.addColorStop(0,'rgba(255,150,90,.13)');wm.addColorStop(.55,'rgba(255,140,90,.05)');
@@ -2389,7 +2413,7 @@ function renderRideBanner(){
     const t=document.querySelector(lineSel);
     if(t) t.textContent=RIDE.from+' → '+RIDE.to+' · '+ar(RIDE.count)+' راكب · فاضل '+fmt(left);
     const box=document.querySelector(avSel);
-    if(box){ box.innerHTML=''; RIDE.members.slice(0,6).forEach(m=>{ const cv=document.createElement('canvas'); cv.width=20;cv.height=20; drawAvatar(cv,m.avatar,20); cv.title=m.name||m.username; box.appendChild(cv); }); }
+    if(box){ box.innerHTML=''; const n=document.createElement('span'); n.className='rbcount'; n.textContent=ar(RIDE.count)+' راكب'; box.appendChild(n); }
   });
   ['#rideBanner','#rideBanner2'].forEach(sel=>{
     const b=$(sel); if(!b) return;
