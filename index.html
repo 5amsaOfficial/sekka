@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- sekka build: 250821 -->
+<!-- sekka build: 251244 -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -2040,6 +2040,7 @@ function loop(now){
         .then(()=>{ RIDE.breakStop=''; RIDE.breakUntil=0; broadcastRide(); }).catch(()=>{}); }
       beginStudy(); toast('خلصت الاستراحة — يلا نكمّل'); }
     else if(left%5===0){ const b=$('#bubble'); if(b&&b.textContent.indexOf('استراحة')===0) b.textContent='استراحة عند '+(S.breakStop||'المحطة')+' — فاضل '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0'); }
+    if(!S._rbb||S.t-S._rbb>1){ S._rbb=S.t; renderRideBanner(); }
   }
   if(RIDE.id && RIDE.joined && RIDE.breakUntil){
     const leftMs=RIDE.breakUntil-Date.now();
@@ -2457,8 +2458,9 @@ function renderRideBanner(){
     const t=document.querySelector(lineSel);
     if(t){
       const brk=RIDE.breakUntil&&RIDE.breakUntil>Date.now();
+      const bs=Math.max(0,Math.floor((RIDE.breakUntil-Date.now())/1000));
       t.textContent = brk
-        ? 'وقفة في '+(RIDE.breakStop||'المحطة')+' لحد '+new Date(RIDE.breakUntil).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})+' · '+ar(RIDE.count)+' راكب'
+        ? 'وقفة في '+(RIDE.breakStop||'المحطة')+' لحد '+new Date(RIDE.breakUntil).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})+' · فاضل '+Math.floor(bs/60)+':'+String(bs%60).padStart(2,'0')
         : RIDE.from+' → '+RIDE.to+' · '+ar(RIDE.count)+' راكب · فاضل '+fmt(left);
     }
     const box=document.querySelector(avSel);
@@ -2469,7 +2471,11 @@ function renderRideBanner(){
     b.classList.toggle('on',on);
     if(!on) return;
     const line=(sel==='#rideBanner'?'#rbLine':'#rbLine2'), av=(sel==='#rideBanner'?'#rbAv':'#rbAv2');
-    const lb=$(line); if(lb) lb.textContent=RIDE.from+' → '+RIDE.to+' · '+ar(RIDE.count)+' راكب'+(RIDE.by?' · بدأها '+RIDE.by:'');
+    const lb=$(line);
+    const brk2=RIDE.breakUntil&&RIDE.breakUntil>Date.now();
+    if(lb) lb.textContent = brk2
+      ? 'وقفة في '+(RIDE.breakStop||'المحطة')+' لحد '+new Date(RIDE.breakUntil).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})+' · '+ar(RIDE.count)+' راكب'
+      : RIDE.from+' → '+RIDE.to+' · '+ar(RIDE.count)+' راكب'+(RIDE.by?' · بدأها '+RIDE.by:'');
     const box=$(av);
     if(box){ box.innerHTML='';
       RIDE.members.slice(0,6).forEach(m=>{ const cv=document.createElement('canvas'); cv.width=20;cv.height=20;
