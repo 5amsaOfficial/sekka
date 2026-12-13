@@ -147,7 +147,7 @@ body::before{
 .stampbox{border:2px dashed var(--edge2);display:grid;place-items:center;padding:10px;background:var(--ink2)}
 .stampbox canvas{image-rendering:pixelated;width:100%;max-width:260px;height:auto}
 #toasts{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;display:flex;flex-direction:column;gap:7px;align-items:center;pointer-events:none}
-.toast{background:var(--panel2);border:2px solid var(--gold);color:var(--cream);padding:8px 15px;font-size:12.5px;font-weight:700;box-shadow:4px 4px 0 #02060c;animation:tin .28s steps(3,end)}
+.toast{background:rgba(27,46,69,.97);border:2px solid var(--edge2);border-left:4px solid var(--gold);color:var(--cream);padding:7px 14px;font-size:12px;font-weight:700;box-shadow:4px 4px 0 #02060c;animation:tin .28s steps(3,end);border-radius:2px}
 @keyframes tin{from{transform:translateY(9px)}to{transform:none}}
 footer{font-size:10.5px;color:#5f758c;text-align:center;line-height:1.9;margin-top:4px}
 @media (max-width:820px){
@@ -317,6 +317,8 @@ footer{font-size:12px;line-height:1.9}
 .pmeta span{display:block;font-size:11px;color:var(--dim)}
 .pact{display:flex;gap:5px;flex:0 0 auto}
 .pact .btn{font-size:11.5px;padding:5px 9px;box-shadow:0 3px 0 #8a5a12,0 3px 0 2px #02060c}
+.pact .minibtn{font:inherit;font-size:10.5px;font-weight:800;color:var(--gold);background:transparent;border:2px solid var(--gold);padding:2px 8px;cursor:pointer;white-space:nowrap}
+.pact .minibtn:hover{background:rgba(242,169,59,.12)}
 .pact .btn.ghost{box-shadow:0 3px 0 #061019,0 3px 0 2px #02060c}
 .avgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:9px}
 .avopt{background:var(--ink2);border:2px solid var(--edge);padding:5px 3px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
@@ -333,6 +335,11 @@ footer{font-size:12px;line-height:1.9}
 .chk{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--dim);margin-top:8px;cursor:pointer}
 .chk input{width:16px;height:16px;accent-color:#f2a93b}
 .pavc{width:56px;height:56px;image-rendering:pixelated;border:2px solid var(--gold);box-shadow:3px 3px 0 #02060c;flex:0 0 auto}
+.seat.crewseat{flex-direction:column;height:auto;padding-bottom:11px;border-color:var(--gold)}
+.seat.crewseat canvas{width:22px;height:22px}
+.seat.crewseat.me{box-shadow:0 0 0 2px rgba(242,169,59,.45)}
+.seatnm{position:absolute;bottom:-12px;right:50%;transform:translateX(50%);font-size:8px;color:var(--gold);white-space:nowrap;max-width:52px;overflow:hidden;text-overflow:ellipsis}
+.crew{top:52px;flex-wrap:wrap;max-width:250px;justify-content:flex-start;gap:6px}
 @media (max-width:520px){.pav{width:50px;height:50px;font-size:28px}.pname{font-size:16.5px}}
 </style>
 </head>
@@ -479,6 +486,7 @@ footer{font-size:12px;line-height:1.9}
       <div id="crewAddWrap" class="list"></div>
       <div class="btnrow" style="margin-top:12px">
         <button class="btn ghost small" id="crewLeaveBtn">سيب الشلة</button>
+        <button class="btn small" id="crewRideBtn">اركبوا الطيارة ✈️</button>
       </div>
     </div>
     <div class="panel" id="crewNone">
@@ -1082,6 +1090,25 @@ function buildLens(){
 /* ---- crew + path ---- */
 function buildCrew(){
   const c=$('#crew'); c.innerHTML='';
+  const crew=(CREW&&CREW.crew)?CREW.crew.members:null;
+  if(crew&&crew.length){
+    crew.slice(0,10).forEach(m=>{
+      const d=document.createElement('div'); d.className='seat crewseat'; d.title=m.name+' @'+m.username;
+      const cv=document.createElement('canvas'); cv.width=24; cv.height=24;
+      drawAvatar(cv,m.avatar,24); d.appendChild(cv);
+      const nm=document.createElement('span'); nm.className='seatnm'; nm.textContent=m.username; d.appendChild(nm);
+      if(m.username===(AUTH.user&&AUTH.user.username)) d.classList.add('me');
+      c.appendChild(d);
+    });
+    if(crew.length<10){
+      const d=document.createElement('div'); d.className='seat lock'; d.title='مكان فاضي في الشلة';
+      const cv=document.createElement('canvas'); cv.width=24; cv.height=24;
+      const x=cv.getContext('2d'); x.fillStyle='#294664'; x.fillRect(6,6,12,12);
+      drawText(x,'+',9,7,1,'#7994af'); d.appendChild(cv); c.appendChild(d);
+    }
+    const ft=$('#friendsTxt'); if(ft) ft.textContent=crew.length+' من 10';
+    return;
+  }
   FRIENDS.forEach((f,i)=>{
     const d=document.createElement('div'); d.className='seat'; d.title='صاحب في الرحلة';
     const cv=document.createElement('canvas'); cv.width=24;cv.height=24;
@@ -1629,6 +1656,7 @@ function wireAuth(){
   $('#crewCreateBtn').onclick=createCrew;
   $('#crewLeaveBtn').onclick=leaveCrew;
   $('#crewJoinBtn').onclick=()=>{ const nm=($('#crewJoinName').value||'').trim(); if(nm.length<2){toast('اكتب اسم الشلة');return;} joinCrew(null,nm); };
+  $('#crewRideBtn').onclick=()=>{ startFlight(); };
   $('#pSave').onclick=saveName;
   $('#pBack').onclick=()=>showScreen('scHome');
   $('#pOut').onclick=doLogout;
@@ -1695,7 +1723,7 @@ function prow(p,actions){
   row.appendChild(m);
   const act=document.createElement('div'); act.className='pact';
   (actions||[]).forEach(a=>{
-    const b=document.createElement('button'); b.className='btn '+(a.ghost?'ghost ':'')+'small'; b.textContent=a.label;
+    const b=document.createElement('button'); b.className=(a.mini?'minibtn ':'btn ')+(a.ghost?'ghost ':'')+(a.mini?'':'small'); b.textContent=a.label;
     b.onclick=a.fn; act.appendChild(b);
   });
   row.appendChild(act);
@@ -1803,8 +1831,8 @@ function renderCrew(){
   const mine=$('#crewMine'), none=$('#crewNone');
   if(!mine||!none) return;
   const c=CREW.crew;
-  mine.style.display=c?'block':'none';
-  none.style.display=c?'none':'block';
+  mine.style.display=c?'block':'none'; mine.hidden=!c;
+  none.style.display=c?'none':'block'; none.hidden=!!c;
   if(c){
     $('#crewName').textContent=c.name;
     const b=$('#crewBadge'); b.textContent=c.private?'خاصة':'عامة'; b.classList.toggle('priv',!!c.private);
@@ -1824,7 +1852,7 @@ function renderCrew(){
     const inCrew=new Set(c.members.map(m=>m.username));
     const addable=SOC.friends.filter(f=>!inCrew.has(f.username));
     if(!addable.length){ const e=document.createElement('div'); e.className='empty'; e.textContent='كل صحابك معاك في الشلة، أو لسه مضفتش صحاب.'; aw.appendChild(e); }
-    addable.forEach(f=>aw.appendChild(prow(f,[{label:'ضيفه',fn:()=>addToCrew(f.username)}])));
+    addable.forEach(f=>aw.appendChild(prow(f,[{label:'ضيفه',mini:true,fn:()=>addToCrew(f.username)}])));
     return;
   }
   const lw=$('#crewListWrap'); lw.innerHTML='';
