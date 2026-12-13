@@ -367,6 +367,10 @@ footer{font-size:12px;line-height:1.9}
 .btn.small{min-height:36px}
 .chk{min-height:32px}
 .wrap[data-auth="1"] .topbar,.wrap[data-auth="1"] .navstrip{display:none}
+
+/* --- scene must be clean: no scanlines, no dot grid over the art --- */
+.hero .scan,.stage .scan{display:none !important}
+body::before{opacity:.10}
 </style>
 </head>
 <body>
