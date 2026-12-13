@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- sekka build: 251244 -->
+<!-- sekka build: 251733 -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -1995,7 +1995,7 @@ function updateHud(){
   if(S.running && S.t-S.lineAt>13){
     S.lineAt=S.t; S.lineIdx=(S.lineIdx+1)%LINES.length;
     const b=$('#bubble'); b.style.opacity=0;
-    setTimeout(()=>{b.textContent=LINES[S.lineIdx];b.style.opacity=1;},180);
+    setTimeout(()=>{b.textContent=breakLine()||LINES[S.lineIdx];b.style.opacity=1;},180);
   }
 }
 const sceneCv=$('#scene'), scx=sceneCv.getContext('2d');
@@ -2042,6 +2042,7 @@ function loop(now){
     else if(left%5===0){ const b=$('#bubble'); if(b&&b.textContent.indexOf('استراحة')===0) b.textContent='استراحة عند '+(S.breakStop||'المحطة')+' — فاضل '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0'); }
     if(!S._rbb||S.t-S._rbb>1){ S._rbb=S.t; renderRideBanner(); }
   }
+  if(S.onBreak){ const bl=breakLine(); if(bl){ const b=$('#bubble'); if(b&&b.textContent!==bl) b.textContent=bl; } }
   if(RIDE.id && RIDE.joined && RIDE.breakUntil){
     const leftMs=RIDE.breakUntil-Date.now();
     if(leftMs>0 && !S.onBreak){
@@ -2540,13 +2541,18 @@ async function rideEndServer(){
   try{ await rpc('sekka_ride_end',{p_token:AUTH.token}); }catch(e){}
   rideApply(null); broadcastRide();
 }
+function breakLine(){
+  if(!(S.onBreak && S.breakUntil>Date.now())) return '';
+  const l=Math.max(0,Math.floor((S.breakUntil-Date.now())/1000));
+  return 'وقفة في '+(S.breakStop||'المحطة')+' لحد '+new Date(S.breakUntil).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})+' — فاضل '+Math.floor(l/60)+':'+String(l%60).padStart(2,'0');
+}
 function syncToRide(){
   if(!RIDE.id||!RIDE.startedAt) return;
   const el=(Date.now()-RIDE.startedAt)/1000;
   S.elapsed=Math.max(0,Math.min(S.mins*60,el)); S.p=S.elapsed/(S.mins*60);
   S.started=true; S.running=S.p<1;
   $('#startBtn').disabled=S.running; $('#pauseBtn').disabled=!S.running;
-  $('#bubble').textContent='إنت مع الشلة في نفس الرحلة — الطيارة ماشية بوقت الرحلة.';
+  $('#bubble').textContent=breakLine()||'إنت مع الشلة في نفس الرحلة — الطيارة ماشية بوقت الرحلة.';
 }
 
 async function loadCrew(){
