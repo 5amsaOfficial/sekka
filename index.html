@@ -2001,7 +2001,7 @@ async function initAuth(){
   const ok=await refreshMe();
   if(!ok) applyUser(null);
   showScreen(ok?'scHome':'scAuth');
-  if(ok){ setNav('scHome'); drawHero(); }
+  if(ok){ setNav('scHome'); drawHero(); rideRefresh(); }
   drawAuthHero();
   setTimeout(drawAuthHero,320); setTimeout(drawAuthHero,1050);
   addEventListener('resize',()=>{ if($('#scAuth').classList.contains('on')) drawAuthHero(); });
