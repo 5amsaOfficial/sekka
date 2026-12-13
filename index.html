@@ -326,6 +326,13 @@ footer{font-size:12px;line-height:1.9}
 .sechead{font-size:11px;color:var(--gold);letter-spacing:.05em;margin-top:13px;display:flex;align-items:center;gap:6px}
 .sechead::after{content:"";flex:1 1 auto;height:2px;background:var(--edge)}
 .empty{font-size:12px;color:var(--dim);margin-top:8px;line-height:1.7}
+.crewhead{display:flex;align-items:center;gap:8px;margin-top:10px}
+.crewname{font-size:18px;font-weight:900;flex:1 1 auto}
+.crewbadge{font-size:10.5px;background:var(--panel2);border:2px solid var(--edge2);padding:2px 7px;color:var(--gold)}
+.crewbadge.priv{border-color:var(--rose);color:var(--rose)}
+.chk{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--dim);margin-top:8px;cursor:pointer}
+.chk input{width:16px;height:16px;accent-color:#f2a93b}
+.pavc{width:56px;height:56px;image-rendering:pixelated;border:2px solid var(--gold);box-shadow:3px 3px 0 #02060c;flex:0 0 auto}
 @media (max-width:520px){.pav{width:50px;height:50px;font-size:28px}.pname{font-size:16.5px}}
 </style>
 </head>
@@ -350,6 +357,7 @@ footer{font-size:12px;line-height:1.9}
 
   <nav class="navstrip" id="navStrip">
     <button class="nv on" data-go="scHome">✈️ الرحلة</button>
+    <button class="nv" data-go="scCrew">🎈 الشلة</button>
     <button class="nv" data-go="scFriends">👥 الصحاب</button>
   </nav>
 
@@ -454,6 +462,38 @@ footer{font-size:12px;line-height:1.9}
     </div>
   </section>
 
+  <section class="screen" id="scCrew">
+    <div class="panel" id="crewMine" style="display:none">
+      <h2><span class="bar"></span> شلتك</h2>
+      <div class="crewhead">
+        <div class="crewname" id="crewName">—</div>
+        <div class="crewbadge" id="crewBadge">عامة</div>
+      </div>
+      <div class="row2" style="margin-top:10px">
+        <div class="stat"><span class="n" id="crewTrips">0</span><span class="t">رحلات الشلة</span></div>
+        <div class="stat"><span class="n" id="crewMins">0</span><span class="t">دقيقة مذاكرة</span></div>
+      </div>
+      <div class="sechead">الأعضاء <span id="crewCount" style="color:var(--dim);font-size:11px"></span></div>
+      <div id="crewMembers" class="list"></div>
+      <div class="sechead">ضيف صحابك</div>
+      <div id="crewAddWrap" class="list"></div>
+      <div class="btnrow" style="margin-top:12px">
+        <button class="btn ghost small" id="crewLeaveBtn">سيب الشلة</button>
+      </div>
+    </div>
+    <div class="panel" id="crewNone">
+      <h2><span class="bar"></span> الشلة</h2>
+      <p class="hint">الشلة هي مجموعة صحاب بيركبوا الطيارة مع بعض. كل واحد بيكون في شلة واحدة بس في الوقت الواحد.</p>
+      <label class="fld" style="margin-top:11px"><span>اسم شلة جديدة</span><input id="crewNewName" maxlength="24" placeholder="مثال: شلة المذاكرة" autocomplete="off"></label>
+      <label class="chk"><input type="checkbox" id="crewPrivate"> <span>شلة خاصة (مش هتظهر في البحث)</span></label>
+      <button class="btn small" id="crewCreateBtn" style="margin-top:10px">اعمل شلة</button>
+      <div class="sechead">شلل عامة</div>
+      <div id="crewListWrap" class="list"></div>
+      <label class="fld" style="margin-top:12px"><span>أو ادخل شلة خاصة باسمها</span><input id="crewJoinName" maxlength="24" placeholder="اسم الشلة" autocomplete="off"></label>
+      <button class="btn ghost small" id="crewJoinBtn">دخول</button>
+    </div>
+  </section>
+
   <section class="screen" id="scFriends">
     <div class="panel">
       <h2><span class="bar"></span> الصحاب</h2>
@@ -469,7 +509,7 @@ footer{font-size:12px;line-height:1.9}
     <div class="panel">
       <h2><span class="bar"></span> حسابي</h2>
       <div class="pcard">
-        <div class="pav" id="pAv">؟</div>
+        <canvas class="pavc" id="pAvCv" width="56" height="56"></canvas>
         <div>
           <div class="pname" id="pName">—</div>
           <div class="puser" id="pUser">@—</div>
@@ -1507,6 +1547,7 @@ function applyUser(u){
   set('#pAv',initial); set('#chipAv',initial); set('#chipName',u?u.name:'حسابي');
   set('#pTrips',String(u?u.trips:0)); set('#pMins',String(u?u.total_mins:0));
   const ni=$('#pNameInput'); if(ni&&document.activeElement!==ni) ni.value=u?u.name:'';
+  const avc=$('#pAvCv'); if(avc) drawAvatar(avc,u?u.avatar:'pilot',56);
   const nav=$('#navStrip'); if(nav) nav.classList.toggle('show',!!u);
   if(u) lsSet('sekka.user',u);
 }
@@ -1585,6 +1626,9 @@ function wireAuth(){
   $('#chipProfile').onclick=()=>goScreen('scProfile');
   document.querySelectorAll('#navStrip .nv').forEach(b=>{ b.onclick=()=>goScreen(b.dataset.go); });
   $('#fSearch').addEventListener('input',onSearchInput);
+  $('#crewCreateBtn').onclick=createCrew;
+  $('#crewLeaveBtn').onclick=leaveCrew;
+  $('#crewJoinBtn').onclick=()=>{ const nm=($('#crewJoinName').value||'').trim(); if(nm.length<2){toast('اكتب اسم الشلة');return;} joinCrew(null,nm); };
   $('#pSave').onclick=saveName;
   $('#pBack').onclick=()=>showScreen('scHome');
   $('#pOut').onclick=doLogout;
@@ -1736,8 +1780,93 @@ function goScreen(id){
   if(!AUTH.token){ showScreen('scAuth'); return; }
   showScreen(id); setNav(id);
   if(id==='scFriends') loadFriends();
+  if(id==='scCrew'){ loadFriends().then(loadCrew); }
   if(id==='scProfile'){ applyUser(AUTH.user); renderAvatarGrid(); }
   if(id==='scHome') drawHero();
+}
+
+/* ---- crews ---- */
+const CREW={crew:null,list:[]};
+async function loadCrew(){
+  if(!AUTH.token) return;
+  try{
+    const r=await rpc('sekka_crew_me',{p_token:AUTH.token});
+    CREW.crew=r.crew||null;
+    if(!CREW.crew){
+      const l=await rpc('sekka_crew_list',{p_token:AUTH.token,p_q:''});
+      CREW.list=l.crews||[];
+    }
+    renderCrew();
+  }catch(e){}
+}
+function renderCrew(){
+  const mine=$('#crewMine'), none=$('#crewNone');
+  if(!mine||!none) return;
+  const c=CREW.crew;
+  mine.style.display=c?'block':'none';
+  none.style.display=c?'none':'block';
+  if(c){
+    $('#crewName').textContent=c.name;
+    const b=$('#crewBadge'); b.textContent=c.private?'خاصة':'عامة'; b.classList.toggle('priv',!!c.private);
+    $('#crewTrips').textContent=String(c.trips);
+    $('#crewMins').textContent=String(c.total_mins);
+    $('#crewCount').textContent='('+c.members.length+' من 10)';
+    const mw=$('#crewMembers'); mw.innerHTML='';
+    c.members.forEach(m=>{
+      const row=prow(m,[]);
+      const tag=document.createElement('span'); tag.className='crewbadge'+(m.username===c.owner?'':' priv');
+      tag.textContent=m.username===c.owner?'مالك':'عضو';
+      if(m.username!==c.owner) tag.className='crewbadge';
+      row.querySelector('.pact').appendChild(tag);
+      mw.appendChild(row);
+    });
+    const aw=$('#crewAddWrap'); aw.innerHTML='';
+    const inCrew=new Set(c.members.map(m=>m.username));
+    const addable=SOC.friends.filter(f=>!inCrew.has(f.username));
+    if(!addable.length){ const e=document.createElement('div'); e.className='empty'; e.textContent='كل صحابك معاك في الشلة، أو لسه مضفتش صحاب.'; aw.appendChild(e); }
+    addable.forEach(f=>aw.appendChild(prow(f,[{label:'ضيفه',fn:()=>addToCrew(f.username)}])));
+    return;
+  }
+  const lw=$('#crewListWrap'); lw.innerHTML='';
+  if(!CREW.list.length){ const e=document.createElement('div'); e.className='empty'; e.textContent='مفيش شلل عامة لسه. اعمل واحدة وابعت لصحابك.'; lw.appendChild(e); return; }
+  CREW.list.forEach(cr=>{
+    const row=document.createElement('div'); row.className='prow';
+    const ic=document.createElement('div'); ic.className='pdot'; ic.textContent='🎈'; ic.style.width='34px'; ic.style.height='34px'; row.appendChild(ic);
+    const m=document.createElement('div'); m.className='pmeta';
+    m.innerHTML='<b>'+esc(cr.name)+'</b><span>'+cr.members+' عضو · '+cr.trips+' رحلة</span>';
+    row.appendChild(m);
+    const act=document.createElement('div'); act.className='pact';
+    const b=document.createElement('button'); b.className='btn small'; b.textContent='انضم';
+    b.onclick=()=>joinCrew(cr.id,null); act.appendChild(b);
+    row.appendChild(act);
+    lw.appendChild(row);
+  });
+}
+async function createCrew(){
+  const nm=($('#crewNewName').value||'').trim();
+  if(nm.length<2){ toast('اسم الشلة قصير'); return; }
+  try{
+    const r=await rpc('sekka_crew_create',{p_token:AUTH.token,p_name:nm,p_private:$('#crewPrivate').checked});
+    if(r.error){ toast({in_crew:'إنت في شلة خلاص',name_taken:'الاسم محجوز، جرّب اسم تاني',bad_name:'الاسم قصير'}[r.error]||'مش عارف'); return; }
+    CREW.crew=r.crew; $('#crewNewName').value=''; renderCrew(); toast('الشلة اتعملت 🎈');
+  }catch(e){ toast('النت مش راضي يوصل'); }
+}
+async function joinCrew(id,name){
+  try{
+    const r=await rpc('sekka_crew_join',{p_token:AUTH.token,p_crew_id:id,p_name:name||null});
+    if(r.error){ toast({in_crew:'إنت في شلة خلاص',private:'الشلة دي خاصة، محتاج اسمها',no_crew:'مفيش شلة بالاسم ده',crew_full:'الشلة كملت 10'}[r.error]||'مش عارف'); return; }
+    CREW.crew=r.crew; renderCrew(); toast('دخلت الشلة 🎈');
+  }catch(e){ toast('النت مش راضي يوصل'); }
+}
+async function leaveCrew(){
+  try{ const r=await rpc('sekka_crew_leave',{p_token:AUTH.token}); CREW.crew=r.crew||null; await loadCrew(); toast('سيبت الشلة'); }catch(e){}
+}
+async function addToCrew(username){
+  try{
+    const r=await rpc('sekka_crew_add_friend',{p_token:AUTH.token,p_username:username});
+    if(r.error){ toast({they_have_crew:'عنده شلة خلاص',crew_full:'الشلة كملت 10',not_friends:'ده مش من صحابك'}[r.error]||'مش عارف'); return; }
+    CREW.crew=r.crew; renderCrew(); toast('اتضاف للشلة');
+  }catch(e){ toast('النت مش راضي يوصل'); }
 }
 
 /* ---- debug hooks for screenshots ---- */
