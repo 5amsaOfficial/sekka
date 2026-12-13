@@ -1333,6 +1333,7 @@ function setView(v){
 function showScreen(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
   window.scrollTo({top:0,behavior:'smooth'});
+  if(id==='scAuth') setTimeout(function(){ if(typeof drawAuthHero==='function') drawAuthHero(); },30);
 }
 function resetFlight(){
   S.elapsed=0;S.p=0;S.running=false;S.landed=false;S.started=false;S.lineIdx=0;S.lineAt=S.t;
@@ -1548,6 +1549,7 @@ function wireAuth(){
 async function initAuth(){
   wireAuth();
   const ok=await refreshMe();
+  if(!ok) applyUser(null);
   showScreen(ok?'scHome':'scAuth');
   if(ok) drawHero();
   drawAuthHero();
