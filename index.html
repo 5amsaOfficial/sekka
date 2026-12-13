@@ -1395,6 +1395,21 @@ function cabinWindow(x,wx,wy,ww,wh,p,t){
   }
   // distant horizon
   x.fillStyle='rgba(90,40,80,.35)';x.fillRect(wx,wy+wh-9,ww,9);
+  // the place you are over right now, same art as the outside view
+  try{
+    const st=S.route&&S.route.stops;
+    if(st&&st.length){
+      const ns=st.length; let kk=ns-2; for(let i=0;i<ns-1;i++){ if(p<st[i+1].f){ kk=i; break; } }
+      const f0=st[kk].f,f1=st[kk+1].f,q=Math.min(1,Math.max(0,(p-f0)/((f1-f0)||1)));
+      const si=q<0.5?kk:kk+1, prog=q<0.5?1-2*q:2*q-1;
+      const a=STATION_ART[st[si].n];
+      if(a){ x.save(); x.globalAlpha=0.10; x.fillStyle=a.tint; x.fillRect(wx,wy,ww,wh); x.restore();
+        const wcx=wx+ww*0.58, wby=wy+wh-7, ws=0.46+0.22*prog;
+        drawStationExtras(x,a.lm,wcx,wby,ws,wy+wh-9,t);
+        drawLandmark(x,a.lm,wcx,wby,ws);
+      }
+    }
+  }catch(e){}
   // glass highlight
   x.fillStyle='rgba(255,255,255,.10)';x.fillRect(wx+2,wy+2,ww-4,2);
   x.fillStyle='rgba(255,255,255,.06)';x.fillRect(wx+2,wy+4,6,wh-8);
@@ -1572,22 +1587,41 @@ function resetFlight(){
   $('#startBtn').disabled=false; $('#pauseBtn').disabled=true;
   buildPath();
 }
+const RKEY='sekka.ride';
+function saveRide(){
+  if(!S.route) return;
+  lsSet(RKEY,{f:S.route.from,t:S.route.to,mins:S.mins,el:S.elapsed,run:S.running,view:S.view,at:Date.now()});
+}
+function clearRide(){ try{localStorage.removeItem(RKEY);}catch(e){} }
+function restoreRide(){
+  const r=ls(RKEY,null); if(!r) return false;
+  if(Date.now()-(r.at||0) > 8*3600*1000){ clearRide(); return false; }
+  const rt=(typeof ROUTES!=='undefined')?ROUTES.find(x=>x.from===r.f&&x.to===r.t):null;
+  if(!rt) return false;
+  S.route=rt; S.mins=r.mins||routeMins(rt);
+  if(!(r.el>0) || r.el>=S.mins*60){ clearRide(); return false; }
+  startFlight(); S.elapsed=r.el; S.p=Math.min(1,S.elapsed/(S.mins*60));
+  S.started=true; S.running=!!r.run;
+  if(S.running){ $('#startBtn').disabled=true; $('#pauseBtn').disabled=false; }
+  setView(r.view==='out'?'out':'cabin');
+  return true;
+}
 function startFlight(){
   resetFlight(); buildCrew(); setView('cabin'); showScreen('scFlight');
   setTimeout(()=>{drawSceneNow();},30);
 }
 function beginStudy(){
   if(S.running)return;
-  S.running=true; S.started=true;
+  S.running=true; S.started=true; saveRide();
   $('#startBtn').disabled=true; $('#pauseBtn').disabled=false;
   $('#bubble').textContent='بدأنا! سيب الموبايل وذاكر، وأنا هقود.';
 }
 function pauseStudy(){
-  S.running=false; $('#startBtn').disabled=false; $('#pauseBtn').disabled=true;
+  S.running=false; saveRide(); $('#startBtn').disabled=false; $('#pauseBtn').disabled=true;
   $('#bubble').textContent='وقفة قصيرة. رجّع تركيزك وكمّل.';
 }
 function land(complete){
-  S.running=false;
+  S.running=false; clearRide();
   const mins=Math.round(S.elapsed/60);
   const passed=S.route.stops.filter(s=>S.p>=s.f-0.001).length;
   if(complete){
@@ -1652,6 +1686,7 @@ function loop(now){
   const dt=Math.min(.06,(now-last)/1000); last=now; S.t+=dt;
   if(S.running){
     S.elapsed+=dt; S.p=Math.min(1,S.elapsed/(S.mins*60));
+    if(!S._sv||S.t-S._sv>2){ S._sv=S.t; saveRide(); }
     if(S.p>=1){ land(true); }
   }
   updateHud();
@@ -1666,7 +1701,7 @@ $('#pauseBtn').onclick=()=>pauseStudy();
 $('#landBtn').onclick=()=>land(false);
 $('#viewBtn').onclick=()=>setView(S.view==='cabin'?'out':'cabin');
 $('#againBtn').onclick=()=>startFlight();
-$('#homeBtn').onclick=()=>{resetFlight();showScreen('scHome');};
+$('#homeBtn').onclick=()=>{clearRide();resetFlight();showScreen('scHome');};
 document.addEventListener('keydown',e=>{
   if(e.key===' '&&$('#scFlight').classList.contains('on')){
     e.preventDefault(); S.running?pauseStudy():beginStudy();
@@ -1697,6 +1732,7 @@ function applyUser(u){
   const avc=$('#pAvCv'); if(avc) drawAvatar(avc,u?u.avatar:'pilot',56);
   const nav=$('#navStrip'); if(nav) nav.classList.toggle('show',!!u);
   if(u) lsSet('sekka.user',u);
+  if(u && !window.__rideRestored){ window.__rideRestored=true; setTimeout(()=>{ try{ restoreRide(); }catch(e){} },60); }
 }
 function authErr(msg){const e=$('#authErr'); if(!e)return; e.textContent=msg||''; e.classList.toggle('on',!!msg);}
 function authBusy(b){
@@ -1805,7 +1841,17 @@ const AVATARS=[
   ['astro','رائد','#dfe9f5','#3e6482','#5fe3c0'],
   ['chef','شيف','#f0b98a','#233140','#ffffff'],
   ['ninja','نينجا','#e3c9a6','#16263d','#ff6b8a'],
-  ['robot','روبوت','#aec1d4','#73879c','#63d2ff']
+  ['robot','روبوت','#aec1d4','#73879c','#63d2ff'],
+  ['boy_omar','عمر','#e0ac80','#2b1c14','#63d2ff','cap'],
+  ['boy_ziad','زياد','#f0c8a0','#1e1710','#5fe3c0','short'],
+  ['boy_ali','علي','#e8b48c','#3a2418','#ffb36b','beard'],
+  ['boy_hazem','حازم','#d9a273','#241a12','#ff8f4d','cap'],
+  ['girl_nour','نور','#f0c8a0','#3a2418','#ff8fb1','long'],
+  ['girl_salma','سلمى','#e8b48c','#5a2f1a','#f2a93b','pony'],
+  ['girl_layla','ليلى','#f5d3a8','#7a4a1f','#c9a0ff','long'],
+  ['girl_dina','دينا','#eec6a0','#2b1c14','#5fe3c0','pony'],
+  ['hijab_mona','منى','#eec6a0','#c94f6d','#f5efe3','hijab'],
+  ['hijab_hana','هنا','#f0c8a0','#2f6f8f','#f5efe3','hijab']
 ];
 function drawAvatar(cv,id,size){
   const S=size||34; cv.width=S; cv.height=S;
@@ -1823,6 +1869,11 @@ function drawAvatar(cv,id,size){
   else if(id==='robot'){ px(3,1,10,4,a[3]); px(7,0,2,1,a[4]); px(5,3,6,2,'#0e1a2b'); }
   else if(id==='chef'){ px(3,0,10,4,'#ffffff'); px(4,3,8,1,'#e7e0d2'); }
   else if(id==='ninja'){ px(3,1,10,6,a[3]); px(4,6,8,1,'#f5efe3'); }
+  else if(a[5]==='long'){ px(3,1,10,3,a[3]); px(2,4,2,9,a[3]); px(12,4,2,9,a[3]); px(5,3,6,1,a[3]); }
+  else if(a[5]==='pony'){ px(4,1,8,3,a[3]); px(12,4,3,6,a[3]); px(3,2,2,4,a[3]); }
+  else if(a[5]==='hijab'){ px(3,1,10,4,a[3]); px(2,5,2,7,a[3]); px(12,5,2,7,a[3]); px(3,12,10,2,a[3]); px(5,2,6,2,a[2]); }
+  else if(a[5]==='cap'){ px(3,1,10,4,a[4]); px(2,4,12,2,a[4]); px(4,5,8,1,'#0e1a2b'); }
+  else if(a[5]==='beard'){ px(4,2,8,2,a[3]); px(3,3,2,3,a[3]); px(11,3,2,3,a[3]); px(4,10,8,2,a[3]); }
   else { px(4,2,8,2,a[3]); px(3,3,2,3,a[3]); px(11,3,2,3,a[3]); }
   const eye=(id==='ninja')?'#f5efe3':'#0e1a2b';
   if(id==='robot'){ px(5,6,2,2,'#63d2ff'); px(9,6,2,2,'#63d2ff'); }
