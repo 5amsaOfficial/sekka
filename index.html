@@ -806,11 +806,21 @@ function circlePx(x,cxp,cyp,r,col){
     x.fillRect(Math.round(cxp-w),Math.round(cyp+y),w*2+1,1);}
 }
 function cloudShape(x,cxp,cyp,s,col){
+  // one merged silhouette: each scanline is filled from the leftmost to the rightmost blob
   x.fillStyle=col;
-  const blobs=[[0,0,14],[12,-4,10],[-13,1,9],[22,2,7],[-22,3,6]];
-  for(const[bx,by,br]of blobs){const rr=Math.round(br*s);
-    for(let y=-rr;y<=rr;y++){const w=Math.round(Math.sqrt(Math.max(0,rr*rr-y*y))*.95);
-      x.fillRect(Math.round(cxp+bx*s-w),Math.round(cyp+by*s+y),w*2+1,1);}}
+  const blobs=[[0,0,14],[11,-3,10],[-12,1,9],[21,2,7],[-21,3,6],[5,4,9]];
+  let top=1e9,bot=-1e9;
+  blobs.forEach(b=>{top=Math.min(top,b[1]-b[2]);bot=Math.max(bot,b[1]+b[2]);});
+  for(let y=Math.ceil(top*s);y<=bot*s;y++){
+    let lo=1e9,hi=-1e9,any=false;
+    blobs.forEach(b=>{
+      const rr=b[2]*s, dy=y-b[1]*s;
+      if(Math.abs(dy)>rr) return;
+      const w=Math.sqrt(rr*rr-dy*dy)*0.98;
+      lo=Math.min(lo,b[0]*s-w); hi=Math.max(hi,b[0]*s+w); any=true;
+    });
+    if(any) x.fillRect(Math.round(cxp+lo),Math.round(cyp+y),Math.max(1,Math.round(hi-lo)),1);
+  }
 }
 function ridge(x,baseY,amp,freq,phase,col,step){
   x.fillStyle=col;
@@ -859,12 +869,11 @@ function planePos(p){
 function renderScene(x,W,H,o){
   SCENE_CTX=x;
   const p=o.p, t=o.t, hz=o.horizon;
-  // sky
-  const n=BANDS.length, bh=hz/n;
-  for(let i=0;i<n;i++){
-    const y0=Math.round(i*bh),y1=Math.round((i+1)*bh);
-    band(y0,y1,BANDS[i],BANDS[Math.min(i+1,n-1)]);
-  }
+  // sky: one clean gradient, no dithering
+  const n=BANDS.length;
+  const skyG=x.createLinearGradient(0,0,0,hz);
+  for(let i=0;i<n;i++) skyG.addColorStop(i/(n-1),BANDS[i]);
+  x.fillStyle=skyG; x.fillRect(0,0,W,hz);
   // stars
   for(const s of STARS){ if(s.y>hz*0.62) continue;
     const a=s.b*(0.55+0.45*Math.sin(t*1.6+s.ph));
@@ -1101,7 +1110,7 @@ const STATION_ART={
 };
 
 function drawStationExtras(x,kind,cx,by,s,hz,t){
-  const P=(gx,gy,gw,gh,c)=>{x.fillStyle=c;x.fillRect(Math.round(cx+gx*s),Math.round(by+gy*s),Math.max(1,Math.round(gw*s)),Math.max(1,Math.round(gh*s)));};
+  const P=(gx,gy,gw,gh,c)=>{const X0=Math.round(cx+gx*s),X1=Math.round(cx+(gx+gw)*s),Y0=Math.round(by+gy*s),Y1=Math.round(by+(gy+gh)*s);x.fillStyle=c;x.fillRect(X0,Y0,Math.max(1,X1-X0),Math.max(1,Y1-Y0));};
   const palm=(ox,h)=>{ P(ox,-h,3,h,'#2a1d12'); P(ox-7,-h-6,16,5,'#2b7f4a'); P(ox-4,-h-10,10,4,'#35915a'); };
   const water=(w)=>{ P(-w,-2,w*2,2,'#1d4a63'); for(let i=0;i<w/8;i++) P(-w+i*12,-1,5,1,'#2a5a7a'); };
   if(kind==='karnak'||kind==='abusimbel'){
@@ -1126,7 +1135,7 @@ function drawStationExtras(x,kind,cx,by,s,hz,t){
 /* Every landmark is drawn in the same frame: 150 wide x 56 tall, base on y=0,
    one unit of ink, one palette, one horizon. */
 function drawLandmark(x,kind,cx,by,s){
-  const P=(gx,gy,gw,gh,c)=>{x.fillStyle=c;x.fillRect(Math.round(cx+gx*s),Math.round(by+gy*s),Math.max(1,Math.round(gw*s)),Math.max(1,Math.round(gh*s)));};
+  const P=(gx,gy,gw,gh,c)=>{const X0=Math.round(cx+gx*s),X1=Math.round(cx+(gx+gw)*s),Y0=Math.round(by+gy*s),Y1=Math.round(by+(gy+gh)*s);x.fillStyle=c;x.fillRect(X0,Y0,Math.max(1,X1-X0),Math.max(1,Y1-Y0));};
   const tri=(w,h,c1,c2,ox)=>{for(let i=0;i<h;i++){const ww=Math.max(2,Math.round(w*(i+1)/h));P(ox-Math.round(ww/2),-h+i,ww,1,c1);P(ox+Math.round(ww*0.20),-h+i,Math.max(1,Math.round(ww*0.30)),1,c2);}};
   const SD={l:'#e3c489',m:'#c9a866',d:'#9a7a44',s:'#6d5228'};
   const SN={l:'#efe0bd',m:'#d6bd8f',d:'#a98c5f',s:'#7a6039'};
