@@ -354,6 +354,19 @@ footer{font-size:12px;line-height:1.9}
 .seatnm{position:absolute;bottom:-12px;right:50%;transform:translateX(50%);font-size:8px;color:var(--gold);white-space:nowrap;max-width:52px;overflow:hidden;text-overflow:ellipsis}
 .crew{top:52px;flex-wrap:wrap;max-width:250px;justify-content:flex-start;gap:6px}
 @media (max-width:520px){.pav{width:50px;height:50px;font-size:28px}.pname{font-size:16.5px}}
+
+/* ===== qa pass: desktop frame, bigger tap targets, no chrome before login ===== */
+@media (min-width:780px){
+  body{display:flex;justify-content:center;align-items:flex-start;padding:22px 16px 44px}
+  .wrap{max-width:560px;width:100%;background:linear-gradient(180deg,#0c1724,#0a121b);
+        border:2px solid #1d3049;box-shadow:0 22px 60px rgba(0,0,0,.6);padding:14px 14px 22px}
+}
+.nv{min-height:40px}
+.mode{min-height:38px}
+.minibtn{min-height:30px;padding:6px 11px}
+.btn.small{min-height:36px}
+.chk{min-height:32px}
+.wrap[data-auth="1"] .topbar,.wrap[data-auth="1"] .navstrip{display:none}
 </style>
 </head>
 <body>
@@ -894,7 +907,9 @@ function renderScene(x,W,H,o){
     for(let y=hz;y<H;y+=3){x.fillStyle='rgba(120,190,255,.10)';
       for(let px=((y*13+Math.floor(t*8))%6);px<480;px+=9)x.fillRect(px,y,4,1);}
     ridge(x,hz-2,12,0.014,-off*.6,'#1a2f44');
-    drawCity(x,off*.9,hz+2,'#132538',true);
+    ridge(x,hz+1,7,0.022,-off*.85,'#16283c');
+    for(let i=0;i<4;i++){const px=((i*230+60-off*1.05)%820+820)%820-70;
+      drawPalm(x,px,hz+11,13+(i%2)*4);}
     // boats
     for(let i=0;i<3;i++){const px=((i*260+80-off*1.2)%800+800)%800-60;
       x.fillStyle='#0b1520';x.fillRect(px,hz+6,14,3);x.fillRect(px+6,hz,2,7);
@@ -1077,6 +1092,7 @@ const STATION_ART={
   'سوهاج':{lm:'temple',tint:'#c98a5a',mon:'معبد أبيدوس'},
   'الأقصر':{lm:'karnak',tint:'#e0a060',mon:'معبد الكرنك'},
   'أسوان':{lm:'abusimbel',tint:'#d98a5a',mon:'معبد أبو سمبل'},
+  'السويس':{lm:'canal',tint:'#7fb6d9',mon:'قناة السويس'},
   'شرم الشيخ':{lm:'reef',tint:'#63d2ff',mon:'شعاب البحر الأحمر'},
   'سانت كاترين':{lm:'mount',tint:'#9a8fb0',mon:'جبل موسى'},
   'الإسكندرية':{lm:'lighthouse',tint:'#7fb6d9',mon:'فنار الإسكندرية'},
@@ -1097,28 +1113,13 @@ function drawStationExtras(x,kind,cx,by,s,hz,t){
   } else if(kind==='temple'||kind==='domes'){
     palm(-92,13); palm(90,14);
   } else if(kind==='lighthouse'){
-    // Pharos of Alexandria: square base, octagonal middle, beacon with a flame and two beams
-    P(-75,0,150,3,'#1e4a6a');
-    P(-56,-4,112,2,'#2a5a7a');
-    for(let i=0;i<14;i++){ const len=Math.round(30+i*2.4);
-      P(-14-len,-66+i, len, 1, 'rgba(255,208,122,'+(0.05+0.02*(14-i)/14).toFixed(3)+')');
-      P(14,      -66+i, len, 1, 'rgba(255,208,122,'+(0.05+0.02*(14-i)/14)+')'); }
-    P(-32,-22,64,22,'#e0d6bd'); P(-32,-22,64,3,'#f0e6cd'); P(-32,-3,64,3,'#bfae8c');
-    for(let i=0;i<4;i++) P(-28+i*16,-20,4,17,'#cbbfa4');
-    P(-7,-16,14,16,'#8d7f66'); P(-4,-14,8,14,'#3a3226');
-    P(-22,-40,44,18,'#e8dfc8'); P(-22,-40,44,3,'#f0e6cd'); P(-22,-24,44,2,'#bfae8c');
-    for(let i=0;i<4;i++) P(-19+i*11,-38,3,14,'#cbbfa4');
-    P(-9,-36,6,5,'#3a3226');
-    P(-12,-54,24,14,'#efe6d0'); P(-12,-54,24,2,'#f0e6cd');
-    for(let i=0;i<3;i++) P(-9+i*8,-52,4,10,'#3a3226');
-    P(-15,-57,30,3,'#bfae8c');
-    for(let i=0;i<9;i++){ const w=Math.round(6*Math.sin(Math.PI*(i+0.5)/9)); P(-w,-57-i,w*2,1,'#f2a93b'); }
-    P(-2,-64,4,5,'#fff0b0');
-    P(40,-7,18,4,'#2a1d12'); P(46,-13,2,6,'#2a1d12'); P(48,-13,9,3,'#f5efe3');
+    palm(-92,13); palm(90,14);
   } else if(kind==='palms'){
     water(104);
   } else if(kind==='reef'){
     water(120);
+  } else if(kind==='canal'){
+    palm(-88,15); palm(86,14);
   }
 }
 
@@ -1191,26 +1192,56 @@ function drawLandmark(x,kind,cx,by,s){
       P(ox-1,-18,2,18,'#8f5f28'); P(ox+13,-18,2,18,'#8f5f28');
       P(ox,-2,14,2,'#7d5228');
     });
+  } else if(kind==='canal'){
+    // Suez Canal: sand banks either side, the channel between them, a container ship sliding through
+    P(-75,0,150,6,SD.s);
+    P(-75,-6,150,4,'#1d4a63');
+    P(-75,-10,150,2,'#2f8fa8');
+    P(-75,-12,150,1,'#63d2ff');
+    // banks
+    P(-75,-3,42,9,SD.m); P(-75,-6,40,4,SD.l); P(-70,-9,16,3,SD.d);
+    P(33,-3,42,9,SD.m); P(35,-6,40,4,SD.l); P(52,-9,14,3,SD.d);
+    for(let i=0;i<5;i++) P(-72+i*16,-13,6,2,SD.d);
+    for(let i=0;i<5;i++) P(38+i*8,-13,5,2,SD.d);
+    // container ship, side on, in the channel
+    P(-30,-18,60,8,'#2a3b4c'); P(-30,-18,60,2,'#3d5568'); P(-30,-11,60,1,'#16222e');
+    P(-27,-24,10,6,'#c9541f'); P(-16,-24,10,6,'#2f8fa8'); P(-5,-24,10,6,'#f2a93b');
+    P(6,-24,10,6,'#63d2ff'); P(17,-24,9,6,'#8f7cff');
+    for(let i=0;i<5;i++) P(-26+i*11,-24,8,1,'#f5efe3');
+    P(26,-26,6,8,'#e0d6bd'); P(27,-28,4,3,'#f5efe3'); P(28,-25,2,2,'#16222e');
+    P(-32,-20,3,5,'#16222e'); P(29,-16,4,2,'#16222e');
+    // channel markers
+    P(-36,-20,2,9,'#c9541f'); P(-37,-22,4,2,'#f5efe3');
+    P(35,-18,2,8,'#c9541f'); P(34,-20,4,2,'#f5efe3');
   } else if(kind==='reef'){
-    // Ras Mohammed: turquoise reef shelf, coral heads breaking the surface, a dhow under sail
-    P(-75,0,150,3,'#1d4a63');
-    P(-75,-4,150,2,'#3aa6bd');
-    P(-75,-5,150,1,'#7fe3e3');
-    for(let i=0;i<9;i++) P(-70+i*16,-3,8,1,'#63d2ff');
-    const coral=(ox,h,w,tone)=>{
-      P(ox,-h,w,3,'#1d6b80');
-      for(let r=0;r<h;r++){ const ww=Math.max(2,Math.round(w*(0.35+0.65*Math.sin(Math.PI*(r+1)/(h+1)))));
-        P(ox+Math.round((w-ww)/2),-3-r,ww,1,tone); }
-      P(ox+1,-h-4,2,4,tone); P(ox+w-4,-h-2,2,3,tone);
+    // Ras Mohammed: a rocky reef shelf with branching coral, shallow turquoise water, a dhow at sail
+    P(-75,0,150,4,'#0f3a52');
+    P(-75,-1,150,1,'#1d6b80');
+    P(-75,-2,150,1,'#63d2ff');
+    for(let i=0;i<12;i++) P(-72+i*13,-3,6,1,'#9ff0f4');
+    // reef rock shelf
+    P(-72,-3,66,3,'#2a4a58'); P(-72,-4,66,1,'#3d6470');
+    P(-68,-6,18,3,'#2a4a58'); P(-44,-7,14,4,'#2a4a58'); P(-24,-5,16,2,'#2a4a58');
+    // branching coral: a trunk that forks, with pale tips
+    const coral=(ox,by,h,col,tip)=>{
+      P(ox-1,by-h,2,h,col);
+      const fork=(bx,byy,dir,len)=>{ for(let i=0;i<len;i++){ P(bx+dir*i,byy-i,2,2,col); } P(bx+dir*len,byy-len-2,2,4,tip); };
+      fork(ox-1,by-h, -1, 5); fork(ox+1,by-h, 1, 6); fork(ox-1,by-h+3,-1,3); fork(ox+1,by-h+4,1,3);
+      P(ox-1,by-h-3,2,3,tip);
     };
-    coral(-66,20,15,'#2f8fa8'); coral(-48,27,12,'#3aa6bd'); coral(-30,17,17,'#2f8fa8');
-    coral(-10,23,13,'#3aa6bd'); coral(6,12,11,'#2f8fa8');
-    P(-56,-34,5,2,'#9ff0f4'); P(-36,-40,4,2,'#9ff0f4'); P(-16,-30,5,2,'#9ff0f4');
-    P(26,-6,42,5,'#2a1d12'); P(29,-5,36,2,'#4a3624');
-    P(48,-46,3,40,'#2a1d12');
-    for(let r=0;r<38;r++){ const w=Math.round(5+19*Math.sin(Math.PI*r/38)); P(51,-r-10,w,1,'#f5efe3'); }
-    P(51,-46,20,2,'#d6cbb4');
-    P(20,-11,6,4,'#0b1520'); P(72,-11,6,4,'#0b1520');
+    coral(-64,-6,10,'#d95c74','#ffb0be');
+    coral(-52,-7,16,'#e8798a','#ffd6d9');
+    coral(-38,-7,13,'#c94f6d','#ffb0be');
+    coral(-26,-5,8,'#e8798a','#ffd6d9');
+    // a couple of fan corals, flat and wide
+    P(-20,-9,10,1,'#f0a08c'); P(-19,-8,8,1,'#ffd6d9'); P(-18,-10,6,1,'#f0a08c');
+    P(-46,-12,9,1,'#f0a08c'); P(-45,-11,7,1,'#ffd6d9');
+    // dhow, kept inside the frame
+    P(10,-6,34,4,'#2a1d12'); P(13,-5,28,2,'#4a3624');
+    P(28,-40,2,34,'#2a1d12');
+    for(let r=0;r<32;r++){ const w=Math.round(4+15*Math.sin(Math.PI*r/32)); P(30,-r-7,w,1,'#f5efe3'); P(30+w-2,-r-7,1,1,'#d6cbb4'); }
+    P(30,-40,17,2,'#d6cbb4');
+    P(6,-10,5,3,'#0b1520'); P(44,-10,5,3,'#0b1520');
   } else if(kind==='mount'){
     P(-75,0,150,2,'#4b4660');
     const peak=(ox,w,h,cl,cd)=>{ for(let i=0;i<h;i++){ const ww=Math.max(2,Math.round(w*(i+1)/h));
@@ -1222,17 +1253,24 @@ function drawLandmark(x,kind,cx,by,s){
     P(-2,-54,3,3,'#efeaf6');
     P(-40,-10,18,10,'#3a3650'); P(-38,-14,14,5,'#4a4560'); P(-33,-18,4,4,'#efeaf6'); P(-31,-12,3,3,'#ffd07a');
   } else if(kind==='lighthouse'){
-    P(-75,0,150,3,'#1e4a6a');
-    P(-56,-3,112,2,'#2a5a7a');
-    P(-30,-22,60,22,'#e0d6bd'); P(-30,-22,60,2,'#f0e6cd'); P(-30,-3,60,2,'#bfae8c');
-    for(let i=0;i<5;i++) P(-28+i*12,-20,3,17,'#cbbfa4');
-    P(-20,-40,40,18,'#e8dfc8'); P(-20,-40,40,2,'#f0e6cd'); P(-20,-24,40,2,'#bfae8c');
-    for(let i=0;i<4;i++) P(-17+i*10,-38,2,14,'#cbbfa4');
-    P(-11,-56,22,16,'#efe6d0'); P(-11,-56,22,2,'#f0e6cd');
-    for(let i=0;i<3;i++) P(-8+i*7,-54,2,13,'#cbbfa4');
-    P(-4,-64,8,8,'#ffd07a'); P(-2,-69,4,5,'#fff0b0');
-    P(-14,-58,28,2,'#bfae8c');
-    P(38,-7,18,4,'#2a1d12'); P(44,-12,2,5,'#2a1d12'); P(46,-12,8,3,'#f5efe3');
+    // Pharos of Alexandria: tapering tower on the quay, beacon flame, beams out over the sea
+    P(-75,0,150,4,'#1e4a6a');
+    P(-75,-4,150,1,'#3d7f9e');
+    for(let i=0;i<8;i++) P(-70+i*19,-2,10,1,'#2a5a7a');
+    P(-48,-6,96,2,'#6b6152');
+    for(let i=0;i<4;i++){ const w=26+i*11;
+      P(-10-w,-47+i*3,w,1,'rgba(255,208,122,0.15)');
+      P(10,-47+i*3,w,1,'rgba(255,208,122,0.15)'); }
+    P(-24,-27,48,21,'#bfae8c'); P(-23,-26,46,20,'#e0d6bd'); P(-23,-26,27,20,'#f0e6cd');
+    for(let i=0;i<3;i++) P(-15+i*11,-22,4,8,'#3a3226');
+    P(-26,-30,52,4,'#bfae8c'); P(-25,-29,50,2,'#f0e6cd');
+    P(-15,-41,30,11,'#bfae8c'); P(-14,-40,28,10,'#e0d6bd'); P(-14,-40,16,10,'#f0e6cd');
+    P(-7,-38,3,5,'#3a3226'); P(2,-38,3,5,'#3a3226');
+    P(-17,-43,34,3,'#bfae8c'); P(-16,-42,32,2,'#f0e6cd');
+    P(-9,-50,18,7,'#bfae8c'); P(-8,-49,16,6,'#e8dfc8'); P(-8,-49,9,6,'#f0e6cd');
+    P(-4,-48,5,5,'#3a3226');
+    P(-4,-56,8,7,'#9a7a44'); P(-3,-55,6,6,'#f2a93b'); P(-2,-54,3,4,'#fff0b0');
+    P(28,-9,20,4,'#2a1d12'); P(32,-8,14,2,'#4a3624'); P(38,-15,2,6,'#2a1d12'); P(40,-15,10,3,'#f5efe3');
   } else if(kind==='palms'){
     P(-75,0,150,2,'#1d4a63');
     for(let i=0;i<6;i++){ const ox=-64+i*26, h=22+(i%3)*8;
@@ -1749,6 +1787,7 @@ function setView(v){
 /* ---- screens ---- */
 function showScreen(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
+  const wr=document.querySelector('.wrap'); if(wr) wr.dataset.auth=(id==='scAuth')?'1':'0';
   window.scrollTo({top:0,behavior:'smooth'});
   if(id==='scAuth') setTimeout(function(){ if(typeof drawAuthHero==='function') drawAuthHero(); },30);
 }
@@ -2052,52 +2091,113 @@ function drawAuthHero(){
 
 /* ---- avatars ---- */
 const AVATARS=[
-  ['pilot','كابتن','#f0b98a','#233140','#f2a93b'],
-  ['student','طالب','#e8b48c','#2b1c14','#63d2ff'],
-  ['cat','قط','#f5d3a8','#c98b3a','#f5efe3'],
-  ['fox','تعلب','#ff9a4d','#c9541f','#fff2da'],
-  ['astro','رائد','#dfe9f5','#3e6482','#5fe3c0'],
-  ['chef','شيف','#f0b98a','#233140','#ffffff'],
-  ['ninja','نينجا','#e3c9a6','#16263d','#ff6b8a'],
-  ['robot','روبوت','#aec1d4','#73879c','#63d2ff'],
-  ['boy_omar','عمر','#e0ac80','#2b1c14','#63d2ff','cap'],
-  ['boy_ziad','زياد','#f0c8a0','#1e1710','#5fe3c0','short'],
-  ['boy_ali','علي','#e8b48c','#3a2418','#ffb36b','beard'],
-  ['boy_hazem','حازم','#d9a273','#241a12','#ff8f4d','cap'],
-  ['girl_nour','نور','#f0c8a0','#3a2418','#ff8fb1','long'],
-  ['girl_salma','سلمى','#e8b48c','#5a2f1a','#f2a93b','pony'],
-  ['girl_layla','ليلى','#f5d3a8','#7a4a1f','#c9a0ff','long'],
-  ['girl_dina','دينا','#eec6a0','#2b1c14','#5fe3c0','pony'],
-  ['hijab_mona','منى','#eec6a0','#c94f6d','#f5efe3','hijab'],
-  ['hijab_hana','هنا','#f0c8a0','#2f6f8f','#f5efe3','hijab']
+  // humans: [id, name, skin, hair, shirt, style, extra]
+  ['boy_omar','عمر','#e0ac80','#2b1c14','#63d2ff','cap','none'],
+  ['boy_ziad','زياد','#f0c8a0','#1e1710','#5fe3c0','short','none'],
+  ['boy_ali','علي','#e8b48c','#3a2418','#ffb36b','short','beard'],
+  ['boy_hazem','حازم','#d9a273','#241a12','#ff8f4d','fade','none'],
+  ['boy_karim','كريم','#c98f63','#120d09','#f2a93b','curly','none'],
+  ['boy_youssef','يوسف','#eec6a0','#4a2a12','#8f7cff','beanie','none'],
+  ['boy_tarek','طارق','#b97f52','#1a1208','#63d2ff','short','glasses'],
+  ['boy_adel','عادل','#e0ac80','#2b1c14','#f5efe3','fade','freckles'],
+  ['boy_samir','سمير','#d9a273','#3a2418','#5fe3c0','curly','beard'],
+  ['boy_nader','نادر','#e8b48c','#1e1710','#ff6b8a','headband','none'],
+  ['girl_nour','نور','#f0c8a0','#3a2418','#ff8fb1','long','none'],
+  ['girl_salma','سلمى','#e8b48c','#5a2f1a','#f2a93b','pony','none'],
+  ['girl_layla','ليلى','#f5d3a8','#7a4a1f','#c9a0ff','long','glasses'],
+  ['girl_dina','دينا','#eec6a0','#2b1c14','#5fe3c0','pony','freckles'],
+  ['girl_mariam','مريم','#e0ac80','#120d09','#63d2ff','buns','none'],
+  ['girl_farida','فريدة','#c98f63','#1a1208','#ffb36b','curly','none'],
+  ['girl_heba','هبة','#f0c8a0','#5a2f1a','#8f7cff','long','none'],
+  ['girl_aya','آية','#eec6a0','#3a2418','#f5efe3','buns','none'],
+  ['hijab_mona','منى','#eec6a0','#c94f6d','#f5efe3','hijab','none'],
+  ['hijab_hana','هنا','#f0c8a0','#2f6f8f','#f5efe3','hijab','none'],
+  ['hijab_sara','سارة','#e8b48c','#7a4a1f','#f5efe3','hijab','none'],
+  ['hijab_nesma','نسما','#d9a273','#8f4a7a','#f5efe3','hijab','glasses'],
+  // mascots keep their own look
+  ['pilot','كابتن','#f0b98a','#233140','#f2a93b','mascot','pilot'],
+  ['student','طالب','#e8b48c','#2b1c14','#63d2ff','mascot','student'],
+  ['cat','قط','#f5d3a8','#c98b3a','#f5efe3','mascot','cat'],
+  ['fox','تعلب','#ff9a4d','#c9541f','#fff2da','mascot','fox'],
+  ['astro','رائد','#dfe9f5','#3e6482','#5fe3c0','mascot','astro'],
+  ['chef','شيف','#f0b98a','#233140','#ffffff','mascot','chef'],
+  ['ninja','نينجا','#e3c9a6','#16263d','#ff6b8a','mascot','ninja'],
+  ['robot','روبوت','#aec1d4','#73879c','#63d2ff','mascot','robot']
 ];
+function drawMascot(x,px,a,id){
+  const shirt=a[4]||'#f2a93b', hair=a[3]||'#233140';
+  px(0,0,16,16,'#0e1a2b');
+  px(2,12,12,4,'#1b2e45'); px(2,12,12,1,shirt);
+  px(3,13,2,3,'#16263d'); px(11,13,2,3,'#16263d');
+  px(4,3,8,9,a[2]);
+  if(id==='cat'){ px(3,1,3,3,hair); px(10,1,3,3,hair); px(4,2,8,2,hair); }
+  else if(id==='fox'){ px(3,1,3,3,hair); px(10,1,3,3,hair); px(4,2,8,2,hair); px(6,3,4,1,'#fff2da'); }
+  else if(id==='astro'){ px(3,1,10,5,hair); px(3,5,10,1,'#2a4258'); px(5,3,6,2,'#63d2ff'); }
+  else if(id==='robot'){ px(3,1,10,4,hair); px(7,0,2,1,shirt); px(5,3,6,2,'#0e1a2b'); }
+  else if(id==='chef'){ px(3,0,10,4,'#ffffff'); px(4,3,8,1,'#e7e0d2'); }
+  else if(id==='ninja'){ px(3,1,10,6,hair); px(4,6,8,1,'#f5efe3'); }
+  else if(id==='student'){ px(4,2,8,2,hair); px(3,3,2,3,hair); px(11,3,2,3,hair); px(5,11,6,1,shirt); }
+  else { px(3,1,10,4,'#e0d6bd'); px(2,4,12,2,'#bfae8c'); px(5,3,6,1,'#63d2ff'); }
+  if(id==='robot'){ px(5,6,2,2,'#63d2ff'); px(9,6,2,2,'#63d2ff'); }
+  else if(id==='ninja'){ }
+  else { px(6,7,1,2,'#0e1a2b'); px(9,7,1,2,'#0e1a2b'); }
+  if(id==='cat') px(7,9,2,1,'#c9541f');
+  if(id==='fox') px(7,9,2,1,'#0e1a2b');
+}
 function drawAvatar(cv,id,size){
   const S=size||34; cv.width=S; cv.height=S;
   const a=AVATARS.find(x=>x[0]===id)||AVATARS[0];
   const x=cv.getContext('2d'); x.imageSmoothingEnabled=false;
   const u=S/16;
   const px=(gx,gy,gw,gh,c)=>{x.fillStyle=c;x.fillRect(Math.round(gx*u),Math.round(gy*u),Math.max(1,Math.round(gw*u)),Math.max(1,Math.round(gh*u)));};
-  px(0,0,16,16,'#0e1a2b');
-  px(2,12,12,4,'#1b2e45'); px(2,12,12,1,a[4]);
-  px(3,13,2,3,'#16263d'); px(11,13,2,3,'#16263d');
-  px(4,3,8,9,a[2]);
-  if(id==='cat'){ px(3,1,3,3,a[3]); px(10,1,3,3,a[3]); px(4,2,8,2,a[3]); }
-  else if(id==='fox'){ px(3,1,3,3,a[3]); px(10,1,3,3,a[3]); px(4,2,8,2,a[3]); px(6,3,4,1,'#fff2da'); }
-  else if(id==='astro'){ px(3,1,10,5,a[3]); px(3,5,10,1,'#2a4258'); px(5,3,6,2,'#63d2ff'); }
-  else if(id==='robot'){ px(3,1,10,4,a[3]); px(7,0,2,1,a[4]); px(5,3,6,2,'#0e1a2b'); }
-  else if(id==='chef'){ px(3,0,10,4,'#ffffff'); px(4,3,8,1,'#e7e0d2'); }
-  else if(id==='ninja'){ px(3,1,10,6,a[3]); px(4,6,8,1,'#f5efe3'); }
-  else if(a[5]==='long'){ px(3,1,10,3,a[3]); px(2,4,2,9,a[3]); px(12,4,2,9,a[3]); px(5,3,6,1,a[3]); }
-  else if(a[5]==='pony'){ px(4,1,8,3,a[3]); px(12,4,3,6,a[3]); px(3,2,2,4,a[3]); }
-  else if(a[5]==='hijab'){ px(3,1,10,4,a[3]); px(2,5,2,7,a[3]); px(12,5,2,7,a[3]); px(3,12,10,2,a[3]); px(5,2,6,2,a[2]); }
-  else if(a[5]==='cap'){ px(3,1,10,4,a[4]); px(2,4,12,2,a[4]); px(4,5,8,1,'#0e1a2b'); }
-  else if(a[5]==='beard'){ px(4,2,8,2,a[3]); px(3,3,2,3,a[3]); px(11,3,2,3,a[3]); px(4,10,8,2,a[3]); }
-  else { px(4,2,8,2,a[3]); px(3,3,2,3,a[3]); px(11,3,2,3,a[3]); }
-  const eye=(id==='ninja')?'#f5efe3':'#0e1a2b';
-  if(id==='robot'){ px(5,6,2,2,'#63d2ff'); px(9,6,2,2,'#63d2ff'); }
-  else if(id!=='ninja'){ px(6,7,1,2,eye); px(9,7,1,2,eye); }
-  if(id==='cat'){ px(7,9,2,1,'#c9541f'); }
-  if(id==='fox'){ px(7,9,2,1,'#0e1a2b'); }
+  if(a[5]==='mascot'){ drawMascot(x,px,a,a[6]||a[0]); return; }
+  const skin=a[2], hair=a[3], shirt=a[4], style=a[5], extra=a[6]||'none';
+  const shade=(hex,k)=>{const n=parseInt(hex.slice(1),16);const r=Math.round(((n>>16)&255)*(1-k)),g=Math.round(((n>>8)&255)*(1-k)),b=Math.round((n&255)*(1-k));return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);};
+  const skinD=shade(skin,.18), skinDD=shade(skin,.34), hairD=shade(hair,.35), shirtD=shade(shirt,.30), shirtL=shade(shirt,-0.18);
+  // backdrop
+  px(0,0,16,16,'#132234');
+  px(0,0,16,1,'#1a2c42'); px(0,15,16,1,'#0d1826');
+  // shoulders (trapezoid, so it reads as a body not a band)
+  px(4,12,8,1,shirtL);
+  px(2,13,12,1,shirt);
+  px(1,14,14,2,shirt);
+  px(1,15,14,1,shirtD);
+  px(2,14,2,2,shirtD); px(12,14,2,2,shirtD);
+  px(6,13,4,1,shirtD);                       // collar
+  // neck
+  px(7,11,2,1,skinD);
+  // head
+  px(3,2,10,10,skin);
+  px(3,11,10,1,skinD);
+  px(2,5,1,3,skinD); px(13,5,1,3,skinD);           // ears
+  // hair
+  if(style==='short'){ px(3,1,10,3,hair); px(2,3,2,3,hair); px(12,3,2,3,hair); px(4,4,1,1,hair); px(11,4,1,1,hair); }
+  else if(style==='fade'){ px(3,1,10,2,hair); px(2,3,2,2,hairD); px(12,3,2,2,hairD); px(4,3,2,1,hair); px(10,3,2,1,hair); }
+  else if(style==='curly'){ px(3,1,10,3,hair); px(1,0,4,3,hair); px(6,0,4,2,hair); px(11,0,4,3,hair); px(2,3,1,3,hair); px(13,3,1,3,hair); }
+  else if(style==='cap'){ px(2,1,12,3,shirt); px(1,4,14,2,shirt); px(2,2,12,1,shirtL); px(1,6,14,1,shirtD); }
+  else if(style==='beanie'){ px(2,0,12,4,hair); px(2,4,12,1,hairD); px(2,5,1,2,hair); px(13,5,1,2,hair); px(3,1,10,1,shade(hair,-0.12)); }
+  else if(style==='headband'){ px(3,1,10,3,hair); px(2,3,2,4,hair); px(12,3,2,4,hair); px(3,3,10,1,shirt); }
+  else if(style==='pony'){ px(3,1,10,3,hair); px(2,3,1,4,hair); px(13,3,1,3,hair); px(14,4,2,6,hair); px(14,9,2,1,hairD); }
+  else if(style==='buns'){ px(3,1,10,3,hair); px(2,3,2,3,hair); px(12,3,2,3,hair); px(1,1,3,3,hair); px(12,1,3,3,hair); px(2,2,1,1,hairD); px(13,2,1,1,hairD); }
+  else if(style==='long'){ px(3,1,10,3,hair); px(2,3,2,10,hair); px(12,3,2,10,hair); px(2,12,2,1,hairD); px(12,12,2,1,hairD); px(4,4,1,1,hairD); }
+  else if(style==='hijab'){ px(2,0,12,5,hair); px(1,4,2,9,hair); px(13,4,2,9,hair); px(2,12,12,3,hair); px(3,14,10,1,hairD);
+                            px(3,1,10,1,shade(hair,-0.14)); px(4,5,8,7,skin); px(3,5,1,7,hair); px(12,5,1,7,hair); px(4,11,8,1,skinD); }
+  // eyes: a single dark pixel each, spaced wide, so the face reads friendly at 22px
+  if(extra==='glasses'){
+    px(4,5,3,1,'#22323f'); px(9,5,3,1,'#22323f');
+    px(4,6,1,1,'#22323f'); px(6,6,1,1,'#22323f');
+    px(9,6,1,1,'#22323f'); px(11,6,1,1,'#22323f');
+    px(5,6,1,1,'#1b2e45'); px(10,6,1,1,'#1b2e45');
+    px(7,5,2,1,'#22323f');
+  } else {
+    px(5,6,1,1,'#1b2e45'); px(10,6,1,1,'#1b2e45');
+    px(5,5,1,1,shade(skin,.22)); px(10,5,1,1,shade(skin,.22));
+  }
+  px(8,7,1,1,skinDD);                                // nose
+  if(extra==='freckles'){ px(4,8,1,1,skinDD); px(11,8,1,1,skinDD); px(6,8,1,1,skinDD); px(9,8,1,1,skinDD); }
+  if(extra==='beard'){ px(3,8,1,3,hair); px(12,8,1,3,hair); px(4,11,8,1,hair); px(5,9,6,1,hair); px(7,10,2,1,shade(skin,.5)); }
+  else { px(7,9,2,1,shade(skin,.5)); px(6,8,1,1,shade(skin,.3)); px(9,8,1,1,shade(skin,.3)); }
+  px(3,2,1,9,'rgba(255,255,255,0.08)');              // rim light
 }
 const __avCache={};
 function avatarCache(id,size){ const k=id+'|'+size; if(__avCache[k]) return __avCache[k];
@@ -2150,7 +2250,11 @@ async function loadFriends(){
     if(r.error) return;
     SOC.friends=r.friends||[]; SOC.incoming=r.incoming||[]; SOC.outgoing=r.outgoing||[];
     renderFriends();
-  }catch(e){}
+  }catch(e){
+    const w=$('#fListWrap');
+    if(w&&!w.children.length){ w.innerHTML=''; const n=document.createElement('div'); n.className='empty';
+      n.textContent='مش قادر أوصل بالسيرفر — اتأكد من النت وجرب تاني.'; w.appendChild(n); }
+  }
 }
 let searchTimer=null;
 function onSearchInput(){
@@ -2277,7 +2381,11 @@ async function loadCrew(){
       CREW.list=l.crews||[];
     }
     renderCrew();
-  }catch(e){}
+  }catch(e){
+    const w=$('#crewListWrap');
+    if(w&&!w.children.length){ w.innerHTML=''; const n=document.createElement('div'); n.className='empty';
+      n.textContent='مش قادر أوصل بالسيرفر — اتأكد من النت وجرب تاني.'; w.appendChild(n); }
+  }
   rideRefresh();
 }
 function renderCrew(){
