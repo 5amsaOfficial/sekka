@@ -304,6 +304,28 @@ footer{font-size:12px;line-height:1.9}
 .pname{font-size:18px;font-weight:900;line-height:1.3}
 .puser{font-size:12.5px;color:var(--dim);direction:ltr;text-align:right;margin-top:2px}
 .tiny{font-size:11px;margin-top:10px}
+/* ---- social ---- */
+.navstrip{display:none;gap:6px;background:var(--ink2);border:2px solid var(--edge);padding:3px;box-shadow:3px 3px 0 #02060c}
+.navstrip.show{display:flex}
+.nv{flex:1 1 0;font:inherit;font-size:12.5px;font-weight:800;color:var(--dim);background:transparent;border:0;padding:7px 5px;cursor:pointer}
+.nv.on{background:var(--panel2);color:var(--cream);box-shadow:inset 0 0 0 2px var(--edge2)}
+.list{display:flex;flex-direction:column;gap:7px;margin-top:9px}
+.prow{display:flex;align-items:center;gap:9px;background:var(--panel2);border:2px solid var(--edge);padding:7px 9px}
+.prow canvas{width:34px;height:34px;image-rendering:pixelated;border:2px solid var(--edge2);background:var(--ink2);flex:0 0 auto}
+.pmeta{flex:1 1 auto;min-width:0}
+.pmeta b{display:block;font-size:13.5px;line-height:1.35}
+.pmeta span{display:block;font-size:11px;color:var(--dim)}
+.pact{display:flex;gap:5px;flex:0 0 auto}
+.pact .btn{font-size:11.5px;padding:5px 9px;box-shadow:0 3px 0 #8a5a12,0 3px 0 2px #02060c}
+.pact .btn.ghost{box-shadow:0 3px 0 #061019,0 3px 0 2px #02060c}
+.avgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:9px}
+.avopt{background:var(--ink2);border:2px solid var(--edge);padding:5px 3px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+.avopt canvas{width:38px;height:38px;image-rendering:pixelated}
+.avopt span{font-size:10px;color:var(--dim)}
+.avopt.on{border-color:var(--gold);box-shadow:0 0 0 2px rgba(242,169,59,.22)}
+.sechead{font-size:11px;color:var(--gold);letter-spacing:.05em;margin-top:13px;display:flex;align-items:center;gap:6px}
+.sechead::after{content:"";flex:1 1 auto;height:2px;background:var(--edge)}
+.empty{font-size:12px;color:var(--dim);margin-top:8px;line-height:1.7}
 @media (max-width:520px){.pav{width:50px;height:50px;font-size:28px}.pname{font-size:16.5px}}
 </style>
 </head>
@@ -325,6 +347,11 @@ footer{font-size:12px;line-height:1.9}
       <span class="trp">✈ <b id="tripsTop">0</b></span>
     </button>
   </div>
+
+  <nav class="navstrip" id="navStrip">
+    <button class="nv on" data-go="scHome">✈️ الرحلة</button>
+    <button class="nv" data-go="scFriends">👥 الصحاب</button>
+  </nav>
 
   <section class="screen" id="scHome">
     <div class="hero">
@@ -427,6 +454,17 @@ footer{font-size:12px;line-height:1.9}
     </div>
   </section>
 
+  <section class="screen" id="scFriends">
+    <div class="panel">
+      <h2><span class="bar"></span> الصحاب</h2>
+      <label class="fld" style="margin-top:11px"><span>دوّر على حد بيوزره</span><input id="fSearch" placeholder="اكتب يوزر أو اسم" maxlength="20" autocomplete="off"></label>
+      <div id="fSearchWrap"></div>
+      <div id="fReqWrap"></div>
+      <div class="sechead">صحابك</div>
+      <div id="fListWrap"></div>
+    </div>
+  </section>
+
   <section class="screen" id="scProfile">
     <div class="panel">
       <h2><span class="bar"></span> حسابي</h2>
@@ -441,6 +479,8 @@ footer{font-size:12px;line-height:1.9}
         <div class="stat"><span class="n" id="pTrips">0</span><span class="t">رحلات مكتملة</span></div>
         <div class="stat"><span class="n" id="pMins">0</span><span class="t">دقيقة مذاكرة</span></div>
       </div>
+      <label class="fld" style="margin-top:12px"><span>الشخصية بتاعتك</span></label>
+      <div class="avgrid" id="avGrid"></div>
       <label class="fld" style="margin-top:12px"><span>الاسم اللي هيظهر</span><input id="pNameInput" maxlength="24" placeholder="اسمك"></label>
       <div class="btnrow">
         <button class="btn small" id="pSave">حفظ الاسم</button>
@@ -1467,6 +1507,7 @@ function applyUser(u){
   set('#pAv',initial); set('#chipAv',initial); set('#chipName',u?u.name:'حسابي');
   set('#pTrips',String(u?u.trips:0)); set('#pMins',String(u?u.total_mins:0));
   const ni=$('#pNameInput'); if(ni&&document.activeElement!==ni) ni.value=u?u.name:'';
+  const nav=$('#navStrip'); if(nav) nav.classList.toggle('show',!!u);
   if(u) lsSet('sekka.user',u);
 }
 function authErr(msg){const e=$('#authErr'); if(!e)return; e.textContent=msg||''; e.classList.toggle('on',!!msg);}
@@ -1489,7 +1530,7 @@ async function doAuth(){
     AUTH.token=res.token; tokenSet(res.token); applyUser(res.user); authBusy(false);
     $('#fPass').value=''; authErr('');
     toast('أهلاً '+res.user.name+' 👋');
-    showScreen('scHome'); drawHero();
+    showScreen('scHome'); setNav('scHome'); drawHero();
   }catch(e){ authErr('النت مش راضي يوصل، جرّب تاني'); authBusy(false); }
 }
 async function refreshMe(){
@@ -1541,7 +1582,9 @@ function wireAuth(){
   $('#authGo').onclick=doAuth;
   $('#fPass').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();doAuth();}});
   $('#fUser').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#fPass').focus();}});
-  $('#chipProfile').onclick=()=>{ if(!AUTH.token){showScreen('scAuth');return;} applyUser(AUTH.user); showScreen('scProfile'); };
+  $('#chipProfile').onclick=()=>goScreen('scProfile');
+  document.querySelectorAll('#navStrip .nv').forEach(b=>{ b.onclick=()=>goScreen(b.dataset.go); });
+  $('#fSearch').addEventListener('input',onSearchInput);
   $('#pSave').onclick=saveName;
   $('#pBack').onclick=()=>showScreen('scHome');
   $('#pOut').onclick=doLogout;
@@ -1551,7 +1594,7 @@ async function initAuth(){
   const ok=await refreshMe();
   if(!ok) applyUser(null);
   showScreen(ok?'scHome':'scAuth');
-  if(ok) drawHero();
+  if(ok){ setNav('scHome'); drawHero(); }
   drawAuthHero();
   setTimeout(drawAuthHero,320); setTimeout(drawAuthHero,1050);
   addEventListener('resize',()=>{ if($('#scAuth').classList.contains('on')) drawAuthHero(); });
@@ -1559,6 +1602,142 @@ async function initAuth(){
 function drawAuthHero(){
   const c=$('#authCanvas'); if(!c||!c.clientWidth) return;
   try{ renderScene(c.getContext('2d'),480,180,{p:.42,t:1.4,theme:ROUTES[0].theme,horizon:120,plane:true,yoff:-24}); }catch(e){}
+}
+
+/* ---- avatars ---- */
+const AVATARS=[
+  ['pilot','كابتن','#f0b98a','#233140','#f2a93b'],
+  ['student','طالب','#e8b48c','#2b1c14','#63d2ff'],
+  ['cat','قط','#f5d3a8','#c98b3a','#f5efe3'],
+  ['fox','تعلب','#ff9a4d','#c9541f','#fff2da'],
+  ['astro','رائد','#dfe9f5','#3e6482','#5fe3c0'],
+  ['chef','شيف','#f0b98a','#233140','#ffffff'],
+  ['ninja','نينجا','#e3c9a6','#16263d','#ff6b8a'],
+  ['robot','روبوت','#aec1d4','#73879c','#63d2ff']
+];
+function drawAvatar(cv,id,size){
+  const S=size||34; cv.width=S; cv.height=S;
+  const a=AVATARS.find(x=>x[0]===id)||AVATARS[0];
+  const x=cv.getContext('2d'); x.imageSmoothingEnabled=false;
+  const u=S/16;
+  const px=(gx,gy,gw,gh,c)=>{x.fillStyle=c;x.fillRect(Math.round(gx*u),Math.round(gy*u),Math.max(1,Math.round(gw*u)),Math.max(1,Math.round(gh*u)));};
+  px(0,0,16,16,'#0e1a2b');
+  px(2,12,12,4,'#1b2e45'); px(2,12,12,1,a[4]);
+  px(3,13,2,3,'#16263d'); px(11,13,2,3,'#16263d');
+  px(4,3,8,9,a[2]);
+  if(id==='cat'){ px(3,1,3,3,a[3]); px(10,1,3,3,a[3]); px(4,2,8,2,a[3]); }
+  else if(id==='fox'){ px(3,1,3,3,a[3]); px(10,1,3,3,a[3]); px(4,2,8,2,a[3]); px(6,3,4,1,'#fff2da'); }
+  else if(id==='astro'){ px(3,1,10,5,a[3]); px(3,5,10,1,'#2a4258'); px(5,3,6,2,'#63d2ff'); }
+  else if(id==='robot'){ px(3,1,10,4,a[3]); px(7,0,2,1,a[4]); px(5,3,6,2,'#0e1a2b'); }
+  else if(id==='chef'){ px(3,0,10,4,'#ffffff'); px(4,3,8,1,'#e7e0d2'); }
+  else if(id==='ninja'){ px(3,1,10,6,a[3]); px(4,6,8,1,'#f5efe3'); }
+  else { px(4,2,8,2,a[3]); px(3,3,2,3,a[3]); px(11,3,2,3,a[3]); }
+  const eye=(id==='ninja')?'#f5efe3':'#0e1a2b';
+  if(id==='robot'){ px(5,6,2,2,'#63d2ff'); px(9,6,2,2,'#63d2ff'); }
+  else if(id!=='ninja'){ px(6,7,1,2,eye); px(9,7,1,2,eye); }
+  if(id==='cat'){ px(7,9,2,1,'#c9541f'); }
+  if(id==='fox'){ px(7,9,2,1,'#0e1a2b'); }
+}
+function avatarCanvas(id,size){const c=document.createElement('canvas');drawAvatar(c,id,size||34);return c;}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+/* ---- friends ---- */
+const SOC={friends:[],incoming:[],outgoing:[],search:[],searching:false};
+function prow(p,actions){
+  const row=document.createElement('div'); row.className='prow';
+  row.appendChild(avatarCanvas(p.avatar,34));
+  const m=document.createElement('div'); m.className='pmeta';
+  m.innerHTML='<b>'+esc(p.name)+'</b><span>@'+esc(p.username)+' · '+p.trips+' رحلة</span>';
+  row.appendChild(m);
+  const act=document.createElement('div'); act.className='pact';
+  (actions||[]).forEach(a=>{
+    const b=document.createElement('button'); b.className='btn '+(a.ghost?'ghost ':'')+'small'; b.textContent=a.label;
+    b.onclick=a.fn; act.appendChild(b);
+  });
+  row.appendChild(act);
+  return row;
+}
+function section(wrap,title,rows,emptyText){
+  wrap.innerHTML='';
+  if(!rows.length){ if(emptyText){const e=document.createElement('div');e.className='empty';e.textContent=emptyText;wrap.appendChild(e);} return; }
+  if(title){const h=document.createElement('div');h.className='sechead';h.textContent=title;wrap.appendChild(h);}
+  const list=document.createElement('div'); list.className='list';
+  rows.forEach(r=>list.appendChild(r));
+  wrap.appendChild(list);
+}
+function renderFriends(){
+  const sw=$('#fSearchWrap');
+  if(SOC.search.length){
+    section(sw,'نتايج البحث',SOC.search.map(p=>prow(p,[{label:p.rel==='friends'?'صاحبك':(p.rel==='outgoing'?'اتبعت':(p.rel==='incoming'?'وافق':'إضافة')),
+      fn:()=>quickAdd(p)}])),'');
+  } else sw.innerHTML='';
+  const reqs=SOC.incoming.map(p=>prow(p,[
+      {label:'موافق',fn:()=>respondFriend(p.username,true)},
+      {label:'بلاش',ghost:true,fn:()=>respondFriend(p.username,false)}]))
+    .concat(SOC.outgoing.map(p=>prow(p,[{label:'مستني',ghost:true,fn:()=>removeFriend(p.username)}])));
+  if(reqs.length) section($('#fReqWrap'),'طلبات الصداقة',reqs,'');
+  else $('#fReqWrap').innerHTML='';
+  section($('#fListWrap'),'',SOC.friends.map(p=>prow(p,[{label:'شيل',ghost:true,fn:()=>removeFriend(p.username)}])),
+    'لسه مفيش صحاب. دوّر على يوزر فوق وابعتله طلب.');
+}
+async function loadFriends(){
+  if(!AUTH.token) return;
+  try{ const r=await rpc('sekka_friends',{p_token:AUTH.token});
+    if(r.error) return;
+    SOC.friends=r.friends||[]; SOC.incoming=r.incoming||[]; SOC.outgoing=r.outgoing||[];
+    renderFriends();
+  }catch(e){}
+}
+let searchTimer=null;
+function onSearchInput(){
+  const q=($('#fSearch').value||'').trim();
+  clearTimeout(searchTimer);
+  if(q.length<2){ SOC.search=[]; renderFriends(); return; }
+  searchTimer=setTimeout(async()=>{
+    try{ const r=await rpc('sekka_friend_search',{p_token:AUTH.token,p_q:q}); SOC.search=r.users||[]; renderFriends(); }catch(e){}
+  },320);
+}
+async function quickAdd(p){
+  try{ const r=await rpc('sekka_friend_request',{p_token:AUTH.token,p_username:p.username});
+    if(r.error){ toast({already_sent:'الطلب اتبعت قبل كده',already_friends:'إنتوا صحاب خلاص',self:'ده إنت'}[r.error]||'مش عارف'); return; }
+    toast(r.rel==='friends'?'بقيتوا صحاب 🎉':'الطلب اتبعت');
+    SOC.search=[]; $('#fSearch').value='';
+    await loadFriends();
+  }catch(e){ toast('النت مش راضي يوصل'); }
+}
+async function respondFriend(username,accept){
+  try{ await rpc('sekka_friend_respond',{p_token:AUTH.token,p_username:username,p_accept:accept});
+    toast(accept?'بقيتوا صحاب 🎉':'اتشال'); await loadFriends();
+  }catch(e){ toast('النت مش راضي يوصل'); }
+}
+async function removeFriend(username){
+  try{ await rpc('sekka_friend_remove',{p_token:AUTH.token,p_username:username}); await loadFriends(); }catch(e){}
+}
+function renderAvatarGrid(){
+  const g=$('#avGrid'); if(!g) return; g.innerHTML='';
+  const cur=(AUTH.user&&AUTH.user.avatar)||'pilot';
+  AVATARS.forEach(a=>{
+    const b=document.createElement('button'); b.className='avopt'+(a[0]===cur?' on':'');
+    b.appendChild(avatarCanvas(a[0],38));
+    const s=document.createElement('span'); s.textContent=a[1]; b.appendChild(s);
+    b.onclick=()=>setAvatar(a[0]);
+    g.appendChild(b);
+  });
+}
+async function setAvatar(id){
+  try{ const r=await rpc('sekka_avatar_set',{p_token:AUTH.token,p_avatar:id});
+    if(r.user){ applyUser(r.user); renderAvatarGrid(); toast('الشخصية اتغيرت'); }
+  }catch(e){ toast('النت مش راضي يوصل'); }
+}
+function setNav(id){
+  document.querySelectorAll('#navStrip .nv').forEach(b=>b.classList.toggle('on',b.dataset.go===id));
+}
+function goScreen(id){
+  if(!AUTH.token){ showScreen('scAuth'); return; }
+  showScreen(id); setNav(id);
+  if(id==='scFriends') loadFriends();
+  if(id==='scProfile'){ applyUser(AUTH.user); renderAvatarGrid(); }
+  if(id==='scHome') drawHero();
 }
 
 /* ---- debug hooks for screenshots ---- */
