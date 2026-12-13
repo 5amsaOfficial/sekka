@@ -94,6 +94,19 @@ body::before{
 .stage[data-view="cabin"] canvas#scene{display:none}
 .stage[data-view="out"] canvas#cabin{display:none}
 .stage[data-view="cabin"] .crew,.stage[data-view="cabin"] .pilot{display:none}
+.ridebar{display:none;align-items:center;gap:10px;justify-content:space-between;margin-top:11px;
+  background:linear-gradient(180deg,#1b3050,#16263d);border:2px solid var(--edge2);box-shadow:4px 4px 0 #02060c;padding:9px 11px}
+.ridebar.on{display:flex}
+.rbm{display:flex;flex-direction:column;gap:5px;min-width:0}
+.rbt b{display:block;font-size:13.5px;color:var(--cream)}
+.rbt span{display:block;font-size:11px;color:#9fb6cf;margin-top:2px}
+.rbav{display:flex;gap:3px}
+.rbav canvas{width:20px;height:20px;image-rendering:pixelated;border:1px solid #2f4d70;background:#0e1a2b}
+.ridebar .btn.small{white-space:nowrap}
+.placetag{position:absolute;right:9px;bottom:9px;z-index:6;text-align:right;
+  background:rgba(14,26,43,.88);border:2px solid var(--edge2);box-shadow:3px 3px 0 #02060c;padding:5px 9px;line-height:1.15;display:none}
+.placetag b{display:block;font-size:13px;color:var(--cream);letter-spacing:.2px}
+.placetag span{display:block;font-size:10px;color:#F2A93B;font-weight:700;margin-top:2px}
 .viewbtn{
   position:absolute;bottom:10px;left:10px;z-index:6;font:inherit;font-size:11.5px;font-weight:800;
   color:var(--cream);background:rgba(14,26,43,.82);border:2px solid var(--edge2);padding:6px 10px;cursor:pointer;
@@ -385,6 +398,11 @@ footer{font-size:12px;line-height:1.9}
       <h2><span class="bar"></span> مدة المذاكرة</h2>
       <p class="hint">المؤقت هو اللي بيحرّك الطيارة. كل دقيقة مذاكرة = مسافة حقيقية في الرحلة، والمحطة الجاية أقرب.</p>
       <div class="btnrow" id="lenRow" style="margin-top:9px"></div>
+      <div class="ridebar" id="rideBanner">
+        <div class="rbm"><div class="rbt"><b>الشلة في رحلة</b><span id="rbLine">—</span></div>
+          <div class="rbav" id="rbAv"></div></div>
+        <button class="btn small" id="rideJoinBtn">انضم للرحلة</button>
+      </div>
       <div class="btnrow" style="margin-top:13px">
         <button class="btn" id="goBtn">اركب الطيارة ✈️</button>
         <span class="hint">3 أصحاب معاك في الرحلة · المايك والصاحب الحقيقي في المرحلة الجاية</span>
@@ -401,6 +419,7 @@ footer{font-size:12px;line-height:1.9}
         <div class="hud-box"><b id="hudRoute">القاهرة → أسوان</b><span id="hudStage">على المدرج</span></div>
         <div class="hud-box"><small>الوقت</small><div class="clock" id="clock">25:00</div></div>
       </div>
+      <div class="placetag" id="placeTag"><b></b><span></span></div>
       <div class="crew" id="crew"></div>
       <canvas class="pilot" id="pilotCv" width="24" height="24"></canvas>
     </div>
@@ -476,6 +495,11 @@ footer{font-size:12px;line-height:1.9}
   <section class="screen" id="scCrew">
     <div class="panel" id="crewMine" style="display:none">
       <h2><span class="bar"></span> شلتك</h2>
+      <div class="ridebar" id="rideBanner2">
+        <div class="rbm"><div class="rbt"><b>الشلة في رحلة</b><span id="rbLine2">—</span></div>
+          <div class="rbav" id="rbAv2"></div></div>
+        <button class="btn small" id="rideJoinBtn2">انضم للرحلة</button>
+      </div>
       <div class="crewhead">
         <div class="crewname" id="crewName">—</div>
         <div class="crewbadge" id="crewBadge">عامة</div>
@@ -894,8 +918,8 @@ function renderScene(x,W,H,o){
       if(a){
         x.save(); x.globalAlpha=0.07; x.fillStyle=a.tint; x.fillRect(0,0,W,hz); x.restore();
         const prog = q<0.5 ? 1-2*q : 2*q-1;
-        const cx=372-prog*35;
-        const sc=1.25+0.45*prog;
+        const cx=300-prog*12;
+        const sc=1.24+0.12*prog;
         const base=hz-4;
         drawStationExtras(x,a.lm,cx,base,sc,hz,t);
         drawLandmark(x,a.lm,cx,base,sc);
@@ -1048,95 +1072,156 @@ const ROUTES=[
 
 /* ---- per-station landmarks: the famous thing in each place ---- */
 const STATION_ART={
-  'القاهرة':{lm:'pyramids',tint:'#c96a4a'},
-  'المنيا':{lm:'cliffs',tint:'#b07a58'},
-  'سوهاج':{lm:'temple',tint:'#c98a5a'},
-  'الأقصر':{lm:'karnak',tint:'#e0a060'},
-  'أسوان':{lm:'abusimbel',tint:'#d98a5a'},
-  'شرم الشيخ':{lm:'reef',tint:'#63d2ff'},
-  'سانت كاترين':{lm:'mount',tint:'#9a8fb0'},
-  'الإسكندرية':{lm:'lighthouse',tint:'#7fb6d9'},
-  'دمنهور':{lm:'palms',tint:'#8fc07a'},
-  'طنطا':{lm:'domes',tint:'#c9a05a'}
+  'القاهرة':{lm:'pyramids',tint:'#c96a4a',mon:'أهرامات الجيزة'},
+  'المنيا':{lm:'cliffs',tint:'#b07a58',mon:'مقابر بني حسن'},
+  'سوهاج':{lm:'temple',tint:'#c98a5a',mon:'معبد أبيدوس'},
+  'الأقصر':{lm:'karnak',tint:'#e0a060',mon:'معبد الكرنك'},
+  'أسوان':{lm:'abusimbel',tint:'#d98a5a',mon:'معبد أبو سمبل'},
+  'شرم الشيخ':{lm:'reef',tint:'#63d2ff',mon:'شعاب البحر الأحمر'},
+  'سانت كاترين':{lm:'mount',tint:'#9a8fb0',mon:'جبل موسى'},
+  'الإسكندرية':{lm:'lighthouse',tint:'#7fb6d9',mon:'فنار الإسكندرية'},
+  'دمنهور':{lm:'palms',tint:'#8fc07a',mon:'النيل والنخيل'},
+  'طنطا':{lm:'domes',tint:'#c9a05a',mon:'مسجد السيد البدوي'}
 };
 
 function drawStationExtras(x,kind,cx,by,s,hz,t){
   const P=(gx,gy,gw,gh,c)=>{x.fillStyle=c;x.fillRect(Math.round(cx+gx*s),Math.round(by+gy*s),Math.max(1,Math.round(gw*s)),Math.max(1,Math.round(gh*s)));};
-  if(kind==='karnak'){
-    for(let i=0;i<2;i++){const ox=-152+i*10; P(ox,-11,2,11,'#2a1d12'); P(ox-5,-16,11,3,'#2b7f4a'); P(ox-3,-19,7,3,'#35915a');}
-    for(let i=0;i<2;i++){const ox=146+i*10; P(ox,-11,2,11,'#2a1d12'); P(ox-5,-16,11,3,'#2b7f4a'); P(ox-3,-19,7,3,'#35915a');}
-    P(-130,-2,260,3,'#1d4a63');
-  } else if(kind==='abusimbel'){
-    P(-130,-3,260,4,'#1b4a66');
-    P(-70,-9,26,4,'#0e1a2b'); P(-60,-22,2,14,'#0e1a2b'); P(-52,-24,12,10,'#f5efe3'); P(-49,-22,6,7,'#f2a93b');
-    P(70,-7,20,3,'#0e1a2b'); P(78,-18,2,12,'#0e1a2b'); P(80,-20,9,8,'#f5efe3');
-    for(let i=0;i<7;i++) P(-140+i*44,-5-(i%2)*2,10,2,'#2a4a63');
+  const palm=(ox,h)=>{ P(ox,-h,3,h,'#2a1d12'); P(ox-7,-h-6,16,5,'#2b7f4a'); P(ox-4,-h-10,10,4,'#35915a'); };
+  const water=(w)=>{ P(-w,-2,w*2,2,'#1d4a63'); for(let i=0;i<w/8;i++) P(-w+i*12,-1,5,1,'#2a5a7a'); };
+  if(kind==='karnak'||kind==='abusimbel'){
+    palm(-92,14); palm(-80,17); palm(84,15); palm(96,12);
   } else if(kind==='cliffs'){
-    for(let i=0;i<3;i++){const ox=-150+i*20; P(ox,-9,2,9,'#2a1d12'); P(ox-5,-14,11,3,'#2b7f4a');}
-    P(-130,-2,260,3,'#1d4a63');
+    palm(-96,13); palm(-84,16); palm(88,14); palm(100,12);
   } else if(kind==='pyramids'){
-    P(-130,-2,260,3,'#1d4a63');
-    for(let i=0;i<5;i++){const ox=-100+i*50; P(ox,-9,3,9,'#2a1d12'); P(ox-6,-14,15,4,'#2b7f4a');}
-  } else if(kind==='temple'){
-    P(-120,-2,240,3,'#1d4a63');
-    for(let i=0;i<4;i++){const ox=-84+i*56; P(ox,-9,3,9,'#2a1d12'); P(ox-6,-14,15,4,'#2b7f4a');}
+    palm(-98,12); palm(-86,15); palm(-74,11); palm(94,13); palm(106,10);
+  } else if(kind==='temple'||kind==='domes'){
+    palm(-92,13); palm(90,14);
+  } else if(kind==='lighthouse'){
+    water(112);
+  } else if(kind==='palms'){
+    water(104);
+  } else if(kind==='reef'){
+    water(120);
   }
 }
 
+/* Every landmark is drawn in the same frame: 150 wide x 56 tall, base on y=0,
+   one unit of ink, one palette, one horizon. */
 function drawLandmark(x,kind,cx,by,s){
   const P=(gx,gy,gw,gh,c)=>{x.fillStyle=c;x.fillRect(Math.round(cx+gx*s),Math.round(by+gy*s),Math.max(1,Math.round(gw*s)),Math.max(1,Math.round(gh*s)));};
-  const tri=(w,h,c1,c2,ox)=>{for(let i=0;i<h;i++){const ww=Math.round(w*(1-i/h));const lw=Math.max(1,Math.round(ww*0.55));P(ox-Math.round(ww/2),-i,lw,1,c1);P(ox-Math.round(ww/2)+lw,-i,Math.max(1,ww-lw),1,c2);}};
+  const tri=(w,h,c1,c2,ox)=>{for(let i=0;i<h;i++){const ww=Math.max(2,Math.round(w*(i+1)/h));P(ox-Math.round(ww/2),-h+i,ww,1,c1);P(ox+Math.round(ww*0.20),-h+i,Math.max(1,Math.round(ww*0.30)),1,c2);}};
+  const SD={l:'#e3c489',m:'#c9a866',d:'#9a7a44',s:'#6d5228'};
+  const SN={l:'#efe0bd',m:'#d6bd8f',d:'#a98c5f',s:'#7a6039'};
   if(kind==='pyramids'){
-    tri(52,34,'#d9a94f','#a97a2c',14); tri(34,22,'#e0b25a','#b08232',-26); tri(28,18,'#cf9c45','#9d7028',38);
-    P(-2,-1,6,1,'#f2d79a'); P(12,-2,4,2,'#f2d79a');
-    P(-40,-5,10,5,'#3a2a1c'); P(-38,-7,6,3,'#4a3624');
+    P(-75,0,150,2,SD.s);
+    tri(62,54,'#dcb35f','#b8903c',30);
+    tri(44,38,'#cfa952','#a8813a',-32);
+    tri(32,27,'#c9a24c','#9d7833',64);
+    P(29,-54,3,3,'#f7e2ab');
+    P(6,-6,22,6,SD.d); P(4,-9,9,5,SD.m); P(6,-11,5,3,SD.l);
+    P(-70,0,26,2,SD.m);
   } else if(kind==='cliffs'){
-    const cols=[[-70,15,20],[-55,16,32],[-39,16,46],[-23,16,58],[-7,16,72],[9,16,66],[25,16,54],[41,16,38],[57,15,24]];
-    cols.forEach((c,i)=>{ P(c[0],-c[2],c[1],c[2], i%2?'#7d5832':'#6a4726'); P(c[0],-c[2],c[1],2,'#a8804c'); P(c[0]+1,-c[2]+2,c[1]-2,1,'#4d351d'); });
-    for(let i=0;i<3;i++){ P(-6+i*10,-46,6,9,'#14100a'); P(-5+i*10,-44,3,4,'#2b1f14'); }
-    for(let i=0;i<2;i++){ P(-38+i*10,-30,5,8,'#14100a'); }
-    P(-70,-8,140,8,'#4a321c'); P(-70,-9,140,1,'#2b1d10');
-    for(let i=0;i<6;i++){ P(-66+i*24,-4,14,4,'#3b2715'); }
+    const top=[[-75,26],[-64,36],[-52,40],[-40,38],[-28,46],[-16,44],[-4,50],[8,47],[20,43],[32,45],[44,40],[56,34],[66,30],[75,24]];
+    for(let i=0;i<top.length-1;i++){ const c=top[i], n=top[i+1];
+      for(let gx=c[0];gx<n[0];gx++){ const h=Math.round(c[1]+(n[1]-c[1])*(gx-c[0])/Math.max(1,(n[0]-c[0])));
+        P(gx,-h,1,h,'#b8975a'); P(gx,-h,1,2,'#e3c489'); } }
+    P(-52,-34,2,32,'#a3834a'); P(-30,-40,2,38,'#a3834a'); P(-6,-44,2,42,'#a3834a'); P(18,-38,2,36,'#a3834a'); P(40,-34,2,32,'#a3834a');
+    P(-70,-20,44,1,'#9a7a44'); P(8,-26,50,1,'#9a7a44');
+    for(let i=0;i<26;i++){ const gx=-75+i*6, h=5+((i*7)%5); P(gx,-h,6,h,'#9a7a44'); P(gx,-h,6,1,'#b8975a'); }
+    const tomb=(ox,oy,w,h)=>{ P(ox,oy,w,h,'#1e150c'); P(ox+1,oy-2,w-2,2,'#1e150c');
+      P(ox-1,oy-1,w+2,1,'#e3c489'); P(ox-1,oy,1,h+1,'#e3c489');
+      P(ox+2,oy+2,2,h-2,'#3a2a18'); P(ox+w-4,oy+2,2,h-2,'#3a2a18'); };
+    tomb(-44,-28,15,15); tomb(-16,-34,13,13); tomb(24,-24,11,11);
+    P(-44,-2,60,2,'#8f7038');
+    P(-75,0,150,3,'#7d6134'); P(-75,0,150,1,'#5f4a26');
   } else if(kind==='temple'){
-    P(-46,-28,22,28,'#d8b478'); P(24,-28,22,28,'#d8b478');
-    P(-46,-31,22,4,'#eccb92'); P(24,-31,22,4,'#eccb92');
-    P(-10,-20,20,20,'#6b4a2a'); P(-8,-18,16,18,'#17110b');
-    for(let i=0;i<5;i++) P(-20+i*9,-10,4,10,'#bd9557');
-    P(-46,-28,6,28,'#bd9557'); P(40,-28,6,28,'#bd9557');
+    P(-75,0,150,2,SD.s);
+    P(-58,-40,34,40,SN.m); P(24,-40,34,40,SN.m);
+    P(-58,-40,34,3,SN.l); P(24,-40,34,3,SN.l);
+    P(-58,-37,34,2,SN.d); P(24,-37,34,2,SN.d);
+    P(-24,-36,48,36,'#17110b'); P(-24,-36,48,4,SN.d);
+    P(-18,-32,36,32,'#0f0a06'); P(-18,-32,36,2,'#f2a93b');
+    for(let i=0;i<3;i++){ const ox=-13+i*10; P(ox,-22,5,22,'#8f6a3a'); P(ox,-22,1,22,'#5f4526'); P(ox,-24,5,2,'#c9a866'); }
+    P(-60,-43,120,3,'#f0e6cd'); P(-60,-45,120,2,'#f2a93b');
+    for(let i=0;i<7;i++){ const ox=-52+i*17; P(ox,-13,8,13,SN.l); P(ox,-13,1,13,SN.d); P(ox,-16,8,3,SN.m); }
+    P(-62,-2,124,2,SN.d);
+    for(let i=0;i<5;i++){ const ox=-60+i*9; P(ox,-5,7,5,SD.d); P(ox,-8,4,3,'#b8975a'); }
+    P(-66,-58,2,16,SN.d); P(-67,-60,4,3,'#f2a93b');
+    P(64,-56,2,14,SN.d); P(63,-58,4,3,'#f2a93b');
   } else if(kind==='karnak'){
-    const pylon=(ox)=>{ for(let r=0;r<36;r++){ const w=Math.round(14+10*r/35); const x0=ox-Math.round(w/2);
-      P(x0,-36+r,w,1,'#c99b5c'); P(x0,-36+r,Math.max(1,Math.round(w*0.6)),1,'#e0bb80'); P(x0+Math.round(w*0.6),-36+r,w-Math.round(w*0.6),1,'#8f6836'); } };
-    pylon(-27); pylon(27);
-    P(-11,-28,22,28,'#6b4a2a'); P(-8,-26,16,26,'#17110b');
-    P(-44,-50,5,14,'#f2e3b6'); P(-43,-48,3,11,'#fff6d8'); P(-44,-52,5,2,'#f2a93b');
-    P(39,-46,4,12,'#f2e3b6'); P(40,-44,2,9,'#fff6d8'); P(39,-48,4,2,'#f2a93b');
-    for(let i=0;i<7;i++){ P(-30+i*10,-11,5,11,'#b98f57'); P(-30+i*10,-11,1,11,'#8f6836'); }
+    P(-75,0,150,2,SD.s);
+    const pylon=(ox)=>{ for(let r=0;r<50;r++){ const w=Math.round(24+12*r/49); const x0=ox-Math.round(w/2);
+      P(x0,-50+r,w,1,'#cbb083'); P(x0,-50+r,Math.max(1,Math.round(w*0.55)),1,'#e8d3a8'); P(x0+Math.round(w*0.55),-50+r,w-Math.round(w*0.55),1,'#a98c5f'); } };
+    pylon(-34); pylon(34);
+    P(-34,-52,5,3,'#f2a93b'); P(30,-52,5,3,'#f2a93b');
+    P(-12,-40,24,40,'#6b4a2a'); P(-9,-38,18,38,'#17110b'); P(-12,-40,24,2,'#e8d3a8');
+    P(-52,-62,5,16,'#f2e3b6'); P(-51,-60,3,13,'#fff6d8'); P(-53,-64,7,2,'#f2a93b');
+    P(47,-58,4,14,'#f2e3b6'); P(48,-56,2,11,'#fff6d8'); P(46,-60,6,2,'#f2a93b');
+    for(let i=0;i<6;i++){ const ox=-30+i*12; P(ox,-13,7,13,'#b98f57'); P(ox,-13,1,13,'#8f6836'); P(ox,-15,7,2,'#e8d3a8'); }
   } else if(kind==='abusimbel'){
-    for(let r=0;r<46;r++){ const w=Math.round(76+36*r/45); P(-Math.round(w/2),-46+r,w,1, r<3?'#c99250':'#ad7838'); }
-    P(-56,-46,112,3,'#d6a25c'); P(-56,-9,112,3,'#7d5222');
-    P(-9,-26,18,26,'#1a120b'); P(-6,-24,12,24,'#080604');
-    P(-6,-48,12,4,'#f2c14e');
-    [-46,-30,14,30].forEach((ox)=>{
-      P(ox,-30,12,30,'#8f5f28');
-      P(ox+1,-37,10,8,'#a87536');
-      P(ox+2,-40,8,3,'#c99250');
-      P(ox+3,-28,6,8,'#6b451c');
-      P(ox+2,-19,8,19,'#a2703a');
-      P(ox+5,-18,2,18,'#7d5228');
+    P(-75,0,150,2,SD.s);
+    for(let r=0;r<52;r++){ const w=Math.round(84+40*r/51); P(-Math.round(w/2),-52+r,w,1, r<2?'#e0ab63':(r%11===0?'#c08a45':'#b8803f')); }
+    P(-58,-46,14,6,'#a87536'); P(44,-46,14,6,'#a87536'); P(-62,-40,8,6,'#a87536'); P(54,-40,8,6,'#a87536');
+    P(-42,-52,84,4,'#e0ab63'); P(-42,-48,84,2,'#8f5f28'); P(-40,-44,80,2,'#c99250');
+    for(let i=0;i<11;i++){ const w=Math.round(8*Math.sin(Math.PI*(i+0.5)/11)); P(-w,-41+i,w*2,1,'#f2c14e'); }
+    P(-2,-36,4,3,'#fff0c0');
+    P(-8,-26,16,26,'#1a120b'); P(-5,-24,10,24,'#080604'); P(-8,-27,16,2,'#c99250');
+    [-38,-24,10,24].forEach((ox)=>{
+      P(ox,-26,14,26,'#a2703a'); P(ox+1,-26,3,26,'#c99250');
+      P(ox+1,-34,12,9,'#b8803f'); P(ox+2,-37,10,4,'#c99250');
+      P(ox+3,-31,2,2,'#3a2410'); P(ox+9,-31,2,2,'#3a2410');
+      P(ox+4,-25,6,25,'#8f5f28'); P(ox+6,-24,2,24,'#6b451c');
+      P(ox-1,-18,2,18,'#8f5f28'); P(ox+13,-18,2,18,'#8f5f28');
+      P(ox,-2,14,2,'#7d5228');
     });
   } else if(kind==='reef'){
-    P(-64,-4,128,4,'#1c6f8a'); for(let i=0;i<9;i++) P(-58+i*13,-11-(i%3)*4,6,6,'#2fa9b8');
-    P(-42,-26,3,22,'#2b7f4a'); P(32,-22,3,18,'#2b7f4a');
+    P(-75,0,150,3,'#1d4a63');
+    P(-75,-3,150,2,'#2f8fa8');
+    for(let i=0;i<10;i++) P(-72+i*15,-2,7,1,'#63d2ff');
+    const coral=(ox,h,w)=>{ P(ox,-h-3,w,h+3,'#2f8fa8');
+      P(ox+1,-h-5,w-2,3,'#43b3c4'); P(ox,-h-3,w,1,'#7fe3e3'); P(ox+2,-h-8,3,3,'#43b3c4'); };
+    coral(-64,16,13); coral(-46,22,11); coral(-30,14,15); coral(-12,18,12); coral(6,10,10);
+    for(let i=0;i<4;i++) P(-58+i*16,-30-((i*7)%10),5,2,'#8fe8ef');
+    P(30,-6,40,5,'#2a1d12'); P(33,-5,34,2,'#4a3624');
+    P(50,-44,3,38,'#2a1d12');
+    for(let r=0;r<36;r++){ const w=Math.round(5+18*Math.sin(Math.PI*r/36)); P(53,-r-9,w,1,'#f5efe3'); P(53+w-1,-r-9,1,1,'#d6cbb4'); }
+    P(53,-44,19,2,'#d6cbb4');
+    P(24,-10,6,4,'#0b1520'); P(70,-10,6,4,'#0b1520');
   } else if(kind==='mount'){
-    tri(74,42,'#7b7494','#635d7a',0); tri(48,26,'#8a83a2','#6f6988',-28); P(-2,-4,4,3,'#efeaf6');
+    P(-75,0,150,2,'#4b4660');
+    const peak=(ox,w,h,cl,cd)=>{ for(let i=0;i<h;i++){ const ww=Math.max(2,Math.round(w*(i+1)/h));
+      P(ox-Math.round(ww/2),-h+i,ww,1,cl); P(ox+Math.round(ww*0.18),-h+i,Math.max(1,Math.round(ww*0.34)),1,cd); } };
+    peak(-14,62,54,'#6f6889','#4e4963');
+    peak(28,44,36,'#665f7f','#48435b');
+    peak(-46,30,22,'#5d5772','#423e55');
+    P(-44,-38,2,20,'#8d86a8'); P(-42,-20,2,18,'#8d86a8');
+    P(-2,-54,3,3,'#efeaf6');
+    P(-40,-10,18,10,'#3a3650'); P(-38,-14,14,5,'#4a4560'); P(-33,-18,4,4,'#efeaf6'); P(-31,-12,3,3,'#ffd07a');
   } else if(kind==='lighthouse'){
-    P(-9,-48,18,48,'#e0d6bd'); P(-13,-55,26,7,'#f0e6cd'); P(-11,-32,22,3,'#bfae8c');
-    P(-2,-62,4,7,'#ffd07a'); P(-72,-6,144,6,'#1e4a6a');
+    P(-75,0,150,3,'#1e4a6a');
+    P(-56,-3,112,2,'#2a5a7a');
+    P(-30,-22,60,22,'#e0d6bd'); P(-30,-22,60,2,'#f0e6cd'); P(-30,-3,60,2,'#bfae8c');
+    for(let i=0;i<5;i++) P(-28+i*12,-20,3,17,'#cbbfa4');
+    P(-20,-40,40,18,'#e8dfc8'); P(-20,-40,40,2,'#f0e6cd'); P(-20,-24,40,2,'#bfae8c');
+    for(let i=0;i<4;i++) P(-17+i*10,-38,2,14,'#cbbfa4');
+    P(-11,-56,22,16,'#efe6d0'); P(-11,-56,22,2,'#f0e6cd');
+    for(let i=0;i<3;i++) P(-8+i*7,-54,2,13,'#cbbfa4');
+    P(-4,-64,8,8,'#ffd07a'); P(-2,-69,4,5,'#fff0b0');
+    P(-14,-58,28,2,'#bfae8c');
+    P(38,-7,18,4,'#2a1d12'); P(44,-12,2,5,'#2a1d12'); P(46,-12,8,3,'#f5efe3');
   } else if(kind==='palms'){
-    for(let i=0;i<5;i++){const ox=-48+i*24; P(ox,-16,3,16,'#2a1d12'); P(ox-6,-22,15,5,'#2b7f4a'); P(ox-3,-26,9,4,'#35915a');}
+    P(-75,0,150,2,'#1d4a63');
+    for(let i=0;i<6;i++){ const ox=-64+i*26, h=22+(i%3)*8;
+      P(ox,-h,4,h,'#2a1d12'); P(ox-9,-h-6,19,6,'#2b7f4a'); P(ox-5,-h-11,12,5,'#35915a'); P(ox-7,-h-3,16,2,'#3f9c62'); }
+    for(let i=0;i<3;i++) P(-60+i*40,-6,22,2,'#2a4a63');
   } else {
-    P(-42,-16,84,16,'#c9a05a'); P(-28,-24,18,10,'#d8b06a'); P(2,-28,16,14,'#d8b06a');
-    P(-32,-30,4,6,'#8a6a3a'); P(6,-34,4,6,'#8a6a3a');
+    P(-75,0,150,2,SD.s);
+    P(-34,-26,68,26,'#e0d6bd'); P(-34,-26,68,3,'#f0e6cd'); P(-34,-4,68,4,'#bfae8c');
+    for(let i=0;i<5;i++) P(-30+i*13,-16,8,12,'#bfae8c');
+    P(-18,-38,36,12,'#e8dfc8');
+    for(let i=0;i<12;i++){ const w=Math.round(18*Math.sin(Math.PI*(i+0.5)/12)); P(-w,-50+i,w*2,1,'#f2a93b'); }
+    P(-2,-56,4,6,'#ffd07a');
+    [-40,34].forEach(ox=>{ P(ox,-52,7,52,'#e0d6bd'); P(ox-1,-56,9,4,'#efe6d0'); P(ox,-60,7,5,'#f2a93b'); P(ox+1,-46,5,3,'#bfae8c'); });
   }
 }
 
@@ -1210,6 +1295,25 @@ function routeMins(r){ return Math.round(((r&&r.realMin)||60)/2); }
 /* ---- crew + path ---- */
 function buildCrew(){
   const c=$('#crew'); c.innerHTML='';
+  if(RIDE.id && RIDE.members.length){
+    const me=(AUTH.user&&AUTH.user.username)||'';
+    RIDE.members.slice(0,10).forEach(m=>{
+      const d=document.createElement('div'); d.className='seat crewseat'+(m.username===me?' me':'');
+      d.title=(m.name||m.username)+' · راكب في الرحلة';
+      const cv=document.createElement('canvas'); cv.width=24; cv.height=24;
+      drawAvatar(cv,m.avatar,24); d.appendChild(cv);
+      const nm=document.createElement('span'); nm.className='seatnm'; nm.textContent=m.username; d.appendChild(nm);
+      c.appendChild(d);
+    });
+    for(let i=RIDE.members.length;i<10;i++){
+      const d=document.createElement('div'); d.className='seat lock'; d.title='مكان فاضي في الرحلة';
+      const cv=document.createElement('canvas'); cv.width=24; cv.height=24;
+      const x=cv.getContext('2d'); x.fillStyle='#294664'; x.fillRect(6,6,12,12);
+      drawText(x,'+',9,7,1,'#7994af'); d.appendChild(cv); c.appendChild(d);
+    }
+    const ft=$('#friendsTxt'); if(ft) ft.textContent=ar(RIDE.members.length)+' من 10 في الرحلة';
+    return;
+  }
   const crew=(CREW&&CREW.crew)?CREW.crew.members:null;
   if(crew&&crew.length){
     crew.slice(0,10).forEach(m=>{
@@ -1498,25 +1602,56 @@ function renderCabin(x,o){
     x.fillRect(rx,ry,2,1);
   }
   // ---- seats + passengers ----
-  const seats=[{x:14,who:'you'},{x:102,who:'f0'},{x:190,who:'f1'},{x:278,who:'empty'}];
-  seats.forEach((s,i)=>{
-    cabinSeat(x,s.x);
-    if(s.who==='you'){
-      const a=0.40+0.30*Math.sin(t*3);
-      x.strokeStyle='rgba(255,196,92,'+a.toFixed(2)+')';x.lineWidth=2;
-      x.strokeRect(s.x+1,134,76,80);
-      cabinPerson(x,s.x+25,139,2,true);
-    } else if(s.who==='f0'||s.who==='f1'){
-      cabinPerson(x,s.x+25,141,s.who==='f0'?0:1,false);
-    } else {
-      // empty seat: folded tray + "قريباً" card
-      x.fillStyle=CAB.seatD;x.fillRect(s.x+16,170,46,26);
-      x.fillStyle='rgba(255,255,255,.06)';x.fillRect(s.x+16,170,46,2);
-      x.fillStyle=CAB.seatM;x.fillRect(s.x+30,178,18,2);x.fillRect(s.x+30,184,18,2);
-      x.fillStyle='#a8bfd6';x.font='9px "Noto Sans Arabic",sans-serif';x.textAlign='center';
-      x.fillText('قريباً',s.x+39,192);x.textAlign='start';
-    }
-  });
+  const seats=[{x:14},{x:102},{x:190},{x:278}];
+  const riders = (RIDE.id && RIDE.members.length) ? RIDE.members.slice(0,4)
+    : ((typeof CREW!=='undefined' && CREW && CREW.crew) ? CREW.crew.members.slice(0,4) : []);
+  const meU = (typeof AUTH!=='undefined' && AUTH.user) ? AUTH.user.username : '';
+  if(riders.length){
+    const mine = riders.filter(r=>r.username===meU)[0];
+    const rest = riders.filter(r=>r.username!==meU);
+    const order = (mine?[mine]:[]).concat(rest);
+    seats.forEach((s,i)=>{
+      cabinSeat(x,s.x);
+      const r=order[i];
+      if(r){
+        const isMe = r.username===meU;
+        if(isMe){
+          const a2=0.40+0.30*Math.sin(t*3);
+          x.strokeStyle='rgba(255,196,92,'+a2.toFixed(2)+')';x.lineWidth=2;
+          x.strokeRect(s.x+1,134,76,80);
+        }
+        const av=avatarCache(r.avatar||'pilot',16);
+        x.imageSmoothingEnabled=false;
+        // head and shoulders sit in the seat like a passenger, no picture frame
+        x.drawImage(av,0,0,16,13,s.x+20,148,42,34);
+        x.fillStyle='rgba(0,0,0,.22)'; x.fillRect(s.x+20,180,42,3);
+        x.fillStyle='rgba(255,233,199,.35)'; x.fillRect(s.x+22,166,38,2);
+      } else {
+        x.fillStyle=CAB.seatD;x.fillRect(s.x+16,170,46,26);
+        x.fillStyle='rgba(255,255,255,.06)';x.fillRect(s.x+16,170,46,2);
+        x.fillStyle=CAB.seatM;x.fillRect(s.x+30,178,18,2);x.fillRect(s.x+30,184,18,2);
+        drawText(x,'+',s.x+36,176,2,'rgba(168,191,214,.75)');
+      }
+    });
+  } else {
+    seats.forEach((s,i)=>{
+      cabinSeat(x,s.x);
+      if(i===0){
+        const a2=0.40+0.30*Math.sin(t*3);
+        x.strokeStyle='rgba(255,196,92,'+a2.toFixed(2)+')';x.lineWidth=2;
+        x.strokeRect(s.x+1,134,76,80);
+        cabinPerson(x,s.x+25,139,2,true);
+      } else if(i<3){
+        cabinPerson(x,s.x+25,141,i===1?0:1,false);
+      } else {
+        x.fillStyle=CAB.seatD;x.fillRect(s.x+16,170,46,26);
+        x.fillStyle='rgba(255,255,255,.06)';x.fillRect(s.x+16,170,46,2);
+        x.fillStyle=CAB.seatM;x.fillRect(s.x+30,178,18,2);x.fillRect(s.x+30,184,18,2);
+        x.fillStyle='#a8bfd6';x.font='9px "Noto Sans Arabic",sans-serif';x.textAlign='center';
+        x.fillText('قريباً',s.x+39,192);x.textAlign='start';
+      }
+    });
+  }
   // ---- cockpit door ----
   rrect(x,382,112,90,100,8,'#112030');
   rrect(x,386,116,82,96,7,'#203449');
@@ -1565,7 +1700,8 @@ function renderCabin(x,o){
   x.fillStyle=fg;x.fillRect(0,236,480,44);
   x.restore();
 }
-function drawCabinNow(){ renderCabin(cbx,{p:S.p,t:S.t}); }
+function drawCabinNow(){
+  paintPlaceTag(); renderCabin(cbx,{p:S.p,t:S.t}); }
 function setView(v){
   S.view=v;
   document.querySelector('.stage').dataset.view=v;
@@ -1606,22 +1742,41 @@ function restoreRide(){
   setView(r.view==='out'?'out':'cabin');
   return true;
 }
-function startFlight(){
+function startFlight(fromRide){
   resetFlight(); buildCrew(); setView('cabin'); showScreen('scFlight');
   setTimeout(()=>{drawSceneNow();},30);
+  if(!fromRide){
+    if(RIDE.id && RIDE.joined) syncToRide();
+    else if(RIDE.id && !RIDE.joined) rideJoinServer();
+    else rideStartServer();
+  }
 }
 function beginStudy(){
   if(S.running)return;
+  if(S.onBreak){ S.onBreak=false; S.breakUntil=0; }
   S.running=true; S.started=true; saveRide();
   $('#startBtn').disabled=true; $('#pauseBtn').disabled=false;
   $('#bubble').textContent='بدأنا! سيب الموبايل وذاكر، وأنا هقود.';
 }
+function nearestStop(){
+  let best=null, bd=9;
+  S.route.stops.forEach(st=>{ const d=Math.abs(S.p-st.f); if(d<bd){bd=d;best=st;} });
+  return bd<=0.035?best:null;
+}
 function pauseStudy(){
+  if(S.running && !S.onBreak){
+    const st=nearestStop();
+    if(!st){ toast('الاستراحة عند المحطات بس — أقرب محطة لسه بعيدة'); return; }
+    S.onBreak=true; S.breakUntil=Date.now()+20*60000; S.breakStop=st.n;
+    S.running=false; saveRide(); $('#startBtn').disabled=false; $('#pauseBtn').disabled=true;
+    $('#bubble').textContent='استراحة عند '+st.n+' — 20 دقيقة على الأكثر، وبعدها الطيارة تكمّل.';
+    return;
+  }
   S.running=false; saveRide(); $('#startBtn').disabled=false; $('#pauseBtn').disabled=true;
   $('#bubble').textContent='وقفة قصيرة. رجّع تركيزك وكمّل.';
 }
 function land(complete){
-  S.running=false; clearRide();
+  S.running=false; clearRide(); rideEndServer();
   const mins=Math.round(S.elapsed/60);
   const passed=S.route.stops.filter(s=>S.p>=s.f-0.001).length;
   if(complete){
@@ -1666,8 +1821,23 @@ function updateHud(){
 }
 const sceneCv=$('#scene'), scx=sceneCv.getContext('2d');
 scx.imageSmoothingEnabled=false;
+function curPlace(){
+  const st=S.route.stops; let kk=st.length-2;
+  for(let i=0;i<st.length-1;i++){ if(S.p<st[i+1].f){kk=i;break;} }
+  const f0=st[kk].f,f1=st[kk+1].f,q=Math.min(1,Math.max(0,(S.p-f0)/((f1-f0)||1)));
+  const si=q<0.5?kk:kk+1, n=st[si].n, a=STATION_ART[n]||{};
+  return {name:n,mon:a.mon||''};
+}
+let __ptLast='';
+function paintPlaceTag(){
+  const t=$('#placeTag'); if(!t)return;
+  const c=curPlace(); const sig=c.name+'|'+c.mon;
+  if(sig!==__ptLast){ __ptLast=sig; t.querySelector('b').textContent=c.name; t.querySelector('span').textContent=c.mon; }
+  t.style.display='block';
+}
 function drawSceneNow(){
   renderScene(scx,480,320,{p:S.p,t:S.t,theme:S.route.theme,horizon:196,plane:true});
+  paintPlaceTag();
 }
 const heroCv=$('#heroCanvas'), hcx=heroCv.getContext('2d');
 hcx.imageSmoothingEnabled=false;
@@ -1684,9 +1854,15 @@ let last=performance.now();
 S.view='cabin';
 function loop(now){
   const dt=Math.min(.06,(now-last)/1000); last=now; S.t+=dt;
+  if(S.onBreak){
+    const left=Math.round((S.breakUntil-Date.now())/1000);
+    if(left<=0){ S.onBreak=false; S.breakUntil=0; beginStudy(); toast('خلصت الاستراحة — يلا نكمّل'); }
+    else if(left%5===0){ const b=$('#bubble'); if(b&&b.textContent.indexOf('استراحة')===0) b.textContent='استراحة عند '+(S.breakStop||'المحطة')+' — فاضل '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0'); }
+  }
   if(S.running){
     S.elapsed+=dt; S.p=Math.min(1,S.elapsed/(S.mins*60));
     if(!S._sv||S.t-S._sv>2){ S._sv=S.t; saveRide(); }
+    if(!S._rv||S.t-S._rv>10){ S._rv=S.t; rideRefresh(); }
     if(S.p>=1){ land(true); }
   }
   updateHud();
@@ -1701,7 +1877,7 @@ $('#pauseBtn').onclick=()=>pauseStudy();
 $('#landBtn').onclick=()=>land(false);
 $('#viewBtn').onclick=()=>setView(S.view==='cabin'?'out':'cabin');
 $('#againBtn').onclick=()=>startFlight();
-$('#homeBtn').onclick=()=>{clearRide();resetFlight();showScreen('scHome');};
+$('#homeBtn').onclick=()=>{clearRide();rideEndServer();resetFlight();showScreen('scHome');rideRefresh();};
 document.addEventListener('keydown',e=>{
   if(e.key===' '&&$('#scFlight').classList.contains('on')){
     e.preventDefault(); S.running?pauseStudy():beginStudy();
@@ -1813,6 +1989,9 @@ function wireAuth(){
   $('#crewLeaveBtn').onclick=leaveCrew;
   $('#crewJoinBtn').onclick=()=>{ const nm=($('#crewJoinName').value||'').trim(); if(nm.length<2){toast('اكتب اسم الشلة');return;} joinCrew(null,nm); };
   $('#crewRideBtn').onclick=()=>{ startFlight(); };
+  const rj1=$('#rideJoinBtn'), rj2=$('#rideJoinBtn2');
+  if(rj1) rj1.onclick=rideJoinServer;
+  if(rj2) rj2.onclick=rideJoinServer;
   $('#pSave').onclick=saveName;
   $('#pBack').onclick=()=>showScreen('scHome');
   $('#pOut').onclick=doLogout;
@@ -1881,6 +2060,9 @@ function drawAvatar(cv,id,size){
   if(id==='cat'){ px(7,9,2,1,'#c9541f'); }
   if(id==='fox'){ px(7,9,2,1,'#0e1a2b'); }
 }
+const __avCache={};
+function avatarCache(id,size){ const k=id+'|'+size; if(__avCache[k]) return __avCache[k];
+  const c=document.createElement('canvas'); drawAvatar(c,id,size); __avCache[k]=c; return c; }
 function avatarCanvas(id,size){const c=document.createElement('canvas');drawAvatar(c,id,size||34);return c;}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 
@@ -1986,6 +2168,66 @@ function goScreen(id){
 
 /* ---- crews ---- */
 const CREW={crew:null,list:[]};
+/* ---- crew rides: server-backed, survive refresh, visible to the whole crew ---- */
+const RIDE={id:null,members:[],count:0,joined:false,from:'',to:'',mins:0,startedAt:0,by:''};
+function rideApply(r){
+  if(!r){ RIDE.id=null; RIDE.members=[]; RIDE.count=0; RIDE.joined=false; RIDE.from=''; RIDE.to=''; RIDE.mins=0; RIDE.startedAt=0; RIDE.by=''; }
+  else {
+    RIDE.id=r.id; RIDE.members=r.members||[]; RIDE.count=(r.count!=null?r.count:RIDE.members.length);
+    RIDE.joined=!!r.joined; RIDE.from=r.from||''; RIDE.to=r.to||''; RIDE.mins=r.mins||0; RIDE.by=r.by||'';
+    RIDE.startedAt=r.started_at?new Date(r.started_at).getTime():0;
+  }
+  renderRideBanner(); buildCrew();
+}
+function renderRideBanner(){
+  const on = !!(RIDE.id && !RIDE.joined);
+  ['#rideBanner','#rideBanner2'].forEach(sel=>{
+    const b=$(sel); if(!b) return;
+    b.classList.toggle('on',on);
+    if(!on) return;
+    const line=(sel==='#rideBanner'?'#rbLine':'#rbLine2'), av=(sel==='#rideBanner'?'#rbAv':'#rbAv2');
+    const lb=$(line); if(lb) lb.textContent=RIDE.from+' → '+RIDE.to+' · '+ar(RIDE.count)+' راكب'+(RIDE.by?' · بدأها '+RIDE.by:'');
+    const box=$(av);
+    if(box){ box.innerHTML='';
+      RIDE.members.slice(0,6).forEach(m=>{ const cv=document.createElement('canvas'); cv.width=20;cv.height=20;
+        drawAvatar(cv,m.avatar,20); cv.title=m.name||m.username; box.appendChild(cv); });
+    }
+  });
+}
+async function rideRefresh(){
+  if(!AUTH.token) return;
+  try{ const r=await rpc('sekka_ride_me',{p_token:AUTH.token}); if(r.error) return; rideApply(r.ride); }catch(e){}
+}
+async function rideStartServer(){
+  if(!AUTH.token||!CREW.crew) return;
+  try{
+    const r=await rpc('sekka_ride_start',{p_token:AUTH.token,p_from:S.route.from,p_to:S.route.to,p_mins:S.mins});
+    if(r.error) return; rideApply(r.ride); await rideRefresh();
+  }catch(e){}
+}
+async function rideJoinServer(){
+  if(!AUTH.token||!RIDE.id) return;
+  try{
+    const r=await rpc('sekka_ride_join',{p_token:AUTH.token,p_ride:RIDE.id});
+    if(r.error){ toast(r.error==='full'?'الرحلة كملت 10 ركاب':'مش عارف أنضم للرحلة'); return; }
+    rideApply(r.ride); await rideRefresh();
+    startFlight(true); syncToRide(); toast('انضميت للرحلة ✈️');
+  }catch(e){}
+}
+async function rideEndServer(){
+  if(!AUTH.token) return;
+  try{ await rpc('sekka_ride_end',{p_token:AUTH.token}); }catch(e){}
+  rideApply(null);
+}
+function syncToRide(){
+  if(!RIDE.id||!RIDE.startedAt) return;
+  const el=(Date.now()-RIDE.startedAt)/1000;
+  S.elapsed=Math.max(0,Math.min(S.mins*60,el)); S.p=S.elapsed/(S.mins*60);
+  S.started=true; S.running=S.p<1;
+  $('#startBtn').disabled=S.running; $('#pauseBtn').disabled=!S.running;
+  $('#bubble').textContent='إنت مع الشلة في نفس الرحلة — الطيارة ماشية بوقت الرحلة.';
+}
+
 async function loadCrew(){
   if(!AUTH.token) return;
   try{
@@ -1997,6 +2239,7 @@ async function loadCrew(){
     }
     renderCrew();
   }catch(e){}
+  rideRefresh();
 }
 function renderCrew(){
   const mine=$('#crewMine'), none=$('#crewNone');
