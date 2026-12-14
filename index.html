@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- sekka build: 255918 -->
+<!-- sekka build: 253321 -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -1288,41 +1288,6 @@ function drawLandmark(x,kind,cx,by,s){
     P(30,-66,3,48,'#c9a866');
     for(let k=0;k<46;k++){ const w=Math.round(42*(k+1)/46); P(31,-66+k,w,1,'#f5efe3'); P(31+w-4,-66+k,4,1,'#d6c9ae'); }
     P(10,-12,8,5,'#5c3620');
-  } else if(kind==='reef'){
-    // شرم الشيخ: turquoise shallows, coral heads and a dhow under sail
-    P(-75,0,150,26,'#1d4a63');
-    P(-75,-26,150,4,'#2a6a86');
-    P(-75,-2,150,2,'#16405a');
-    for(let i=0;i<26;i++){ const gx=-72+i*6; P(gx,-20+((i*5)%7),4,1,'#2f7f96'); }
-    // reef shelf on the left
-    P(-72,-9,42,9,'#3b7f6f'); P(-72,-11,34,3,'#4a9380'); P(-70,-13,20,2,'#57a894');
-    // coral heads
-    const coral=(ox,c1,c2)=>{ P(ox,-8,3,8,c1); P(ox-3,-6,3,3,c2); P(ox+3,-5,3,3,c2); P(ox-5,-9,3,3,c1); P(ox+5,-8,2,3,c1); };
-    coral(-58,'#e0736a','#f2a08f'); coral(-46,'#f2a93b','#ffd07a'); coral(-34,'#c96a8f','#e79ab5');
-    // dhow with a lateen sail
-    P(18,-9,44,7,'#7a4a2a'); P(20,-11,40,3,'#9a6a3a'); P(22,-13,34,2,'#b8834a');
-    P(40,-48,2,38,'#c9a866');
-    for(let i=0;i<34;i++){ const w=Math.round(30*(i+1)/34); P(41,-48+i,w,1,'#efe6d0'); P(41+w-3,-48+i,3,1,'#d6c9ae'); }
-    P(24,-6,6,4,'#5c3620');
-    // small boat far right
-    P(66,-6,14,3,'#6d4a2a'); P(70,-9,2,3,'#c9a866'); P(71,-16,1,7,'#efe6d0');
-  } else if(kind==='canal'){
-    // قناة السويس: a straight channel between sand banks, a container ship, bollards
-    P(-75,0,150,3,SD.s);
-    P(-75,-13,150,13,'#1d4a63');
-    P(-75,-13,150,2,'#2a6a86');
-    for(let i=0;i<30;i++){ const gx=-74+i*5; P(gx,-4+((i*3)%3),3,1,'#2a5a7a'); }
-    // sand banks either side
-    P(-75,-15,26,15,SD.m); P(-75,-17,26,2,SD.l);
-    P(49,-15,26,15,SD.m); P(49,-17,26,2,SD.l);
-    // ship: hull, bridge, stacked containers
-    P(-30,-24,60,10,'#8a3b32'); P(-30,-24,60,2,'#b04a3c'); P(-32,-26,4,3,'#8a3b32');
-    P(-30,-34,44,10,'#2f5f7a'); P(-30,-34,44,2,'#3f7c9c');
-    for(let r=0;r<2;r++)for(let i=0;i<6;i++){ P(-28+i*7,-33+r*5,6,4,['#c9a866','#6d8f5a','#a85a4a','#4a6f8a'][(i+r)%4]); }
-    P(18,-32,10,18,'#e0d6bd'); P(20,-29,4,3,'#f2a93b');
-    // bollards and a pilot boat
-    P(-56,-16,3,4,SN.d); P(56,-16,3,4,SN.d);
-    P(-52,-6,12,3,'#d6c9ae'); P(-48,-10,2,4,'#e0d6bd');
   } else if(kind==='lighthouse'){
     // فنار الإسكندرية: the Pharos on its stone base, lantern lit, amber beam
     P(-75,0,150,3,SD.s);
@@ -1372,38 +1337,6 @@ function drawLandmark(x,kind,cx,by,s){
     P(-44,-38,2,20,'#8d86a8'); P(-42,-20,2,18,'#8d86a8');
     P(-2,-54,3,3,'#efeaf6');
     P(-40,-10,18,10,'#3a3650'); P(-38,-14,14,5,'#4a4560'); P(-33,-18,4,4,'#efeaf6'); P(-31,-12,3,3,'#ffd07a');
-  } else if(kind==='lighthouse'){
-    // Pharos of Alexandria: tapering tower on the quay, beacon flame, beams out over the sea
-    P(-75,0,150,4,'#1e4a6a');
-    P(-75,-4,150,1,'#3d7f9e');
-    for(let i=0;i<8;i++) P(-70+i*19,-2,10,1,'#2a5a7a');
-    P(-48,-6,96,2,'#6b6152');
-    for(let i=0;i<4;i++){ const w=26+i*11;
-      P(-10-w,-47+i*3,w,1,'rgba(255,208,122,0.15)');
-      P(10,-47+i*3,w,1,'rgba(255,208,122,0.15)'); }
-    P(-24,-27,48,21,'#bfae8c'); P(-23,-26,46,20,'#e0d6bd'); P(-23,-26,27,20,'#f0e6cd');
-    for(let i=0;i<3;i++) P(-15+i*11,-22,4,8,'#3a3226');
-    P(-26,-30,52,4,'#bfae8c'); P(-25,-29,50,2,'#f0e6cd');
-    P(-15,-41,30,11,'#bfae8c'); P(-14,-40,28,10,'#e0d6bd'); P(-14,-40,16,10,'#f0e6cd');
-    P(-7,-38,3,5,'#3a3226'); P(2,-38,3,5,'#3a3226');
-    P(-17,-43,34,3,'#bfae8c'); P(-16,-42,32,2,'#f0e6cd');
-    P(-9,-50,18,7,'#bfae8c'); P(-8,-49,16,6,'#e8dfc8'); P(-8,-49,9,6,'#f0e6cd');
-    P(-4,-48,5,5,'#3a3226');
-    P(-4,-56,8,7,'#9a7a44'); P(-3,-55,6,6,'#f2a93b'); P(-2,-54,3,4,'#fff0b0');
-    P(28,-9,20,4,'#2a1d12'); P(32,-8,14,2,'#4a3624'); P(38,-15,2,6,'#2a1d12'); P(40,-15,10,3,'#f5efe3');
-  } else if(kind==='palms'){
-    P(-75,0,150,2,'#1d4a63');
-    for(let i=0;i<6;i++){ const ox=-64+i*26, h=22+(i%3)*8;
-      P(ox,-h,4,h,'#2a1d12'); P(ox-9,-h-6,19,6,'#2b7f4a'); P(ox-5,-h-11,12,5,'#35915a'); P(ox-7,-h-3,16,2,'#3f9c62'); }
-    for(let i=0;i<3;i++) P(-60+i*40,-6,22,2,'#2a4a63');
-  } else {
-    P(-75,0,150,2,SD.s);
-    P(-34,-26,68,26,'#e0d6bd'); P(-34,-26,68,3,'#f0e6cd'); P(-34,-4,68,4,'#bfae8c');
-    for(let i=0;i<5;i++) P(-30+i*13,-16,8,12,'#bfae8c');
-    P(-18,-38,36,12,'#e8dfc8');
-    for(let i=0;i<12;i++){ const w=Math.round(18*Math.sin(Math.PI*(i+0.5)/12)); P(-w,-50+i,w*2,1,'#f2a93b'); }
-    P(-2,-56,4,6,'#ffd07a');
-    [-40,34].forEach(ox=>{ P(ox,-52,7,52,'#e0d6bd'); P(ox-1,-56,9,4,'#efe6d0'); P(ox,-60,7,5,'#f2a93b'); P(ox+1,-46,5,3,'#bfae8c'); });
   }
 }
 
@@ -1423,10 +1356,33 @@ function ls(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 S.trips=ls('skystudy.trips',0); S.totalMins=ls('skystudy.mins',0);
 const $=s=>document.querySelector(s);
-function toast(msg){
+function toast(msg,ms){
   const d=document.createElement('div');d.className='toast';d.textContent=msg;
-  $('#toasts').appendChild(d);setTimeout(()=>d.remove(),2600);
+  $('#toasts').appendChild(d);setTimeout(()=>d.remove(),ms||2600);
 }
+let OFFLINE=false;
+function netPill(on){
+  let p=document.getElementById('netPill');
+  if(!on){ if(p) p.remove(); return; }
+  if(!p){
+    p=document.createElement('div'); p.id='netPill';
+    p.style.cssText='position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:99;background:#8a3b32;color:#f5efe3;font:600 12px/1.5 "Baloo Bhaijaan 2",sans-serif;padding:6px 12px;border-radius:999px;border:2px solid #0e1a2b;text-align:center';
+    p.textContent='النت قطع — الطيارة ماشية بوقت الرحلة';
+    document.body.appendChild(p);
+  }
+}
+window.addEventListener('offline',()=>{
+  OFFLINE=true; netPill(true);
+  toast('النت قطع — الطيارة ماشية بوقت الرحلة، وهنزامن نفسها أول ما يرجع',5200);
+});
+window.addEventListener('online',()=>{
+  if(!OFFLINE) return;
+  OFFLINE=false; netPill(false);
+  toast('رجع النت — بنجيب نفس مكان الرحلة',3200);
+  Promise.resolve().then(()=>{ try{ rideRefresh(); }catch(e){} try{ loadCrew(); }catch(e){} })
+    .then(()=>{ try{ if(RIDE.id&&RIDE.joined) syncToRide(); }catch(e){} })
+    .catch(()=>{});
+});
 function fmt(s){s=Math.max(0,Math.ceil(s));const m=Math.floor(s/60),ss=s%60;
   return String(m).padStart(2,'0')+':'+String(ss).padStart(2,'0');}
 function ar(n){return String(n)}
@@ -1996,7 +1952,12 @@ function nearestStop(){
 function pauseStudy(){
   if(S.running && !S.onBreak){
     const st=nearestStop();
-    if(!st){ toast('الاستراحة عند المحطات بس — أقرب محطة لسه بعيدة'); return; }
+    if(!st){
+      const nx=S.route.stops.find(x=>x.f>S.p)||S.route.stops[S.route.stops.length-1];
+      const minsLeft=Math.max(1,Math.round((nx.f-S.p)*(S.mins||25)));
+      toast('الاستراحة عند المحطات بس — أقرب محطة «'+nx.n+'» لسه حوالي '+ar(minsLeft)+' دقيقة');
+      return;
+    }
     S.onBreak=true; S.breakUntil=Date.now()+20*60000; S.breakStop=st.n;
     // share the break with the crew; if the server function is not there yet, the break stays local (old behaviour)
     if(AUTH.token){ Promise.resolve().then(()=>rpc('sekka_ride_break',{p_token:AUTH.token,p_stop:st.n,p_minutes:20}))
