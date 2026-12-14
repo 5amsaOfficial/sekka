@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- sekka build: 285572 -->
+<!-- sekka build: 285573 -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -85,10 +85,10 @@ body{
 .stage[data-view="cabin"] canvas#scene{display:none}
 .stage[data-view="out"] canvas#cabin{display:none}
 .stage[data-view="cabin"] .crew{display:none}
-.ridebar{display:none;align-items:center;gap:10px;justify-content:space-between;margin-top:11px;
+.ridebar{display:none;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;margin-top:11px;
   background:linear-gradient(180deg,#1b3050,#16263d);border:2px solid var(--edge2);box-shadow:4px 4px 0 #02060c;padding:9px 11px}
 .ridebar.on{display:flex}
-.rbm{display:flex;flex-direction:column;gap:5px;min-width:0}
+.rbm{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1 1 100%}
 .rbt b{display:block;font-size:13.5px;color:var(--cream)}
 .rbt span{display:block;font-size:11px;color:#9fb6cf;margin-top:2px}
 .rbav{display:flex;gap:3px}
@@ -401,7 +401,7 @@ footer{font-size:12px;line-height:1.9}
 /* admin rows: a chip inside .pmeta must hug its text, not stretch (the app makes every .pmeta span a block) */
 .pmeta .tag2{display:inline-block;width:auto;vertical-align:middle;margin:1px 0}
 .pmeta .mname .tag2{margin:0}
-.num{unicode-bidi:isolate;display:inline-block;direction:ltr}.keep{white-space:nowrap}.rbt span.keep{display:inline-block;margin-top:0}#scFlight{container-type:inline-size}
+.num{unicode-bidi:isolate;display:inline-block;direction:ltr}.keep{white-space:nowrap}.rbt span.keep{display:inline-block;margin-top:0}.rbt span.num{display:inline-block;margin-top:0}#rideJoined .rbav,#rideJoined2 .rbav{display:none}#scFlight{container-type:inline-size}
 @container (max-width:430px){
   .stagecap{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:start}
   .stagecap .hud-top{display:contents}
