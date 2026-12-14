@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- sekka build: 283539 -->
+<!-- sekka build: 283742 -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -2060,7 +2060,8 @@ async function startFlight(fromRide){
 }
 function beginStudy(){
   if(S.running)return;
-  if(S.onBreak){ S.onBreak=false; S.breakUntil=0; }
+  if(S.onBreak){ S.onBreak=false; S.breakUntil=0; RIDE.breakUntil=0; RIDE.breakStop='';
+    if(AUTH.token){ Promise.resolve().then(()=>rpc('sekka_ride_break_clear',{p_token:AUTH.token})).then(r=>{ if(r&&r.ride){ rideApply(r.ride); } }).catch(()=>{}); } }
   S.running=true; S.started=true;
   S.clockBase=S.elapsed; S.resumedAt=Date.now();
   saveRide();
