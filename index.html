@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- sekka build: 283981 -->
+<!-- sekka build: 284408 -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -360,6 +360,15 @@ footer{font-size:12px;line-height:1.9}
 
 /* --- scene stays clean: the scanline and dot-grid layers are gone from the markup --- */
 
+@media (max-width:779px){
+  .stagecap{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:start}
+  .stagecap .hud-top{display:contents}
+  .stagecap .hud-top .hud-box:first-child{grid-column:1 / -1;grid-row:1}
+  .stagecap .hud-top .hud-box{grid-row:2}
+  .stagecap .placetag{grid-row:2;grid-column:2;justify-self:start}
+  .stagecap .hud-box b{white-space:nowrap;font-size:12.5px}
+  .stagecap .clock{font-size:22px}
+}
 /* --- caption bar under the scene: nothing overlaps the cabin --- */
 .stagecap{display:flex;align-items:stretch;justify-content:space-between;gap:8px;margin-top:9px}
 .stagecap .hud-top{position:static;inset:auto;display:flex;flex:1 1 auto;justify-content:space-between;align-items:stretch;gap:8px;pointer-events:auto}
