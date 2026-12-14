@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- sekka build: 285317 -->
+<!-- sekka build: 285517 -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -418,6 +418,7 @@ footer{font-size:12px;line-height:1.9}
 .lm-d{width:14px;text-align:center;color:var(--dim)}
 .lm-r.on .lm-d{color:var(--gold);font-weight:900}
 .lm-n{flex:1}
+.lm-f{margin-top:8px;padding-top:6px;border-top:1px solid var(--edge);font-size:11px;color:var(--dim)}
 </style>
 </head>
 <body>
@@ -927,7 +928,8 @@ function paintStamp(trips){
   const stops=(S.route&&S.route.stops)||[];
   const passed=stops.filter(st=>S.p>=st.f-0.001).length;
   box.innerHTML='<div class="lm-h">محطات الرحلة</div>'+
-    stops.map((st,i)=>'<div class="lm-r'+((i>0&&i<passed)?' on':'')+'"><span class="lm-d">'+((i>0&&i<passed)?'✓':'·')+'</span><span class="lm-n">'+esc(st.n)+'</span></div>').join('');
+    stops.map((st,i)=>'<div class="lm-r'+((i>0&&i<passed)?' on':'')+'"><span class="lm-d">'+((i>0&&i<passed)?'✓':'·')+'</span><span class="lm-n">'+esc(st.n)+'</span></div>').join('')+
+    '<div class="lm-f">'+esc((S.route&&S.route.code)||'')+' · '+ar(S.mins)+' دقيقة</div>';
 }
 /* ============ scene renderer ============ */
 function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);
