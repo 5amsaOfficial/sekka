@@ -1313,7 +1313,7 @@ function restoreRide(){
   if(Date.now()-(r.at||0) > 8*3600*1000){ clearRide(); return false; }
   const rt=(typeof ROUTES!=='undefined')?ROUTES.find(x=>x.from===r.f&&x.to===r.t):null;
   if(!rt) return false;
-  S.route=rt; S.mins=r.mins||routeMins(rt);
+  S.route=rt; S.mins=routeMins(rt);   /* ride length always follows the route's real flight time, even for a ride saved before the fix */
   if(!(r.el>0) || r.el>=S.mins*60){ clearRide(); return false; }
   startFlight(true); S.started=true; S.running=!!r.run;
   const broke=(r.bk&&(r.bu||0)>Date.now());
