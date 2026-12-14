@@ -2678,19 +2678,12 @@ async function rideRefresh(){
 async function rideStartServer(){
   if(!AUTH.token) return;
   if(!CREW.crew){ try{ await loadCrew(); }catch(e){} }
-  if(!CREW.crew){
-    // a first ride needs a crew: make one instead of silently doing nothing
-    try{
-      const nm=(AUTH.user&&(AUTH.user.name||AUTH.user.username))||'رحلتي';
-      const c=await rpc('sekka_crew_create',{p_token:AUTH.token,p_name:nm,p_private:false});
-      if(c&&!c.error){ await loadCrew(); }
-    }catch(e){}
-    if(!CREW.crew){ toast('محتاج شلة الأول — اعمل شلة من تبويب الشلة'); return; }
-  }
+  // a ride does not need a crew: riding alone is fine, and no crew is created for you
   try{
     const r=await rpc('sekka_ride_start',{p_token:AUTH.token,p_from:S.route.from,p_to:S.route.to,p_mins:S.mins});
-    if(r.error){ toast(r.error==='no_crew'?'محتاج شلة الأول — اعمل شلة من تبويب الشلة':'مش عارف أبدأ الرحلة'); return; }
-    rideApply(r.ride); broadcastRide(); await rideRefresh();
+    if(r&&r.error){ toast(r.error==='no_session'?'الجلسة خلصت، سجّل دخول تاني':'مش عارف أبدأ الرحلة'); return; }
+    if(r&&r.ride) rideApply(r.ride);
+    broadcastRide(); await rideRefresh();
   }catch(e){ toast('النت مش راضي يوصل'); }
 }
 async function rideJoinServer(){
