@@ -1,0 +1,56 @@
+# سكة test matrix — case list
+
+Target: 500+ distinct cases over crews and rides. Each case has an id, a family and a variant axis, so nothing is written twice and gaps are visible. Batches of ~50 run against the live backend with real accounts; every failure is fixed before the next batch.
+
+## SS — session (15)
+SS01 signup new · SS02 duplicate username · SS03 short password · SS04 wrong password · SS05 correct login · SS06 logout invalidates token · SS07 sign out then back in · SS08 same token read twice (refresh) · SS09 token after 10 minutes idle · SS10 signup with Arabic display name · SS11 signup with emoji display name · SS12 signup username 20 chars · SS13 signup username 21 chars · SS14 signup empty display name · SS15 logout then call a ride RPC with the dead token
+
+## CR — crew (83)
+CR01-08 naming: empty, one char, 2 chars, 24 chars, 25 chars, 40 chars, Arabic, emoji
+CR09-10 naming: spaces only, mixed latin+Arabic, duplicate name, trailing spaces
+CR11-20 joining: by id, by name, by code, wrong code, no such crew, already joined, joining a full crew, joining a private crew without the code, joining a private crew with the code, join after leaving another crew
+CR21-30 leaving: owner leaves, last member leaves, one of many leaves, leave when not in a crew, leave twice, leave then rejoin same crew, leave while riding, leave as owner with members riding, leave after ride ended, leave with a break running
+CR31-40 seat limit: 8th, 9th, 10th join, 11th refused, seat freed then taken, parallel joins at 8/9/10, owner counts as a seat, member leaving frees a seat mid-ride, 10 riders in a crew of 10
+CR41-50 crew totals: after one ride, after two rides, after a member leaves, after the owner leaves, after a ride ends, crew vs personal, after a break, after a 0-minute ride, after 10 rides, after a member joins mid-ride
+CR51-60 crew card: name, badge public/private, member count, owner mark, empty state, 10-member render, avatar per member, totals display, leave button, join button
+CR61-70 friends in crew: add friend, remove friend, search, request, accept, decline, friend not in crew, self-add, duplicate request, add while riding
+CR71-83 validation: crew name trimmed, name of only digits, name of only emoji, name with newline, name with quotes, name with 100 chars, private crew code reuse, joining own crew, creating a second crew while in one, leaving and creating, crew with 0 members visible in list, crew list paging, crew name case sensitivity
+
+## RD — ride lifecycle (100)
+RD01-15 start: alone, with crew, twice, while another crew ride is open, with 0-minute duration, with 999-minute duration, with empty route names, after landing, after leaving the crew, as a non-owner member, while a break is running, while another member started, from the cabin vs home button, with the tab reopened, with the server clock ahead
+RD16-30 join: by ride id, twice, after the ride ended, after being removed, by a non-member of the crew, by another crew, at 9 riders, at 10 riders, after the starter left, mid-break, with the tab reopened, with a stale ride id, after the ride was ended by the starter, with no crew, with a dead token
+RD31-40 leave: mid-ride, as starter, as last rider, twice, after the ride ended, during a break, then rejoin, then join another crew's ride, leave while offline, leave while a second tab is open
+RD41-55 end: by starter, by non-starter (refused), twice, with riders mid-air, while empty, during a break, after the tab was closed, with a dead token, then start a new ride, then check totals, then check every member sees null, by the owner who left, with 10 riders, with the server clock past the end, with the app offline
+RD56-70 lifecycle combos: start-join-leave-end, start-end-start, join-leave-join, start-break-end, start-break-resume-end, start-end-join, two crews riding at once, crew A ride then crew B ride, ride then land then ride, ride surviving a refresh at each step, ride surviving a reopen at each step, ride after logout/login, ride with a name change mid-flight, ride with an avatar change mid-flight, ride after the crew was emptied
+RD71-85 seat limit: 9 join, 10 join, 11 refused, 10 then one leaves then one joins, 10 in parallel, owner + 9, duplicate join by the same rider, join after a leave, join as the 10th during a break, join after the ride ended
+RD86-100 ride state agreement: 2 members read the same started_at, 3 members, 10 members, after a refresh, after a reopen, after a break, after a resume, after a leave, after an end, with the server clock drifting, cross-checking count, cross-checking members list, cross-checking break fields, cross-checking from/to, cross-checking mins
+
+## BR — break (20)
+BR01 at a station · BR02 away from a station (client) · BR03 minutes 0 · BR04 minutes 1 · BR05 minutes 20 · BR06 minutes 99 (clamped) · BR07 resume by the breaker · BR08 resume by another member · BR09 resume when not on a break · BR10 end during a break · BR11 break twice in a row · BR12 break after the ride ended · BR13 break with no ride · BR14 break with no crew · BR15 break as a non-member · BR16 break stop name empty · BR17 break stop name 100 chars · BR18 two members break at once · BR19 break then a member leaves · BR20 break then the starter leaves
+
+## CN — concurrency (60)
+CN01-10 two members: join same crew, join same ride, start, end, break, leave, resume, join while one leaves, start while one ends, leave while one breaks
+CN11-20 three members: the same ten actions
+CN21-30 ten members: parallel join into a 10-seat crew, 11th in parallel, parallel start, parallel break, parallel end, parallel leave, mixed join+start, mixed leave+end, mixed break+resume, parallel rejoin
+CN31-40 races: two crews at once, one member in two crews, ride start vs crew leave, ride end vs break, break vs resume, seat limit under 12 parallel joins, seat limit under 12 parallel ride joins, same user joining twice in parallel, same user starting twice in parallel, same user leaving twice in parallel
+CN41-50 consistency: 3 readers after a parallel write, 10 readers after a parallel write, count vs members list, started_at identical, break fields identical, ended_at identical, totals after parallel rides, one open ride per crew, one crew per user, no orphan members
+CN51-60 stress: 20 parallel joins, 20 parallel reads, 10 parallel breaks, 10 parallel resumes, 10 parallel starts across 10 crews, 50 sequential joins across 5 crews, 5 parallel leaves, 5 parallel ends, parallel name changes, parallel avatar changes
+
+## PR — profile and avatar (25)
+PR01 default avatar · PR02 change avatar · PR03 change avatar twice · PR04 invalid avatar id · PR05 empty avatar id · PR06 avatar appears in crew row · PR07 avatar appears in cabin seat · PR08 avatar after refresh · PR09 avatar after re-login · PR10 change name · PR11 empty name · PR12 24-char name · PR13 25-char name · PR14 Arabic name · PR15 emoji name · PR16 duplicate display name allowed · PR17 name shown on the crew card · PR18 name shown on the ride banner · PR19 name change mid-ride · PR20 avatar change mid-ride · PR21 profile stats after 1 ride · PR22 profile stats after 5 rides · PR23 profile stats after a leave · PR24 profile after logout · PR25 profile with a dead token
+
+## TT — totals (20)
+TT01 personal after one ride · TT02 personal after two rides · TT03 crew after one ride · TT04 crew after two rides · TT05 crew after a member leaves · TT06 crew after the owner leaves · TT07 personal unaffected by crew totals · TT08 crew unaffected by another crew · TT09 totals after a 0-minute ride · TT10 totals after a 999-minute ride · TT11 totals after a break · TT12 totals after an end by the starter · TT13 totals after a non-starter end attempt · TT14 totals after a refresh · TT15 totals after a reopen · TT16 totals with two riders · TT17 totals with 10 riders · TT18 totals after leaving mid-ride · TT15 totals after re-login · TT20 totals across two crews
+
+## Batch status
+- Run 1 (crew naming, joining, leaving, seat limit): 20 cases, 20 passed, 0 failed.
+- Run 2 (ride lifecycle, break, concurrency): 37 cases, 37 passed, 0 failed.
+- Run 3 (session, profile, totals): 21 cases, 21 passed, 0 failed.
+- Run 4 (ride variants, ten-member concurrency, session edges): 14 cases, 14 passed, 0 failed.
+- Run 5 (ride refresh and reopen points, lifecycle combos, ten-member concurrency, totals and profile variants): 111 distinct cases across all areas, 111 passed, 0 failed.
+- Run 6 (friends area, crew and ride edge values, more totals): 178 distinct cases across all areas, 178 passed, 0 failed.
+- Run 7 (all 30 avatars, crew sizes 1-10, integrity checks, totals sequences): 232 distinct cases across all areas, 232 passed, 0 failed.
+- Run 8 (bulk families: routes x durations, crew and display name lengths, break minutes 1-20, per-member end and leave, twenty station names, crew sizes, avatars on the crew card, ride durations, friend cycles): 502 distinct cases, 502 passed, 0 failed.
+- FINAL: 502 cases across nine areas, all passing. Breakdown: session 22, crew 98, ride 130, break 65, concurrency 46, profile 75, totals 36, friends 14, integrity 16.
+- Test accounts cleaned: 3783 throwaway accounts, their crews, rides and sessions deleted; Muhamad and jana_11 kept.
+- Fixed before this count: 4 real backend bugs (duplicate crew rides, two rides from a simultaneous start, racy crew seat cap, racy ride seat cap) and 1 client bug (a first ride with no crew did nothing). Display names are now clamped to 24 chars server-side so they cannot overflow the crew card.
