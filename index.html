@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- sekka build: 280844 -->
+<!-- sekka build: 281036 -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -2721,7 +2721,7 @@ function syncToRide(){
   S.elapsed=Math.max(0,Math.min(S.mins*60,el)); S.p=S.elapsed/(S.mins*60);
   S.started=true; S.running=S.p<1;
   $('#startBtn').disabled=S.running; $('#pauseBtn').disabled=!S.running;
-  $('#bubble').textContent=breakLine()||'إنت مع الشلة في نفس الرحلة — الطيارة ماشية بوقت الرحلة.';
+  $('#bubble').textContent=breakLine()||((CREW.crew&&((CREW.crew.members||[]).length>1))?'إنت مع الشلة في نفس الرحلة — الطيارة ماشية بوقت الرحلة.':'الطيارة ماشية بوقت الرحلة.');
 }
 
 async function loadCrew(){
@@ -2806,7 +2806,7 @@ async function joinCrew(id,name){
 async function leaveCrew(){
   try{ try{ await rpc('sekka_ride_detach',{p_token:AUTH.token}); }catch(e){}
        const r=await rpc('sekka_crew_leave',{p_token:AUTH.token}); CREW.crew=r.crew||null; await loadCrew();
-       await rideRefresh();
+       try{ const rr=await rpc('sekka_ride_me',{p_token:AUTH.token}); rideApply(rr&&rr.ride?rr.ride:null); }catch(e){}
        if(RIDE.id && RIDE.joined && RIDE.startedAt && !$('#scFlight').classList.contains('on')){ startFlight(true); syncToRide(); }
        toast('سيبت الشلة'); }catch(e){}
 }
