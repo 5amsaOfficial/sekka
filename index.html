@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- sekka build: 285571 -->
+<!-- sekka build: 285572 -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -401,7 +401,7 @@ footer{font-size:12px;line-height:1.9}
 /* admin rows: a chip inside .pmeta must hug its text, not stretch (the app makes every .pmeta span a block) */
 .pmeta .tag2{display:inline-block;width:auto;vertical-align:middle;margin:1px 0}
 .pmeta .mname .tag2{margin:0}
-.num{unicode-bidi:isolate;display:inline-block;direction:ltr}.keep{white-space:nowrap}#scFlight{container-type:inline-size}
+.num{unicode-bidi:isolate;display:inline-block;direction:ltr}.keep{white-space:nowrap}.rbt span.keep{display:inline-block;margin-top:0}#scFlight{container-type:inline-size}
 @container (max-width:430px){
   .stagecap{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:start}
   .stagecap .hud-top{display:contents}
@@ -2682,11 +2682,15 @@ function renderRideBanner(){
       if(brk){
         t.textContent = 'وقفة في '+(RIDE.breakStop||'المحطة')+' لحد '+new Date(RIDE.breakUntil).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})+' · فاضل '+Math.floor(bs/60)+':'+String(bs%60).padStart(2,'0');
       } else {
+        /* keep each piece on one line and break only between pieces, so the
+           route, the rider count and the countdown never split mid-phrase */
         t.textContent='';
-        t.appendChild(document.createTextNode(RIDE.from+' → '+RIDE.to+' · '));
+        const p1=document.createElement('span'); p1.className='keep'; p1.textContent=RIDE.from+' → '+RIDE.to;
+        const p2=document.createElement('span'); p2.className='keep';
         const ns=document.createElement('span'); ns.setAttribute('dir','ltr'); ns.className='num'; ns.textContent=ar(RIDE.count);
-        t.appendChild(ns);
-        t.appendChild(document.createTextNode(' راكب · فاضل '+fmt(left)));
+        p2.appendChild(ns); p2.appendChild(document.createTextNode(' راكب'));
+        const p3=document.createElement('span'); p3.className='keep'; p3.textContent='فاضل '+fmt(left);
+        [p1,document.createTextNode(' · '),p2,document.createTextNode(' · '),p3].forEach(n=>t.appendChild(n));
       }
     }
     const box=document.querySelector(avSel);
