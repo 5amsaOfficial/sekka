@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- sekka build: 283163 -->
+<!-- sekka build: 283495 -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -2754,7 +2754,10 @@ function syncToRide(){
   const el=(Date.now()-RIDE.startedAt)/1000;
   S.elapsed=Math.max(0,Math.min(S.mins*60,el)); S.p=S.elapsed/(S.mins*60);
   S.started=true; S.running=S.p<1;
-  $('#startBtn').disabled=S.running; $('#pauseBtn').disabled=!S.running;
+  const onBr=!!(RIDE.breakUntil && RIDE.breakUntil>Date.now());
+  if(onBr){ S.onBreak=true; S.breakStop=RIDE.breakStop||S.breakStop||''; S.breakUntil=RIDE.breakUntil; S.running=false; S.clockBase=S.elapsed; S.resumedAt=0; saveRide(); }
+  else if(S.onBreak && !(S.breakUntil>Date.now())){ S.onBreak=false; }
+  $('#startBtn').disabled=(onBr?false:S.running); $('#pauseBtn').disabled=(onBr?true:!S.running);
   $('#bubble').textContent=breakLine()||((CREW.crew&&((CREW.crew.members||[]).length>1))?'إنت مع الشلة في نفس الرحلة — الطيارة ماشية بوقت الرحلة.':'الطيارة ماشية بوقت الرحلة.');
 }
 
