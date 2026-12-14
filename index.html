@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- sekka build: 280163 -->
+<!-- sekka build: 280600 -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -2226,7 +2226,7 @@ document.addEventListener('keydown',e=>{
 const API='https://tlonjsputkfyeybuwlbo.supabase.co/rest/v1/rpc';
 const AKEY='sb_publishable_VlbI1gaxYG0H1Tmoh8LyhQ_3WR0q7rr';
 const TKEY='sekka.token';
-const BUILD='273740';
+const BUILD=(function(){try{for(var i=0;i<document.childNodes.length;i++){var n=document.childNodes[i];if(n.nodeType===8){var m=/sekka build:\s*(\d+)/.exec(n.nodeValue||'');if(m)return m[1];}}}catch(e){}return 'dev';})();
 const AUTH={token:null,user:null,busy:false,mode:'up'};
 async function rpc(fn,body){
   const r=await fetch(API+'/'+fn,{method:'POST',headers:{'apikey':AKEY,'Authorization':'Bearer '+AKEY,'Content-Type':'application/json'},body:JSON.stringify(body||{})});
@@ -2798,6 +2798,9 @@ async function joinCrew(id,name){
     const r=await rpc('sekka_crew_join',{p_token:AUTH.token,p_crew_id:id,p_name:cln(name)||null});
     if(r.error){ toast({in_crew:'إنت في شلة خلاص',private:'الشلة دي خاصة، محتاج اسمها',no_crew:'مفيش شلة بالاسم ده',crew_full:'الشلة كملت 10'}[r.error]||'مش عارف'); return; }
     CREW.crew=r.crew; renderCrew(); toast('دخلت الشلة 🎈');
+    try{ await rpc('sekka_ride_adopt',{p_token:AUTH.token}); }catch(e){}
+    await rideRefresh();
+    if(RIDE.id && !RIDE.joined){ try{ await rpc('sekka_ride_join',{p_token:AUTH.token,p_ride:RIDE.id}); await rideRefresh(); }catch(e){} }
   }catch(e){ toast('النت مش راضي يوصل'); }
 }
 async function leaveCrew(){
