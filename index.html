@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- sekka build: 285574 -->
+<!-- sekka build: 285575 -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -279,7 +279,12 @@ footer{font-size:12px;line-height:1.9}
 .chipbtn{font:inherit;color:inherit;cursor:pointer}
 .mico{font-size:15px;line-height:1}
 .mbadge{background:var(--gold);color:#08111c;border-radius:9px;padding:0 5px;font-size:12px;font-weight:900;min-width:18px;text-align:center;display:inline-block;font-variant-numeric:tabular-nums}
-.msub{font-size:11px;color:#9fb6cf;margin-top:2px}
+.msub{font-size:11.5px;color:#9fb6cf;margin-top:3px;line-height:1.5}
+.mcard{background:linear-gradient(180deg,#1b3050,#16263d);border:2px solid var(--edge2);box-shadow:3px 3px 0 #02060c;padding:9px 11px;margin-top:8px}
+.mtop{display:flex;align-items:center;gap:9px;min-width:0}
+.mtop .pmeta{flex:1;min-width:0}
+.mact{display:flex;gap:8px;margin-top:9px}
+.mact .btn{flex:1}
 .msub .num{color:var(--cream)}
 .chipbtn:hover{border-color:var(--edge2)}
 .chipbtn .trp{display:inline-flex;align-items:center;gap:3px;color:var(--dim);font-size:12px}
@@ -438,7 +443,7 @@ footer{font-size:12px;line-height:1.9}
       <button class="mode" disabled>🚌 باص <span class="tag">بعدين</span></button>
     </div>
     <button class="chip chipbtn" id="chipMsg" title="الرسائل" aria-label="الرسائل">
-      <span class="mico">✉️</span><b class="mbadge" id="msgBadge" style="display:none">0</b>
+      <span class="mico"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="3" width="14" height="10" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1 4l7 5 7-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><b class="mbadge" id="msgBadge" style="display:none">0</b>
     </button>
     <button class="chip chipbtn" id="chipProfile" title="حسابي">
       <span class="pdot" id="chipAv">؟</span>
@@ -2614,20 +2619,24 @@ function paintMsgBadge(){
 }
 function mmss(sec){
   const s=Math.max(0,Math.floor(sec||0));
-  return '<span dir="ltr" class="num">'+String(Math.floor(s/60))+'</span>:<span dir="ltr" class="num">'+String(s%60).padStart(2,'0')+'</span>';
+  return '<span class="keep">فاضل <span dir="ltr" class="num">'+String(Math.floor(s/60))+'</span>:<span dir="ltr" class="num">'+String(s%60).padStart(2,'0')+'</span></span>';
 }
 function msgRow(o,actions){
-  const row=document.createElement('div'); row.className='prow';
-  row.appendChild(avatarCanvas(o.avatar||'pilot',34));
+  const card=document.createElement('div'); card.className='mcard';
+  const top=document.createElement('div'); top.className='mtop';
+  top.appendChild(avatarCanvas(o.avatar||'pilot',34));
   const m=document.createElement('div'); m.className='pmeta';
   m.innerHTML='<b>'+esc(o.name||'')+'</b><div class="msub">'+(o.sub||'')+'</div>';
-  row.appendChild(m);
-  const act=document.createElement('div'); act.className='pact';
-  (actions||[]).forEach(a=>{
-    const b=document.createElement('button'); b.className='btn small'+(a.ghost?' ghost':''); b.textContent=a.label; b.onclick=a.fn; act.appendChild(b);
-  });
-  row.appendChild(act);
-  return row;
+  top.appendChild(m);
+  card.appendChild(top);
+  if(actions&&actions.length){
+    const act=document.createElement('div'); act.className='mact';
+    actions.forEach(a=>{
+      const b=document.createElement('button'); b.className='btn small'+(a.ghost?' ghost':''); b.textContent=a.label; b.onclick=a.fn; act.appendChild(b);
+    });
+    card.appendChild(act);
+  }
+  return card;
 }
 function renderMessages(){
   const rw=$('#msgReqWrap'), fw=$('#msgFriendWrap'), cw=$('#msgCrewWrap'), em=$('#msgEmpty');
@@ -2637,11 +2646,11 @@ function renderMessages(){
     [{label:'موافق',fn:()=>respondFriend(q.username,true)},{label:'بلاش',ghost:true,fn:()=>respondFriend(q.username,false)}]
   )),'');
   section(fw,'صحابك في رحلة',MSG.friend.map(q=>msgRow(
-    {name:q.name,avatar:q.avatar,sub:'من '+esc(q.from)+' لـ '+esc(q.to)+' · فاضل '+mmss(q.left)},
+    {name:q.name,avatar:q.avatar,sub:'من '+esc(q.from)+' لـ '+esc(q.to)+' · '+mmss(q.left)},
     [{label:'انضم ليه',fn:()=>joinFriendRide(q.ride_id)}]
   )),'');
   section(cw,'شلتك في رحلة',MSG.crew.map(q=>msgRow(
-    {name:q.crew_name||'شلتك',avatar:q.avatar,sub:esc(q.name||'')+' من '+esc(q.from)+' لـ '+esc(q.to)+' · فاضل '+mmss(q.left)},
+    {name:q.crew_name||'شلتك',avatar:q.avatar,sub:esc(q.name||'')+' من '+esc(q.from)+' لـ '+esc(q.to)+' · '+mmss(q.left)},
     [{label:'انضم ليه',fn:()=>joinFriendRide(q.ride_id)}]
   )),'');
   const any=MSG.reqs.length+MSG.friend.length+MSG.crew.length;
