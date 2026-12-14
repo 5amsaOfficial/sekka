@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- sekka build: 281127 -->
+<!-- sekka build: 282698 -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -458,6 +458,7 @@ footer{font-size:12px;line-height:1.9}
       </div>
 
       <div class="btnrow" style="margin-top:13px">
+        <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim)"><input type="checkbox" id="joinableChk" checked> الشلة تقدر تنضم لرحلتي</label>
         <button class="btn" id="goBtn">اركب الطيارة ✈️</button>
         <span class="hint">3 أصحاب معاك في الرحلة · المايك والصاحب الحقيقي في المرحلة الجاية</span>
       </div>
@@ -568,6 +569,8 @@ footer{font-size:12px;line-height:1.9}
       </div>
       <div class="sechead">الأعضاء <span id="crewCount" style="color:var(--dim);font-size:11px"></span></div>
       <div id="crewMembers" class="list"></div>
+      <div class="sechead">رحلات شغالة دلوقتي</div>
+      <div id="crewRides" class="list"></div>
       <div class="sechead">ضيف صحابك</div>
       <div id="crewAddWrap" class="list"></div>
       <div class="btnrow" style="margin-top:12px">
@@ -2613,6 +2616,29 @@ function rideApply(r){
   }
   renderRideBanner(); buildCrew(); rideChannel();
 }
+function renderCrewRides(){
+  const w=$('#crewRides'); if(!w) return;
+  const list=(RIDE.crewList||[]);
+  w.innerHTML='';
+  if(!list.length){ const d=document.createElement('div'); d.className='empty'; d.textContent='مفيش حد من الشلة في رحلة دلوقتي.'; w.appendChild(d); return; }
+  list.forEach(r=>{
+    const row=document.createElement('div'); row.className='prow';
+    const t=document.createElement('div');
+    const who=r.by_name||r.by||'';
+    t.innerHTML='<div class="mname">'+esc(who)+' في رحلة</div><div class="msub">'+esc(r.from||'')+' → '+esc(r.to||'')+' · '+(r.count||1)+' راكب · '+ar(r.mins||0)+' دقيقة</div>';
+    const b=document.createElement('button'); b.className='btn small'; b.textContent='انضم ليه';
+    b.onclick=()=>joinRideById(r.id);
+    row.appendChild(t); row.appendChild(b); w.appendChild(row);
+  });
+}
+async function joinRideById(id){
+  try{
+    const r=await rpc('sekka_ride_join',{p_token:AUTH.token,p_ride:id});
+    if(r&&r.error){ toast(r.error==='not_joinable'?'الرحلة دي مش متاحة للشلة':(r.error==='no_ride'?'الرحلة خلصت':'مش عارف')); await rideRefresh(); return; }
+    if(r&&r.ride) rideApply(r.ride);
+    broadcastRide(); await rideRefresh(); toast('دخلت الرحلة ✈️');
+  }catch(e){ toast('النت مش راضي يوصل'); }
+}
 function renderRideBanner(){
   const inRide = !!(RIDE.id && RIDE.joined);
   const on = !!(RIDE.id && !RIDE.joined);
@@ -2669,7 +2695,9 @@ async function rideRefresh(){
     const r=await rpc('sekka_ride_me',{p_token:AUTH.token}); if(r.error) return;
     const wasJoined=!!RIDE.joined;
     rideApply(r.ride);
-    if(RIDE.id && RIDE.joined && RIDE.startedAt && !wasJoined && !$('#scFlight').classList.contains('on')){
+    RIDE.crewList=r.crew_rides||[];
+    try{ renderCrewRides(); }catch(e){}
+    if(RIDE.id && RIDE.joined && RIDE.startedAt && !$('#scFlight').classList.contains('on') && $('#scHome').classList.contains('on')){
       startFlight(true); syncToRide();
     }
     if(RIDE.id && RIDE.joined && RIDE.startedAt && $('#scFlight').classList.contains('on')){
@@ -2682,7 +2710,8 @@ async function rideStartServer(){
   if(!CREW.crew){ try{ await loadCrew(); }catch(e){} }
   // a ride does not need a crew: riding alone is fine, and no crew is created for you
   try{
-    const r=await rpc('sekka_ride_start',{p_token:AUTH.token,p_from:cln(S.route.from),p_to:cln(S.route.to),p_mins:cmins(S.mins)});
+    const jn=document.getElementById('joinableChk'); const jv=jn?!!jn.checked:true;
+    const r=await rpc('sekka_ride_start',{p_token:AUTH.token,p_from:cln(S.route.from),p_to:cln(S.route.to),p_mins:cmins(S.mins),p_joinable:jv});
     if(r&&r.error){ toast(r.error==='no_session'?'الجلسة خلصت، سجّل دخول تاني':'مش عارف أبدأ الرحلة'); return; }
     if(r&&r.ride) rideApply(r.ride);
     broadcastRide(); await rideRefresh();
@@ -2734,7 +2763,6 @@ async function loadCrew(){
       CREW.list=l.crews||[];
     }
     renderCrew();
-    if(CREW.crew){ try{ await rpc('sekka_ride_gather',{p_token:AUTH.token}); }catch(e){} }
   }catch(e){
     const w=$('#crewListWrap');
     if(w&&!w.children.length){ w.innerHTML=''; const n=document.createElement('div'); n.className='empty';
@@ -2799,13 +2827,11 @@ async function joinCrew(id,name){
     const r=await rpc('sekka_crew_join',{p_token:AUTH.token,p_crew_id:id,p_name:cln(name)||null});
     if(r.error){ toast({in_crew:'إنت في شلة خلاص',private:'الشلة دي خاصة، محتاج اسمها',no_crew:'مفيش شلة بالاسم ده',crew_full:'الشلة كملت 10'}[r.error]||'مش عارف'); return; }
     CREW.crew=r.crew; renderCrew(); toast('دخلت الشلة 🎈');
-    try{ await rpc('sekka_ride_adopt',{p_token:AUTH.token}); }catch(e){}
     await rideRefresh();
-    if(RIDE.id && !RIDE.joined){ try{ await rpc('sekka_ride_join',{p_token:AUTH.token,p_ride:RIDE.id}); await rideRefresh(); }catch(e){} }
   }catch(e){ toast('النت مش راضي يوصل'); }
 }
 async function leaveCrew(){
-  try{ try{ await rpc('sekka_ride_detach',{p_token:AUTH.token}); }catch(e){}
+  try{ try{ await rpc('sekka_ride_soloize',{p_token:AUTH.token}); }catch(e){}
        const r=await rpc('sekka_crew_leave',{p_token:AUTH.token}); CREW.crew=r.crew||null; await loadCrew();
        try{ const rr=await rpc('sekka_ride_me',{p_token:AUTH.token}); rideApply(rr&&rr.ride?rr.ride:null); }catch(e){}
        if(RIDE.id && RIDE.joined && RIDE.startedAt && !$('#scFlight').classList.contains('on')){ startFlight(true); syncToRide(); }
