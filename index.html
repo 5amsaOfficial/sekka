@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- sekka build: 285573 -->
+<!-- sekka build: 285574 -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -277,6 +277,10 @@ footer{font-size:12px;line-height:1.9}
 .hero-tag{background:rgba(14,26,43,.78)}
 /* ---- accounts ---- */
 .chipbtn{font:inherit;color:inherit;cursor:pointer}
+.mico{font-size:15px;line-height:1}
+.mbadge{background:var(--gold);color:#08111c;border-radius:9px;padding:0 5px;font-size:12px;font-weight:900;min-width:18px;text-align:center;display:inline-block;font-variant-numeric:tabular-nums}
+.msub{font-size:11px;color:#9fb6cf;margin-top:2px}
+.msub .num{color:var(--cream)}
 .chipbtn:hover{border-color:var(--edge2)}
 .chipbtn .trp{display:inline-flex;align-items:center;gap:3px;color:var(--dim);font-size:12px}
 .chipbtn .trp b{color:var(--gold);font-size:20px}
@@ -433,6 +437,9 @@ footer{font-size:12px;line-height:1.9}
       <button class="mode" disabled>🚂 قطر <span class="tag">بعدين</span></button>
       <button class="mode" disabled>🚌 باص <span class="tag">بعدين</span></button>
     </div>
+    <button class="chip chipbtn" id="chipMsg" title="الرسائل" aria-label="الرسائل">
+      <span class="mico">✉️</span><b class="mbadge" id="msgBadge" style="display:none">0</b>
+    </button>
     <button class="chip chipbtn" id="chipProfile" title="حسابي">
       <span class="pdot" id="chipAv">؟</span>
       <span id="chipName">حسابي</span>
@@ -617,6 +624,16 @@ footer{font-size:12px;line-height:1.9}
       <div id="fReqWrap"></div>
       <div class="sechead">صحابك</div>
       <div id="fListWrap"></div>
+    </div>
+  </section>
+
+  <section class="screen" id="scMessages">
+    <div class="panel">
+      <h2><span class="bar"></span> الرسائل</h2>
+      <div id="msgReqWrap"></div>
+      <div id="msgFriendWrap"></div>
+      <div id="msgCrewWrap"></div>
+      <div id="msgEmpty" class="empty" style="display:none">مفيش رسائل دلوقتي. لما حد يبعتلك طلب صداقة أو يبدأ رحلة، هتلاقيه هنا.</div>
     </div>
   </section>
 
@@ -2309,7 +2326,7 @@ async function doAuth(){
     AUTH.token=res.token; tokenSet(res.token); applyUser(res.user); authBusy(false);
     $('#fPass').value=''; authErr('');
     toast('أهلاً '+res.user.name+' 👋');
-    showScreen('scHome'); setNav('scHome'); drawHero();
+    showScreen('scHome'); setNav('scHome'); drawHero(); loadInbox(false);
   }catch(e){ authErr('النت مش راضي يوصل، جرّب تاني'); authBusy(false); }
 }
 async function refreshMe(){
@@ -2378,6 +2395,7 @@ function wireAuth(){
   $('#pBack').onclick=()=>showScreen('scHome');
   $('#pOut').onclick=doLogout;
   const pab=$('#pAdmin'); if(pab) pab.onclick=function(){ goScreen('scAdmin'); };
+  const cmb=$('#chipMsg'); if(cmb) cmb.onclick=function(){ goScreen('scMessages'); };
   const abk=$('#admBack'); if(abk) abk.onclick=function(){ goScreen('scProfile'); };
   const acb=$('#acBack'); if(acb) acb.onclick=function(){ ADM.tab='crews'; goScreen('scAdmin'); };
   const arb=$('#arBack'); if(arb) arb.onclick=function(){ ADM.tab='rides'; goScreen('scAdmin'); };
@@ -2575,6 +2593,71 @@ async function loadFriends(){
       n.textContent='مش قادر أوصل بالسيرفر — اتأكد من النت وجرب تاني.'; w.appendChild(n); }
   }
 }
+/* ---- messages: friend requests, friends riding, my crew riding ---- */
+const MSG={reqs:[],friend:[],crew:[],unseen:0};
+async function loadInbox(markSeen){
+  if(!AUTH.token) return;
+  try{
+    const r=await rpc('sekka_inbox',{p_token:AUTH.token});
+    if(r&&r.error) return;
+    MSG.reqs=r.requests||[]; MSG.friend=r.friend_rides||[]; MSG.crew=r.crew_rides||[];
+    MSG.unseen=r.unseen||0;
+    renderMessages(); paintMsgBadge();
+    if(markSeen && MSG.unseen>0){ rpc('sekka_inbox_seen',{p_token:AUTH.token}).then(()=>{MSG.unseen=0;paintMsgBadge();}).catch(()=>{}); }
+  }catch(e){}
+}
+function paintMsgBadge(){
+  const b=$('#msgBadge'); if(!b) return;
+  const n=MSG.unseen||0;
+  b.textContent=n>9?'9+':String(n);
+  b.style.display=n>0?'inline-block':'none';
+}
+function mmss(sec){
+  const s=Math.max(0,Math.floor(sec||0));
+  return '<span dir="ltr" class="num">'+String(Math.floor(s/60))+'</span>:<span dir="ltr" class="num">'+String(s%60).padStart(2,'0')+'</span>';
+}
+function msgRow(o,actions){
+  const row=document.createElement('div'); row.className='prow';
+  row.appendChild(avatarCanvas(o.avatar||'pilot',34));
+  const m=document.createElement('div'); m.className='pmeta';
+  m.innerHTML='<b>'+esc(o.name||'')+'</b><div class="msub">'+(o.sub||'')+'</div>';
+  row.appendChild(m);
+  const act=document.createElement('div'); act.className='pact';
+  (actions||[]).forEach(a=>{
+    const b=document.createElement('button'); b.className='btn small'+(a.ghost?' ghost':''); b.textContent=a.label; b.onclick=a.fn; act.appendChild(b);
+  });
+  row.appendChild(act);
+  return row;
+}
+function renderMessages(){
+  const rw=$('#msgReqWrap'), fw=$('#msgFriendWrap'), cw=$('#msgCrewWrap'), em=$('#msgEmpty');
+  if(!rw||!fw||!cw) return;
+  section(rw,'طلبات الصداقة',MSG.reqs.map(q=>msgRow(
+    {name:q.name,avatar:q.avatar,sub:un(q.username)+' بعتلك طلب صداقة'},
+    [{label:'موافق',fn:()=>respondFriend(q.username,true)},{label:'بلاش',ghost:true,fn:()=>respondFriend(q.username,false)}]
+  )),'');
+  section(fw,'صحابك في رحلة',MSG.friend.map(q=>msgRow(
+    {name:q.name,avatar:q.avatar,sub:'من '+esc(q.from)+' لـ '+esc(q.to)+' · فاضل '+mmss(q.left)},
+    [{label:'انضم ليه',fn:()=>joinFriendRide(q.ride_id)}]
+  )),'');
+  section(cw,'شلتك في رحلة',MSG.crew.map(q=>msgRow(
+    {name:q.crew_name||'شلتك',avatar:q.avatar,sub:esc(q.name||'')+' من '+esc(q.from)+' لـ '+esc(q.to)+' · فاضل '+mmss(q.left)},
+    [{label:'انضم ليه',fn:()=>joinFriendRide(q.ride_id)}]
+  )),'');
+  const any=MSG.reqs.length+MSG.friend.length+MSG.crew.length;
+  em.style.display=any?'none':'block';
+}
+async function joinFriendRide(rideId){
+  try{
+    const r=await rpc('sekka_ride_join_friend',{p_token:AUTH.token,p_ride:rideId});
+    if(r&&r.error){ toast(r.error==='not_joinable'?'الرحلة دي مش متاحة':(r.error==='no_ride'?'الرحلة خلصت':'مش عارف')); await loadInbox(false); return; }
+    if(r&&r.ride) rideApply(r.ride);
+    broadcastRide();
+    toast('دخلت الرحلة ✈️');
+    await loadInbox(false);
+    goScreen('scHome');
+  }catch(e){ toast('النت مش راضي يوصل'); }
+}
 let searchTimer=null;
 function onSearchInput(){
   const q=($('#fSearch').value||'').trim();
@@ -2586,8 +2669,8 @@ function onSearchInput(){
 }
 async function quickAdd(p){
   try{ const r=await rpc('sekka_friend_request',{p_token:AUTH.token,p_username:p.username});
-    if(r.error){ toast({already_sent:'الطلب اتبعت قبل كده',already_friends:'إنتوا صحاب خلاص',self:'ده إنت'}[r.error]||'مش عارف'); return; }
-    toast(r.rel==='friends'?'بقيتوا صحاب 🎉':'الطلب اتبعت');
+    if(r.error){ toast({already_sent:'الطلب اتبعت قبل كده',already_friends:'إنتوا صحاب خلاص',self:'ده إنت',incoming:'عندك طلب منه — رد عليه من الرسائل'}[r.error]||'مش عارف'); return; }
+    toast('الطلب اتبعت — مستني موافقته');
     SOC.search=[]; $('#fSearch').value='';
     await loadFriends();
   }catch(e){ toast('النت مش راضي يوصل'); }
@@ -2623,6 +2706,7 @@ function goScreen(id){
   if(!AUTH.token){ showScreen('scAuth'); return; }
   showScreen(id); setNav(id);
   if(id==='scFriends') loadFriends();
+  if(id==='scMessages') loadInbox(true);
   if(id==='scCrew'){ loadFriends().then(loadCrew); }
   if(id==='scProfile'){ applyUser(AUTH.user); renderAvatarGrid(); }
   if(id==='scAdmin'){ if(!isAdmin()){ showScreen('scProfile'); return; } loadAdmin(); }
@@ -3143,6 +3227,8 @@ function boot(){
   if(document.fonts&&document.fonts.ready){document.fonts.ready.then(()=>{try{paintStamp(S.trips);drawHero();}catch(e){}});}
   buildRoutes(); buildLens(); $('#tripsTop').textContent=String(S.trips);
   buildCrew(); resetFlight(); requestAnimationFrame(loop);
+  setTimeout(()=>{ if(AUTH.token) loadInbox(false); },1400);
+  setInterval(()=>{ if(AUTH.token) loadInbox(false); },60000);
   if(Q.get('screen')==='flight'){
     startFlight();
     if(Q.get('p')){S.p=+Q.get('p'); S.elapsed=S.p*S.mins*60; S.started=true;
