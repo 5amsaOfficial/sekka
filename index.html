@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- sekka build: 285046 -->
+<!-- sekka build: 285286 -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -411,6 +411,13 @@ footer{font-size:12px;line-height:1.9}
   .stagecap .hud-box b{white-space:nowrap;font-size:12.5px}
   .stagecap .clock{font-size:22px}
 }
+.stampbox{display:block;padding:8px 10px}
+.lm-h{font-size:11px;color:var(--gold);font-weight:800;letter-spacing:.3px;margin-bottom:6px}
+.lm-r{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--dim);padding:2px 0}
+.lm-r.on{color:var(--cream)}
+.lm-d{width:14px;text-align:center;color:var(--dim)}
+.lm-r.on .lm-d{color:var(--gold);font-weight:900}
+.lm-n{flex:1}
 </style>
 </head>
 <body>
@@ -529,7 +536,7 @@ footer{font-size:12px;line-height:1.9}
             <button class="btn ghost" id="homeBtn">الشاشة الرئيسية</button>
           </div>
         </div>
-        <div class="stampbox"><canvas id="stampCv" width="120" height="106"></canvas></div>
+        <div class="stampbox" id="landStops"></div>
       </div>
     </div>
   </section>
@@ -916,15 +923,11 @@ const FRIENDS=[buildFriend(0),buildFriend(1),buildFriend(2)];
 /* ============ logo + stamp ============ */
 function paintLogo(){ /* wordmark is HTML now */ }
 function paintStamp(trips){
-  const cv=document.getElementById('stampCv'),x=cv.getContext('2d');
-  x.clearRect(0,0,120,106);
-  x.fillStyle='rgba(255,196,92,.06)'; x.fillRect(0,0,120,106);
-  x.strokeStyle=P.gold; x.lineWidth=2; x.setLineDash([3,3]); x.strokeRect(3,3,114,100); x.setLineDash([]);
-  x.textAlign='left';x.textBaseline='alphabetic';
-  x.font='700 15px "Handjet",Tahoma,sans-serif';x.fillStyle=P.gold;
-  x.fillText(NAME,10,18);
-  x.drawImage(PLANE,26,32,68,36);
-  drawText(x,String(trips).padStart(2,'0'),40,74,2,P.gold);
+  const box=document.getElementById('landStops'); if(!box) return;
+  const stops=(S.route&&S.route.stops)||[];
+  const passed=stops.filter(st=>S.p>=st.f-0.001).length;
+  box.innerHTML='<div class="lm-h">محطات الرحلة</div>'+
+    stops.map((st,i)=>'<div class="lm-r'+(i<passed?' on':'')+'"><span class="lm-d">'+(i<passed?'✓':'·')+'</span><span class="lm-n">'+esc(st.n)+'</span></div>').join('');
 }
 /* ============ scene renderer ============ */
 function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);
