@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- sekka build: 273980 -->
+<!-- sekka build: PENDING -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -632,6 +632,7 @@ footer{font-size:12px;line-height:1.9}
       <div class="admtabs" id="admTabs">
         <button class="tab on" data-tab="users">المستخدمين</button>
         <button class="tab" data-tab="crews">الشلات</button>
+        <button class="tab" data-tab="rides">الرحلات</button>
       </div>
       <div class="row2" style="margin-top:10px">
         <div class="stat"><span class="n" id="admUsersN">0</span><span class="t">مستخدم</span></div>
@@ -647,6 +648,10 @@ footer{font-size:12px;line-height:1.9}
       <div id="admCrewsPane" style="display:none">
         <div class="sechead">كل الشلات <span id="admCrewsCount" style="color:var(--dim);font-size:11px"></span></div>
         <div id="admCrewsList" class="list"></div>
+      </div>
+      <div id="admRidesPane" style="display:none">
+        <div class="sechead">الرحلات <span id="admRidesCount" style="color:var(--dim);font-size:11px"></span></div>
+        <div id="admRidesList" class="list"></div>
       </div>
       <div class="btnrow" style="margin-top:12px">
         <button class="btn ghost small" id="admBack">رجوع لحسابي</button>
@@ -673,6 +678,26 @@ footer{font-size:12px;line-height:1.9}
       <div id="acRidesList" class="list"></div>
       <div class="btnrow" style="margin-top:12px">
         <button class="btn ghost small" id="acBack">رجوع للشلات</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="scAdminRide">
+    <div class="panel">
+      <div class="crewhead">
+        <div class="crewname" id="arName">—</div>
+        <div class="crewbadge" id="arState">—</div>
+      </div>
+      <div class="hint" id="arMeta" style="margin-top:6px">—</div>
+      <div class="row2" style="margin-top:10px">
+        <div class="stat"><span class="n" id="arMins">0</span><span class="t">دقيقة</span></div>
+        <div class="stat"><span class="n" id="arLeft">—</span><span class="t">الباقي</span></div>
+        <div class="stat"><span class="n" id="arRidersN">0</span><span class="t">راكب</span></div>
+      </div>
+      <div class="sechead">الركاب</div>
+      <div id="arRidersList" class="list"></div>
+      <div class="btnrow" style="margin-top:12px">
+        <button class="btn ghost small" id="arBack">رجوع للرحلات</button>
       </div>
     </div>
   </section>
@@ -2324,6 +2349,7 @@ function wireAuth(){
   const pab=$('#pAdmin'); if(pab) pab.onclick=function(){ goScreen('scAdmin'); };
   const abk=$('#admBack'); if(abk) abk.onclick=function(){ goScreen('scProfile'); };
   const acb=$('#acBack'); if(acb) acb.onclick=function(){ ADM.tab='crews'; goScreen('scAdmin'); };
+  const arb=$('#arBack'); if(arb) arb.onclick=function(){ ADM.tab='rides'; goScreen('scAdmin'); };
   document.querySelectorAll('#admTabs .tab').forEach(function(t){ t.onclick=function(){ ADM.tab=t.dataset.tab; renderAdmin(); }; });
   const aq=$('#admQ'); if(aq) aq.addEventListener('input',function(){ ADM.q=aq.value; renderAdmUsers(); });
 }
@@ -2567,6 +2593,7 @@ function goScreen(id){
   if(id==='scCrew'){ loadFriends().then(loadCrew); }
   if(id==='scProfile'){ applyUser(AUTH.user); renderAvatarGrid(); }
   if(id==='scAdmin'){ if(!isAdmin()){ showScreen('scProfile'); return; } loadAdmin(); }
+  if(id==='scAdminRide'){ if(!isAdmin()){ showScreen('scProfile'); return; } }
   if(id==='scHome') drawHero();
 }
 
@@ -2813,7 +2840,7 @@ function askConfirm(title,msg,okLabel,noLabel){
 }
 
 /* ---- admin dashboard: everything here is gated on the server, not just hidden ---- */
-const ADM={tab:'users',users:[],crews:[],tot:{},q:'',detail:null};
+const ADM={tab:'users',users:[],crews:[],rides:[],tot:{},q:'',detail:null};
 function isAdmin(){ return !!(AUTH.user&&AUTH.user.admin); }
 function admNum(sel,v){ const e=$(sel); if(e) e.textContent=String(v==null?0:v); }
 function fmtWhen(iso){
@@ -2831,7 +2858,8 @@ async function loadAdmin(){
     if(u.error){ admFail(u.error); return; }
     const c=await rpc('sekka_admin_crews',{p_token:AUTH.token});
     if(c.error){ admFail(c.error); return; }
-    ADM.users=u.users||[]; ADM.tot=u.totals||{}; ADM.crews=c.crews||[];
+    const rd=await rpc('sekka_admin_rides',{p_token:AUTH.token});
+    ADM.users=u.users||[]; ADM.tot=u.totals||{}; ADM.crews=c.crews||[]; ADM.rides=(rd&&!rd.error&&rd.rides)||[];
     renderAdmin();
   }catch(e){ toast('النت مش راضي يوصل'); }
 }
@@ -2844,10 +2872,61 @@ function renderAdmin(){
   admNum('#admUsersN',ADM.tot.users); admNum('#admCrewsN',ADM.tot.crews);
   admNum('#admTripsN',ADM.tot.trips); admNum('#admMinsN',ADM.tot.mins);
   document.querySelectorAll('#admTabs .tab').forEach(function(t){ t.classList.toggle('on',t.dataset.tab===ADM.tab); });
-  const up=$('#admUsersPane'), cp=$('#admCrewsPane');
+  const up=$('#admUsersPane'), cp=$('#admCrewsPane'), rp=$('#admRidesPane');
   if(up) up.style.display=ADM.tab==='users'?'':'none';
   if(cp) cp.style.display=ADM.tab==='crews'?'':'none';
-  if(ADM.tab==='users') renderAdmUsers(); else renderAdmCrews();
+  if(rp) rp.style.display=ADM.tab==='rides'?'':'none';
+  if(ADM.tab==='users') renderAdmUsers(); else if(ADM.tab==='crews') renderAdmCrews(); else renderAdmRides();
+}
+function renderAdmRides(){
+  const w=$('#admRidesList'); if(!w) return;
+  const cc=$('#admRidesCount'); if(cc) cc.textContent='('+ADM.rides.length+')';
+  w.innerHTML='';
+  if(!ADM.rides.length){ w.innerHTML='<div class="empty">مفيش رحلات دلوقتي.</div>'; return; }
+  ADM.rides.forEach(function(r){
+    const row=document.createElement('div'); row.className='mrow click';
+    const ic=document.createElement('div'); ic.className='mavatar'; ic.textContent='✈️'; row.appendChild(ic);
+    const m=document.createElement('div'); m.className='pmeta';
+    const st=r.state==='open'?'<span class="tag2 live">شغالة</span>':'<span class="tag2">خلصت</span>';
+    m.innerHTML='<div class="mname">'+esc(r['from']||'—')+' → '+esc(r.to||'—')+' '+st+'</div>'+
+                '<div class="msub">'+esc(r.crew||'من غير شلة')+' · '+ar((r.riders||[]).length)+' راكب</div>';
+    row.appendChild(m);
+    const n1=document.createElement('div'); n1.className='mnum';
+    n1.innerHTML='<b>'+ar(r.mins)+'</b><span>دقيقة</span>'; row.appendChild(n1);
+    row.onclick=function(){ openAdminRide(r.id); };
+    w.appendChild(row);
+  });
+}
+function openAdminRide(id){
+  const r=(ADM.rides||[]).filter(function(x){ return x.id===id; })[0];
+  if(!r){ toast('الرحلة دي مش موجودة'); return; }
+  const nm=$('#arName'); if(nm) nm.textContent=(r['from']||'—')+' → '+(r.to||'—');
+  const st=$('#arState'); if(st){ st.textContent=r.state==='open'?'شغالة':'خلصت'; st.classList.toggle('priv', r.state!=='open'); }
+  const bits=['الشلة: '+(r.crew||'من غير شلة')];
+  if(r.started) bits.push('بدأت '+fmtWhen(r.started));
+  if(r.ended) bits.push('خلصت '+fmtWhen(r.ended));
+  if(r.break_stop) bits.push('استراحة عند '+r.break_stop+(r.break_until?' لحد '+fmtWhen(r.break_until):''));
+  const meta=$('#arMeta'); if(meta) meta.textContent=bits.join(' · ');
+  admNum('#arMins',r.mins); admNum('#arRidersN',(r.riders||[]).length);
+  const left=$('#arLeft');
+  if(left){
+    if(r.state==='open'&&r.started){
+      const end=new Date(r.started).getTime()+(r.mins||25)*60000;
+      left.textContent=ar(Math.max(0,Math.round((end-Date.now())/60000)))+'د';
+    } else left.textContent='—';
+  }
+  const w=$('#arRidersList');
+  if(w){
+    w.innerHTML='';
+    (r.riders||[]).forEach(function(pp){
+      const row=document.createElement('div'); row.className='mrow';
+      row.appendChild(avatarCanvas(pp.avatar,34));
+      const m=document.createElement('div'); m.className='pmeta';
+      m.innerHTML='<div class="mname">'+esc(pp.name||pp.username)+(pp.owner?' <span class="tag2 own">مالك</span>':'')+'</div><div class="msub">'+un(pp.username)+'</div>';
+      row.appendChild(m); w.appendChild(row);
+    });
+  }
+  showScreen('scAdminRide'); setNav('scAdmin');
 }
 function admUserRow(u){
   const row=document.createElement('div'); row.className='mrow';
@@ -2861,6 +2940,18 @@ function admUserRow(u){
   n1.innerHTML='<b>'+ar(u.trips)+'</b><span>رحلة</span>'; row.appendChild(n1);
   const n2=document.createElement('div'); n2.className='mnum';
   n2.innerHTML='<b>'+ar(u.mins)+'</b><span>دقيقة</span>'; row.appendChild(n2);
+  if(!u.admin && u.id){
+    const del=document.createElement('button'); del.className='btn ghost small'; del.textContent='حذف';
+    del.onclick=async function(ev){
+      if(ev) ev.stopPropagation();
+      const ok=await askConfirm('حذف المستخدم؟','هيتحذف '+u.username+' نهائي. رحلاته وعضويته وصحابه وجلسته بيمشوا معاه، وشلته لو هو مالكها بتنتقل لأقدم عضو فيها، ولو مفيش حد بتتحذف. مفيش رجوع.','احذفه','بلاش');
+      if(!ok) return;
+      const r=await rpc('sekka_admin_user_del',{p_token:AUTH.token,p_user:u.id});
+      if(r.error){ toast(r.error==='self'?'مش تقدر تحذف حسابك':(r.error==='no_user'?'المستخدم مش موجود':'مش عارف أحذف')); return; }
+      toast('اتحذف'); ADM.users=[]; ADM.crews=[]; ADM.rides=[]; loadAdmin();
+    };
+    row.appendChild(del);
+  }
   return row;
 }
 function renderAdmUsers(){
@@ -2893,6 +2984,16 @@ function renderAdmCrews(){
     n1.innerHTML='<b>'+ar(c.trips)+'</b><span>رحلة</span>'; row.appendChild(n1);
     const n2=document.createElement('div'); n2.className='mnum';
     n2.innerHTML='<b>'+ar(c.mins)+'</b><span>دقيقة</span>'; row.appendChild(n2);
+    const del=document.createElement('button'); del.className='btn ghost small'; del.textContent='حذف';
+    del.onclick=async function(ev){
+      if(ev) ev.stopPropagation();
+      const ok=await askConfirm('حذف الشلة؟','هتتحذف شلة '+c.name+' ورحلاتها. الأعضاء مش هيتحذفوا، بس هيخرجوا منها. مفيش رجوع.','احذفها','بلاش');
+      if(!ok) return;
+      const r=await rpc('sekka_admin_crew_del',{p_token:AUTH.token,p_crew:c.id});
+      if(r.error){ toast(r.error==='no_crew'?'الشلة مش موجودة':'مش عارف أحذف'); return; }
+      toast('اتحذفت'); ADM.users=[]; ADM.crews=[]; ADM.rides=[]; loadAdmin();
+    };
+    row.appendChild(del);
     row.onclick=function(){ openAdminCrew(c.id); };
     w.appendChild(row);
   });
