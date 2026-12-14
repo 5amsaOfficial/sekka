@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- sekka build: 282698 -->
+<!-- sekka build: 283163 -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -2024,7 +2024,7 @@ function resetFlight(){
 const RKEY='sekka.ride';
 function saveRide(){
   if(!S.route) return;
-  lsSet(RKEY,{f:S.route.from,t:S.route.to,mins:S.mins,el:S.elapsed,run:S.running,view:S.view,at:Date.now(),cb:S.clockBase||0,rs:S.resumedAt||0});
+  lsSet(RKEY,{f:S.route.from,t:S.route.to,mins:S.mins,el:S.elapsed,run:S.running,view:S.view,at:Date.now(),cb:S.clockBase||0,rs:S.resumedAt||0,bk:S.onBreak?1:0,bs:S.breakStop||'',bu:S.breakUntil||0});
 }
 function clearRide(){ try{localStorage.removeItem(RKEY);}catch(e){} }
 function restoreRide(){
@@ -2036,10 +2036,15 @@ function restoreRide(){
   S.route=rt; S.mins=r.mins||routeMins(rt);
   if(!(r.el>0) || r.el>=S.mins*60){ clearRide(); return false; }
   startFlight(true); S.started=true; S.running=!!r.run;
+  const broke=(r.bk&&(r.bu||0)>Date.now());
+  if(broke){ S.onBreak=true; S.breakStop=r.bs||''; S.breakUntil=r.bu||0; S.running=false; }
   if(S.running){ S.clockBase=r.cb||r.el; S.resumedAt=Date.now(); S.elapsed=Math.min(S.mins*60,(S.clockBase)+(Date.now()-(r.at||Date.now()))/1000); }
   else { S.clockBase=r.el; S.resumedAt=0; S.elapsed=r.el; }
   S.p=Math.min(1,S.elapsed/(S.mins*60));
   if(S.running){ $('#startBtn').disabled=true; $('#pauseBtn').disabled=false; }
+  else if(S.onBreak){ $('#startBtn').disabled=false; $('#pauseBtn').disabled=true;
+    const left=Math.max(0,Math.round((S.breakUntil-Date.now())/60000));
+    $('#bubble').textContent='وقفة في '+(S.breakStop||'المحطة')+' — فاضل '+ar(left)+' دقيقة'; }
   setView(r.view==='out'?'out':'cabin');
   return true;
 }
