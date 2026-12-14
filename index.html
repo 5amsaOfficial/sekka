@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- sekka build: 284450 -->
+<!-- sekka build: 284862 -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -2121,6 +2121,9 @@ function land(complete){
   } else {
     $('#landTitle').textContent='هبوط بدري · '+S.route.from+' → '+S.route.to;
     $('#landLine').textContent='نزلت قبل نهاية الرحلة، فمش هتتحسب رحلة كاملة. المذاكرة اللي عملتها محسوبة.';
+    // the screen promises the studied minutes are kept: credit them, without counting a trip
+    const studied=Math.max(0,Math.round(S.elapsed/60));
+    if(AUTH.token && studied>0){ Promise.resolve().then(()=>rpc('sekka_trip',{p_token:AUTH.token,p_mins:studied,p_trip:false})).then(r=>{ if(r&&r.user){ AUTH.user=r.user; S.totalMins=(r.user.total_mins!=null?r.user.total_mins:S.totalMins); } }).catch(()=>{}); }
   }
   $('#stMins').textContent=String(mins);
   $('#stTrips').textContent=String(S.trips);
