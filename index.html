@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- sekka build: 285581 -->
+<!-- sekka build: 285582 -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -288,6 +288,10 @@ footer{font-size:12px;line-height:1.9}
 .mtop{display:flex;align-items:center;gap:9px;min-width:0}
 .mtop .pmeta{flex:1;min-width:0}
 .mact{display:flex;gap:8px;margin-top:9px}
+.mcard.dim{opacity:.5;filter:saturate(.55);border-color:#22334a;box-shadow:2px 2px 0 #02060c}
+.mtag{display:inline-block;font-size:10.5px;color:#0d1622;background:var(--dim,#7d93ab);padding:1px 7px;border:1px solid #02060c;margin-top:5px;letter-spacing:.2px}
+.mtag.exp{background:#a3563f;color:#f7ece6}
+.mtime{font-size:10.5px;color:#8aa2ba;margin-top:4px}
 .mact .btn{flex:1}
 .notifbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:linear-gradient(180deg,#2a2038,#1d1830);border:2px solid #6b4a8a;box-shadow:3px 3px 0 #02060c;padding:9px 11px;margin-top:11px}
 .nbtext{flex:1;min-width:150px;font-size:12px;line-height:1.6;color:#e7d9ff}
@@ -650,6 +654,7 @@ footer{font-size:12px;line-height:1.9}
       <div id="msgReqWrap"></div>
       <div id="msgFriendWrap"></div>
       <div id="msgCrewWrap"></div>
+      <div id="msgReadWrap"></div>
       <div id="msgEmpty" class="empty" style="display:none">مفيش رسائل دلوقتي. لما حد يبعتلك طلب صداقة أو يبدأ رحلة، هتلاقيه هنا.</div>
     </div>
   </section>
@@ -2612,15 +2617,71 @@ async function loadFriends(){
   }
 }
 /* ---- messages: friend requests, friends riding, my crew riding ---- */
-const MSG={reqs:[],friend:[],crew:[],unseen:0};
+const MSG={reqs:[],friend:[],crew:[],unseen:0,items:[]};
+const MSG_KEEP_MS=24*3600*1000;
+function msgKeyName(){ return 'sekka.msgs.'+(((AUTH.user&&AUTH.user.username)||'anon')); }
+function msgStore(){ try{ return JSON.parse(localStorage.getItem(msgKeyName())||'{}')||{}; }catch(e){ return {}; } }
+function msgStoreSet(o){ try{ localStorage.setItem(msgKeyName(),JSON.stringify(o)); }catch(e){} }
+function msgMarkRead(key){
+  if(!key) return;
+  const st=msgStore(); st.read=st.read||{}; st.read[key]=1;
+  st.items=(st.items||[]).map(it=>it.key===key?Object.assign({},it,{read:true}):it);
+  msgStoreSet(st);
+  MSG.items=MSG.items.map(it=>it.key===key?Object.assign({},it,{read:true}):it);
+}
+function relTime(ms){
+  const d=Math.max(0,Date.now()-(ms||Date.now())); const m=Math.floor(d/60000);
+  if(m<1) return 'دلوقتي';
+  if(m===1) return 'من دقيقة';
+  if(m===2) return 'من دقيقتين';
+  if(m<60) return 'من '+m+' '+(m<=10?'دقايق':'دقيقة');
+  const h=Math.floor(m/60);
+  if(h===1) return 'من ساعة';
+  if(h===2) return 'من ساعتين';
+  if(h<24) return 'من '+h+' '+(h<=10?'ساعات':'ساعة');
+  const dd=Math.floor(h/24);
+  if(dd===1) return 'امبارح';
+  if(dd===2) return 'من يومين';
+  return 'من '+dd+' '+(dd<=10?'أيام':'يوم');
+}
+function itemLeft(it){
+  if(it.left==null) return null;
+  const el=(Date.now()-(it.fetched||it.at||Date.now()))/1000;
+  return Math.max(0, it.left-el);
+}
+function itemExpired(it){
+  if(it.kind==='req') return false;
+  if(it.gone) return true;
+  const l=itemLeft(it);
+  return l!=null && l<=0;
+}
 async function loadInbox(markSeen){
   if(!AUTH.token) return;
   try{
     const r=await rpc('sekka_inbox',{p_token:AUTH.token});
     if(r&&r.error) return;
-    MSG.reqs=r.requests||[]; MSG.friend=r.friend_rides||[]; MSG.crew=r.crew_rides||[];
-    MSG.unseen=r.unseen||0;
+    const now=Date.now();
+    const st=msgStore(); const read=st.read||{}; const old=st.items||[];
+    const cur=[];
+    (r.requests||[]).forEach(q=>cur.push({key:'req:'+q.id,kind:'req',data:q,at:Date.parse(q.sent_at)||now}));
+    (r.friend_rides||[]).forEach(q=>cur.push({key:'fr:'+q.ride_id,kind:'friend',data:q,at:Date.parse(q.started_at||'')||now,left:q.left,fetched:now}));
+    (r.crew_rides||[]).forEach(q=>cur.push({key:'cr:'+q.ride_id,kind:'crew',data:q,at:Date.parse(q.started_at||'')||now,left:q.left,fetched:now}));
+    cur.forEach(it=>{ it.read=!!read[it.key]; });
+    const keep=[];
+    old.forEach(it=>{
+      if(cur.some(x=>x.key===it.key)) return;
+      if(now-(it.at||now)>MSG_KEEP_MS) return;
+      if(!it.read && it.kind==='req') return;   // answered elsewhere and never seen here: drop
+      if(!it.read && it.kind!=='req' && !it.gone){ it.gone=true; }
+      keep.push(it);
+    });
+    MSG.items=cur.concat(keep);
+    MSG.reqs=MSG.items.filter(it=>it.kind==='req'&&!it.read).map(it=>Object.assign({},it.data,{_key:it.key,_at:it.at}));
+    MSG.friend=MSG.items.filter(it=>it.kind==='friend'&&!it.read).map(it=>Object.assign({},it.data,{_key:it.key,_at:it.at}));
+    MSG.crew=MSG.items.filter(it=>it.kind==='crew'&&!it.read).map(it=>Object.assign({},it.data,{_key:it.key,_at:it.at}));
+    MSG.unseen=(r.unseen||0);
     renderMessages(); paintMsgBadge();
+    msgStoreSet({read:read,items:MSG.items.map(it=>({key:it.key,kind:it.kind,data:it.data,at:it.at,read:it.read,left:it.left,fetched:it.fetched,gone:it.gone}))});
     if(markSeen && MSG.unseen>0){ rpc('sekka_inbox_seen',{p_token:AUTH.token}).then(()=>{MSG.unseen=0;paintMsgBadge();}).catch(()=>{}); }
   }catch(e){}
 }
@@ -2635,13 +2696,15 @@ function mmss(sec){
   return '<span class="keep">فاضل <span dir="ltr" class="num">'+String(Math.floor(s/60))+'</span>:<span dir="ltr" class="num">'+String(s%60).padStart(2,'0')+'</span></span>';
 }
 function msgRow(o,actions){
-  const card=document.createElement('div'); card.className='mcard';
+  const card=document.createElement('div'); card.className='mcard'+(o.dim?' dim':'');
   const top=document.createElement('div'); top.className='mtop';
   top.appendChild(avatarCanvas(o.avatar||'pilot',34));
   const m=document.createElement('div'); m.className='pmeta';
   m.innerHTML='<b>'+esc(o.name||'')+'</b><div class="msub">'+(o.sub||'')+'</div>';
   top.appendChild(m);
   card.appendChild(top);
+  if(o.tag){ const t=document.createElement('div'); t.className='mtag'+(o.tagExp?' exp':''); t.textContent=o.tag; card.appendChild(t); }
+  if(o.time){ const tm=document.createElement('div'); tm.className='mtime'; tm.textContent=o.time; card.appendChild(tm); }
   if(actions&&actions.length){
     const act=document.createElement('div'); act.className='mact';
     actions.forEach(a=>{
@@ -2652,21 +2715,31 @@ function msgRow(o,actions){
   return card;
 }
 function renderMessages(){
-  const rw=$('#msgReqWrap'), fw=$('#msgFriendWrap'), cw=$('#msgCrewWrap'), em=$('#msgEmpty');
+  const rw=$('#msgReqWrap'), fw=$('#msgFriendWrap'), cw=$('#msgCrewWrap'), rdw=$('#msgReadWrap'), em=$('#msgEmpty');
   if(!rw||!fw||!cw) return;
   section(rw,'طلبات الصداقة',MSG.reqs.map(q=>msgRow(
-    {name:q.name,avatar:q.avatar,sub:un(q.username)+' بعتلك طلب صداقة'},
-    [{label:'موافق',fn:()=>respondFriend(q.username,true)},{label:'بلاش',ghost:true,fn:()=>respondFriend(q.username,false)}]
+    {name:q.name,avatar:q.avatar,sub:un(q.username)+' بعتلك طلب صداقة',time:relTime(q._at)},
+    [{label:'موافق',fn:()=>respondFriend(q.username,true,q._key)},{label:'بلاش',ghost:true,fn:()=>respondFriend(q.username,false,q._key)}]
   )),'');
   section(fw,'صحابك في رحلة',MSG.friend.map(q=>msgRow(
-    {name:q.name,avatar:q.avatar,sub:'من '+esc(q.from)+' لـ '+esc(q.to)+' · '+mmss(q.left)},
-    [{label:'انضم ليه',fn:()=>joinFriendRide(q.ride_id)}]
+    {name:q.name,avatar:q.avatar,sub:'من '+esc(q.from)+' لـ '+esc(q.to)+' · '+mmss(q.left),time:relTime(q._at)},
+    [{label:'انضم ليه',fn:()=>joinFriendRide(q.ride_id,q._key)}]
   )),'');
   section(cw,'شلتك في رحلة',MSG.crew.map(q=>msgRow(
-    {name:q.crew_name||'شلتك',avatar:q.avatar,sub:esc(q.name||'')+' من '+esc(q.from)+' لـ '+esc(q.to)+' · '+mmss(q.left)},
-    [{label:'انضم ليه',fn:()=>joinFriendRide(q.ride_id)}]
+    {name:q.crew_name||'شلتك',avatar:q.avatar,sub:esc(q.name||'')+' من '+esc(q.from)+' لـ '+esc(q.to)+' · '+mmss(q.left),time:relTime(q._at)},
+    [{label:'انضم ليه',fn:()=>joinFriendRide(q.ride_id,q._key)}]
   )),'');
-  const any=MSG.reqs.length+MSG.friend.length+MSG.crew.length;
+  /* read history: stays in place, dimmed, no actions */
+  const readItems=MSG.items.filter(it=>it.read).sort((a,b)=>(b.at||0)-(a.at||0));
+  if(rdw) section(rdw,'مقروء',readItems.map(it=>{
+    const q=it.data||{}; const exp=itemExpired(it);
+    const who=(it.kind==='req')?{name:q.name,avatar:q.avatar,sub:un(q.username)+' بعتلك طلب صداقة'}
+      :(it.kind==='crew')?{name:q.crew_name||'شلتك',avatar:q.avatar,sub:esc(q.name||'')+' من '+esc(q.from)+' لـ '+esc(q.to)}
+      :{name:q.name,avatar:q.avatar,sub:'من '+esc(q.from)+' لـ '+esc(q.to)};
+    return msgRow({name:who.name,avatar:who.avatar,sub:who.sub,time:relTime(it.at),dim:true,
+      tag:exp?'انتهت الصلاحية':'مقروء',tagExp:exp});
+  }),'');
+  const any=MSG.reqs.length+MSG.friend.length+MSG.crew.length+readItems.length;
   em.style.display=any?'none':'block';
 }
 /* ---- web push: permission, subscription, notification bar ---- */
@@ -2790,16 +2863,17 @@ async function pushNotify(kind, rideId){
       body:JSON.stringify({token:AUTH.token, kind:kind, ride:rideId||null})});
   }catch(e){}
 }
-async function joinFriendRide(rideId){
+async function joinFriendRide(rideId,key){
+  const snap=msgOptimisticRead(key);
   try{
     const r=await rpc('sekka_ride_join_friend',{p_token:AUTH.token,p_ride:rideId});
-    if(r&&r.error){ toast(r.error==='not_joinable'?'الرحلة دي مش متاحة':(r.error==='no_ride'?'الرحلة خلصت':'مش عارف')); await loadInbox(false); return; }
+    if(r&&r.error){ msgRestore(snap); toast(r.error==='not_joinable'?'الرحلة دي مش متاحة':(r.error==='no_ride'?'الرحلة خلصت':'مش عارف')); await loadInbox(false); return; }
     if(r&&r.ride) rideApply(r.ride);
     broadcastRide();
     toast('دخلت الرحلة ✈️');
     await loadInbox(false);
     goScreen('scHome');
-  }catch(e){ toast('النت مش راضي يوصل'); }
+  }catch(e){ msgRestore(snap); toast('النت مش راضي يوصل — الرحلة زي ما هي'); }
 }
 let searchTimer=null;
 function onSearchInput(){
@@ -2819,10 +2893,21 @@ async function quickAdd(p){
     await loadFriends();
   }catch(e){ toast('النت مش راضي يوصل'); }
 }
-async function respondFriend(username,accept){
-  try{ await rpc('sekka_friend_respond',{p_token:AUTH.token,p_username:username,p_accept:accept});
+function msgSnap(){ return {items:MSG.items.slice(), unseen:MSG.unseen}; }
+function msgRestore(snap){ MSG.items=snap.items; MSG.unseen=snap.unseen; renderMessages(); paintMsgBadge(); }
+function msgOptimisticRead(key){
+  const snap=msgSnap();
+  if(key){ msgMarkRead(key); }
+  MSG.unseen=Math.max(0,(MSG.unseen||0)-1);
+  renderMessages(); paintMsgBadge();
+  return snap;
+}
+async function respondFriend(username,accept,key){
+  const snap=msgOptimisticRead(key);
+  try{ const r=await rpc('sekka_friend_respond',{p_token:AUTH.token,p_username:username,p_accept:accept});
+    if(r&&r.error){ msgRestore(snap); toast('السيرفر رفض الطلب — جرب تاني'); return; }
     toast(accept?'بقيتوا صحاب 🎉':'اتشال'); await loadFriends(); await loadInbox(false);
-  }catch(e){ toast('النت مش راضي يوصل'); }
+  }catch(e){ msgRestore(snap); toast('النت مش راضي يوصل — الطلب زي ما هو'); }
 }
 async function removeFriend(username){
   try{ await rpc('sekka_friend_remove',{p_token:AUTH.token,p_username:username}); await loadFriends(); }catch(e){}
