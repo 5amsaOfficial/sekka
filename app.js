@@ -795,6 +795,12 @@ function buildRoutes(){
     wrap.appendChild(b);
     paintRouteCard(cv,r,i===0);
   });
+  /* one source of truth: the highlighted card is always the route in S.route */
+  try{
+    const cur=(typeof S!=='undefined'&&S.route)?S.route.id:ROUTES[0].id;
+    [...wrap.children].forEach(function(c){ const on=c.dataset.id===cur; c.classList.toggle('sel',on); const cv=c.querySelector('canvas'); const rr=ROUTES.filter(function(x){return x.id===c.dataset.id;})[0]; if(cv&&rr) paintRouteCard(cv,rr,on); });
+    if(typeof buildLens==='function') buildLens();
+  }catch(e){}
 }
 function paintRouteCard(cv,r,sel){
   // each route card draws the place it is about: its own sky, its own ground, its own landmark
