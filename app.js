@@ -851,7 +851,7 @@ function buildLens(){
     '<em>الاستراحة عند المحطات بس · 20 دقيقة كتير على كل محطة</em>';
   wrap.appendChild(box);
 }
-function routeMins(r){ return Math.round(((r&&r.realMin)||60)/2); }
+function routeMins(r){ return Math.round(((r&&r.realMin)||60)); }
 /* ---- crew + path ---- */
 function buildCrew(){
   const c=$('#crew'); c.innerHTML='';
@@ -1509,7 +1509,7 @@ function loop(now){
 $('#goBtn').onclick=()=>startFlight();
 $('#startBtn').onclick=()=>beginStudy();
 $('#pauseBtn').onclick=()=>pauseStudy();
-$('#landBtn').onclick=()=>land(false);
+$('#landBtn').onclick=async()=>{ if(!S.started&&!S.running){ toast('ابدأ الرحلة الأول'); return; } const ok=await askConfirm('هبوط','هنزّل الطيارة دلوقتي ونسجّل اللي ذاكرته. متأكد؟','هبوط','كمّل'); if(ok) land(false); };
 $('#viewBtn').onclick=()=>setView(S.view==='cabin'?'out':'cabin');
 $('#againBtn').onclick=()=>startFlight();
 $('#homeBtn').onclick=()=>{clearRide();rideEndServer();resetFlight();showScreen('scHome');rideRefresh();};
@@ -1633,7 +1633,7 @@ function wireAuth(){
   document.querySelectorAll('#navStrip .nv').forEach(b=>{ b.onclick=()=>goScreen(b.dataset.go); });
   $('#fSearch').addEventListener('input',onSearchInput);
   $('#crewCreateBtn').onclick=createCrew;
-  $('#crewLeaveBtn').onclick=leaveCrew;
+  $('#crewLeaveBtn').onclick=async()=>{ const ok=await askConfirm('سيب الشلة','هتسيب الشلة، ولو إنت صاحبها هتتقفل. متأكد؟','سيب','بلاش'); if(ok) leaveCrew(); };
   $('#crewJoinBtn').onclick=()=>{ const nm=($('#crewJoinName').value||'').trim(); if(nm.length<2){toast('اكتب اسم الشلة');return;} joinCrew(null,nm); };
   $('#crewRideBtn').onclick=()=>{ startFlight(); };
   const rj1=$('#rideJoinBtn'), rj2=$('#rideJoinBtn2');
@@ -2353,7 +2353,7 @@ function syncToRide(){
   if(onBr){ S.onBreak=true; S.breakStop=RIDE.breakStop||S.breakStop||''; S.breakUntil=RIDE.breakUntil; S.running=false; S.clockBase=S.elapsed; S.resumedAt=0; saveRide(); }
   else if(S.onBreak && !(S.breakUntil>Date.now())){ S.onBreak=false; }
   $('#startBtn').disabled=(onBr?false:S.running); $('#pauseBtn').disabled=(onBr?true:!S.running);
-  $('#bubble').textContent=breakLine()||((CREW.crew&&((CREW.crew.members||[]).length>1))?'إنت مع الشلة في نفس الرحلة — الطيارة ماشية بوقت الرحلة.':'الطيارة ماشية بوقت الرحلة.');
+  $('#bubble').textContent=breakLine()||(((RIDE&&RIDE.crew_id&&CREW.crew&&((CREW.crew.members||[]).length>1)))?'إنت مع الشلة في نفس الرحلة — الطيارة ماشية بوقت الرحلة.':'الطيارة ماشية بوقت الرحلة.');
 }
 
 async function loadCrew(){
