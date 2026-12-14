@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- sekka build: PENDING -->
+<!-- sekka build: 280163 -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -2075,7 +2075,7 @@ function pauseStudy(){
     }
     S.onBreak=true; S.breakUntil=Date.now()+20*60000; S.breakStop=st.n;
     // share the break with the crew; if the server function is not there yet, the break stays local (old behaviour)
-    if(AUTH.token){ Promise.resolve().then(()=>rpc('sekka_ride_break',{p_token:AUTH.token,p_stop:st.n,p_minutes:20}))
+    if(AUTH.token){ Promise.resolve().then(()=>rpc('sekka_ride_break',{p_token:AUTH.token,p_stop:cln(st.n),p_minutes:20}))
       .then(r=>{ if(r&&r.ride){ RIDE.breakStop=r.ride.break_stop||st.n; RIDE.breakUntil=new Date(r.ride.break_until).getTime()||S.breakUntil; broadcastRide(); } })
       .catch(()=>{}); }
     S.running=false; if(S.resumedAt){ S.elapsed=Math.min(S.mins*60,(S.clockBase||0)+(Date.now()-S.resumedAt)/1000); }
@@ -2273,7 +2273,7 @@ async function doAuth(){
   try{
     const res = AUTH.mode==='in'
       ? await rpc('sekka_login',{p_username:u,p_password:p})
-      : await rpc('sekka_signup',{p_username:u,p_password:p,p_name:n||null});
+      : await rpc('sekka_signup',{p_username:cln(u),p_password:p,p_name:cln(n)||null});
     if(res.error){authErr(AUTH_ERR[res.error]||'مش عارف أعمل الحساب');authBusy(false);return;}
     AUTH.token=res.token; tokenSet(res.token); applyUser(res.user); authBusy(false);
     $('#fPass').value=''; authErr('');
@@ -2308,7 +2308,7 @@ async function saveName(){
   const v=($('#pNameInput').value||'').trim();
   if(v.length<2){toast(AUTH_ERR.bad_name);return;}
   try{
-    const r=await rpc('sekka_rename',{p_token:AUTH.token,p_name:v});
+    const r=await rpc('sekka_rename',{p_token:AUTH.token,p_name:cln(v)});
     if(r.error){toast(AUTH_ERR[r.error]||'مش عارف أحفظ الاسم');return;}
     applyUser(r.user); toast('تم حفظ الاسم');
   }catch(e){ toast('النت مش راضي يوصل'); }
@@ -2316,7 +2316,7 @@ async function saveName(){
 async function pushTrip(mins){
   if(!AUTH.token) return;
   try{
-    const r=await rpc('sekka_trip',{p_token:AUTH.token,p_mins:mins});
+    const r=await rpc('sekka_trip',{p_token:AUTH.token,p_mins:cmins(mins)});
     if(r.user) applyUser(r.user);
   }catch(e){ toast('الرحلة متسجلة على الجهاز، بس السيرفر مش راضي يرد'); }
 }
@@ -2489,6 +2489,8 @@ function avatarCache(id,size){ const k=id+'|'+size; if(__avCache[k]) return __av
 function avatarCanvas(id,size){const c=document.createElement('canvas');drawAvatar(c,id,size||34);return c;}
 function un(u){return '<bdi dir="ltr">@'+esc(u)+'</bdi>';}
 function unt(u){return '\u2068@'+(u==null?'':u)+'\u2069';}
+function cln(v){ return String(v==null?'':v).replace(/[\u0000-\u001F\u007F]/g,'').trim(); }
+function cmins(v){ var n=Math.round(Number(v)); if(!isFinite(n)) n=25; return Math.min(240,Math.max(1,n)); }
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 
 /* ---- friends ---- */
@@ -2680,7 +2682,7 @@ async function rideStartServer(){
   if(!CREW.crew){ try{ await loadCrew(); }catch(e){} }
   // a ride does not need a crew: riding alone is fine, and no crew is created for you
   try{
-    const r=await rpc('sekka_ride_start',{p_token:AUTH.token,p_from:S.route.from,p_to:S.route.to,p_mins:S.mins});
+    const r=await rpc('sekka_ride_start',{p_token:AUTH.token,p_from:cln(S.route.from),p_to:cln(S.route.to),p_mins:cmins(S.mins)});
     if(r&&r.error){ toast(r.error==='no_session'?'الجلسة خلصت، سجّل دخول تاني':'مش عارف أبدأ الرحلة'); return; }
     if(r&&r.ride) rideApply(r.ride);
     broadcastRide(); await rideRefresh();
@@ -2786,14 +2788,14 @@ async function createCrew(){
   const nm=($('#crewNewName').value||'').trim();
   if(nm.length<2){ toast('اسم الشلة قصير'); return; }
   try{
-    const r=await rpc('sekka_crew_create',{p_token:AUTH.token,p_name:nm,p_private:$('#crewPrivate').checked});
+    const r=await rpc('sekka_crew_create',{p_token:AUTH.token,p_name:cln(nm),p_private:$('#crewPrivate').checked});
     if(r.error){ toast({in_crew:'إنت في شلة خلاص',name_taken:'الاسم محجوز، جرّب اسم تاني',bad_name:'الاسم قصير'}[r.error]||'مش عارف'); return; }
     CREW.crew=r.crew; $('#crewNewName').value=''; renderCrew(); toast('الشلة اتعملت 🎈');
   }catch(e){ toast('النت مش راضي يوصل'); }
 }
 async function joinCrew(id,name){
   try{
-    const r=await rpc('sekka_crew_join',{p_token:AUTH.token,p_crew_id:id,p_name:name||null});
+    const r=await rpc('sekka_crew_join',{p_token:AUTH.token,p_crew_id:id,p_name:cln(name)||null});
     if(r.error){ toast({in_crew:'إنت في شلة خلاص',private:'الشلة دي خاصة، محتاج اسمها',no_crew:'مفيش شلة بالاسم ده',crew_full:'الشلة كملت 10'}[r.error]||'مش عارف'); return; }
     CREW.crew=r.crew; renderCrew(); toast('دخلت الشلة 🎈');
   }catch(e){ toast('النت مش راضي يوصل'); }
