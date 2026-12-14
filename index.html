@@ -1,9 +1,13 @@
 <!DOCTYPE html>
-<!-- sekka build: 285575 -->
+<!-- sekka build: 285576 -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="سكة">
+<meta name="theme-color" content="#0e1a2b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23150d24%22/%3E%3Ctext%20x%3D%2232%22%20y%3D%2245%22%20font-family%3D%22Tahoma%2Csans-serif%22%20font-size%3D%2234%22%20font-weight%3D%22700%22%20fill%3D%22%23ffc45c%22%20text-anchor%3D%22middle%22%3E%D8%B3%D9%90%D9%83%D9%8E%D9%91%D8%A9%3C/text%3E%3C/svg%3E">
 <title>سكة Sekkah — ذَاكر في السِكة</title>
 <meta name="description" content="سكة Sekkah — طيارة بتطير كل ما تذاكر.">
@@ -285,6 +289,8 @@ footer{font-size:12px;line-height:1.9}
 .mtop .pmeta{flex:1;min-width:0}
 .mact{display:flex;gap:8px;margin-top:9px}
 .mact .btn{flex:1}
+.notifbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:linear-gradient(180deg,#2a2038,#1d1830);border:2px solid #6b4a8a;box-shadow:3px 3px 0 #02060c;padding:9px 11px;margin-top:11px}
+.nbtext{flex:1;min-width:150px;font-size:12px;line-height:1.6;color:#e7d9ff}
 .msub .num{color:var(--cream)}
 .chipbtn:hover{border-color:var(--edge2)}
 .chipbtn .trp{display:inline-flex;align-items:center;gap:3px;color:var(--dim);font-size:12px}
@@ -635,6 +641,10 @@ footer{font-size:12px;line-height:1.9}
   <section class="screen" id="scMessages">
     <div class="panel">
       <h2><span class="bar"></span> الرسائل</h2>
+      <div id="notifBar" class="notifbar" style="display:none">
+        <div class="nbtext" id="notifText"></div>
+        <button class="btn small" id="notifBtn">فعّلها</button>
+      </div>
       <div id="msgReqWrap"></div>
       <div id="msgFriendWrap"></div>
       <div id="msgCrewWrap"></div>
@@ -2401,6 +2411,7 @@ function wireAuth(){
   $('#pOut').onclick=doLogout;
   const pab=$('#pAdmin'); if(pab) pab.onclick=function(){ goScreen('scAdmin'); };
   const cmb=$('#chipMsg'); if(cmb) cmb.onclick=function(){ goScreen('scMessages'); };
+  const nbt=$('#notifBtn'); if(nbt) nbt.onclick=enablePush;
   const abk=$('#admBack'); if(abk) abk.onclick=function(){ goScreen('scProfile'); };
   const acb=$('#acBack'); if(acb) acb.onclick=function(){ ADM.tab='crews'; goScreen('scAdmin'); };
   const arb=$('#arBack'); if(arb) arb.onclick=function(){ ADM.tab='rides'; goScreen('scAdmin'); };
@@ -2656,6 +2667,55 @@ function renderMessages(){
   const any=MSG.reqs.length+MSG.friend.length+MSG.crew.length;
   em.style.display=any?'none':'block';
 }
+/* ---- web push: permission, subscription, notification bar ---- */
+const VAPID_PUB='BLiAs-ONV6mJkCgd39gnxIjiWF1eO4nXgs4qV8qBO3jljRvCHHDIVI-F7QQOVhtgkqkY2E4guWC1uh6xj8MXM_s';
+const PUSH_FN='https://tlonjsputkfyeybuwlbo.supabase.co/functions/v1/push-send';
+function u8(b64){ const pad='='.repeat((4-b64.length%4)%4); const s=(b64+pad).replace(/-/g,'+').replace(/_/g,'/');
+  const raw=atob(s); const out=new Uint8Array(raw.length); for(let i=0;i<raw.length;i++) out[i]=raw.charCodeAt(i); return out; }
+function pushSupported(){ return ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window); }
+async function pushReg(){
+  if(!('serviceWorker' in navigator)) return null;
+  return await navigator.serviceWorker.register('sw.js',{scope:'./'});
+}
+async function pushSubscribe(){
+  const reg=await pushReg();
+  let sub=await reg.pushManager.getSubscription();
+  if(!sub) sub=await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:u8(VAPID_PUB)});
+  const j=sub.toJSON();
+  await rpc('sekka_push_sub',{p_token:AUTH.token,p_endpoint:j.endpoint,p_p256dh:(j.keys||{}).p256dh||'',p_auth:(j.keys||{}).auth||''});
+  return sub;
+}
+async function enablePush(){
+  if(!pushSupported()){ toast('المتصفح ده مش بيدعم الإشعارات'); return; }
+  try{
+    const p=await Notification.requestPermission();
+    if(p==='granted'){ await pushSubscribe(); toast('الإشعارات اتفعّلت 🔔'); }
+    else if(p==='denied'){ toast('الإشعارات اتقفلت من المتصفح'); }
+  }catch(e){ toast('مش عارف أفعّل الإشعارات'); }
+  renderNotifBar();
+}
+function renderNotifBar(){
+  const bar=$('#notifBar'), tx=$('#notifText'), bt=$('#notifBtn');
+  if(!bar||!tx||!bt) return;
+  if(!pushSupported()){ bar.style.display='none'; return; }
+  const perm=Notification.permission;
+  if(perm==='granted'){ bar.style.display='none'; return; }
+  bar.style.display='flex';
+  if(perm==='denied'){
+    tx.innerHTML='الإشعارات مقفولة من المتصفح، والزرار مش هيسأل تاني. افتح إعدادات الموقع (القفل اللي جنب العنوان) → <b>الإشعارات</b> → <b>اسمح</b>، وبعدين ارجع هنا. على الآيفون لازم تضيف سكة للشاشة الرئيسية الأول (مشاركة → إضافة للشاشة الرئيسية) وتفتحها من هناك.';
+    bt.style.display='none';
+  } else {
+    tx.textContent='الإشعارات مقفولة، فعّلها عوصلك الانفايت';
+    bt.style.display='';
+  }
+}
+async function pushNotify(kind, rideId){
+  try{
+    if(!AUTH.token) return;
+    await fetch(PUSH_FN,{method:'POST',headers:{'Content-Type':'application/json','apikey':AKEY,'Authorization':'Bearer '+AKEY},
+      body:JSON.stringify({token:AUTH.token, kind:kind, ride:rideId||null})});
+  }catch(e){}
+}
 async function joinFriendRide(rideId){
   try{
     const r=await rpc('sekka_ride_join_friend',{p_token:AUTH.token,p_ride:rideId});
@@ -2680,6 +2740,7 @@ async function quickAdd(p){
   try{ const r=await rpc('sekka_friend_request',{p_token:AUTH.token,p_username:p.username});
     if(r.error){ toast({already_sent:'الطلب اتبعت قبل كده',already_friends:'إنتوا صحاب خلاص',self:'ده إنت',incoming:'عندك طلب منه — رد عليه من الرسائل'}[r.error]||'مش عارف'); return; }
     toast('الطلب اتبعت — مستني موافقته');
+    pushNotify('friend_request');
     SOC.search=[]; $('#fSearch').value='';
     await loadFriends();
   }catch(e){ toast('النت مش راضي يوصل'); }
@@ -2715,7 +2776,7 @@ function goScreen(id){
   if(!AUTH.token){ showScreen('scAuth'); return; }
   showScreen(id); setNav(id);
   if(id==='scFriends') loadFriends();
-  if(id==='scMessages') loadInbox(true);
+  if(id==='scMessages'){ loadInbox(true); renderNotifBar(); }
   if(id==='scCrew'){ loadFriends().then(loadCrew); }
   if(id==='scProfile'){ applyUser(AUTH.user); renderAvatarGrid(); }
   if(id==='scAdmin'){ if(!isAdmin()){ showScreen('scProfile'); return; } loadAdmin(); }
