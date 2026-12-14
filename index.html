@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- sekka build: 273740 -->
+<!-- sekka build: 273980 -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -84,7 +84,7 @@ body{
 .stage canvas#scene,.stage canvas#cabin{display:block;width:100%;height:auto;image-rendering:pixelated}
 .stage[data-view="cabin"] canvas#scene{display:none}
 .stage[data-view="out"] canvas#cabin{display:none}
-.stage[data-view="cabin"] .crew,.stage[data-view="cabin"] .pilot{display:none}
+.stage[data-view="cabin"] .crew{display:none}
 .ridebar{display:none;align-items:center;gap:10px;justify-content:space-between;margin-top:11px;
   background:linear-gradient(180deg,#1b3050,#16263d);border:2px solid var(--edge2);box-shadow:4px 4px 0 #02060c;padding:9px 11px}
 .ridebar.on{display:flex}
@@ -117,7 +117,6 @@ body{
 .bubble{position:relative;background:rgba(255,233,199,.97);color:#14212f;
   border:2px solid #1a2f44;padding:6px 9px;font-size:11.5px;font-weight:700;line-height:1.55;
   box-shadow:3px 3px 0 rgba(0,0,0,.5);margin-bottom:9px;transition:opacity .2s}
-.pilot{position:absolute;bottom:16px;right:12px;width:48px;height:48px;image-rendering:pixelated}
 .pathbar{position:relative;margin-top:10px;background:var(--panel);border:2px solid var(--edge);box-shadow:4px 4px 0 #02060c;padding:10px 16px 24px}
 .path{position:relative;height:26px;direction:ltr;margin:0 16px}
 .rail{position:absolute;top:11px;left:0;right:0;height:3px;background:repeating-linear-gradient(90deg,var(--edge2) 0 6px,transparent 6px 12px)}
@@ -159,7 +158,6 @@ footer{font-size:10.5px;color:#5f758c;text-align:center;line-height:1.9;margin-t
   .bubble{max-width:180px;font-size:11px;bottom:86px}
   .hud-box{font-size:9.5px;padding:4px 6px}
   .clock{font-size:19px}
-  .pilot{width:40px;height:40px;bottom:22px}
 }
 @media (max-width:520px){
   .bubble{top:54px;bottom:auto;left:8px;max-width:150px;font-size:9.5px;padding:5px 7px;line-height:1.5}
@@ -282,7 +280,8 @@ footer{font-size:12px;line-height:1.9}
 .chipbtn:hover{border-color:var(--edge2)}
 .chipbtn .trp{display:inline-flex;align-items:center;gap:3px;color:var(--dim);font-size:12px}
 .chipbtn .trp b{color:var(--gold);font-size:20px}
-.pdot{width:22px;height:22px;display:grid;place-items:center;background:var(--panel2);border:2px solid var(--edge2);
+.chipcv{width:18px;height:18px;display:block;image-rendering:pixelated}
+.pdot{width:22px;height:22px;display:grid;place-items:center;overflow:hidden;background:var(--panel2);border:2px solid var(--edge2);
   font-family:"Handjet","Tahoma",sans-serif;font-size:16px;color:var(--gold);line-height:1}
 .tabs{display:flex;gap:6px;margin:11px 0 12px}
 .tab{flex:1 1 0;font:inherit;font-size:13.5px;font-weight:800;color:var(--dim);background:var(--ink2);
@@ -302,7 +301,7 @@ footer{font-size:12px;line-height:1.9}
 .pav{width:56px;height:56px;display:grid;place-items:center;background:var(--panel2);border:2px solid var(--gold);
   font-family:"Handjet","Tahoma",sans-serif;font-size:32px;color:var(--gold);box-shadow:3px 3px 0 #02060c;flex:0 0 auto}
 .pname{font-size:18px;font-weight:900;line-height:1.3}
-.puser{font-size:12.5px;color:var(--dim);direction:ltr;text-align:right;margin-top:2px}
+.puser{font-size:12.5px;color:var(--dim);direction:ltr;unicode-bidi:isolate;text-align:right;margin-top:2px;max-width:100%;overflow-wrap:anywhere}
 .tiny{font-size:11px;margin-top:10px}
 /* ---- social ---- */
 .navstrip{display:none;gap:6px;background:var(--ink2);border:2px solid var(--edge);padding:3px;box-shadow:3px 3px 0 #02060c}
@@ -475,7 +474,6 @@ footer{font-size:12px;line-height:1.9}
       </div>
       <div class="placetag" id="placeTag"><b></b><span></span></div>
       <div class="crew" id="crew"></div>
-      <canvas class="pilot" id="pilotCv" width="24" height="24"></canvas>
     </div>
     <div class="stagecap" id="stageCap"></div>
     <div class="pathbar">
@@ -2218,8 +2216,13 @@ function applyUser(u){
   const initial=u?((u.name||u.username||'').trim().charAt(0)||'؟'):'؟';
   const set=(sel,val)=>{const el=$(sel); if(el)el.textContent=val;};
   set('#tripsTop',String(S.trips));
-  set('#pName',u?u.name:'—'); set('#pUser',u?'@'+u.username:'—');
-  set('#pAv',initial); set('#chipAv',initial); set('#chipName',u?u.name:'حسابي');
+  set('#pName',u?u.name:'—'); $('#pUser').innerHTML=u?un(u.username):'—';
+  set('#pAv',initial); const cav=$('#chipAv');
+  if(cav){
+    let cc=cav.querySelector('canvas');
+    if(u&&u.avatar){ if(!cc){ cc=document.createElement('canvas'); cc.className='chipcv'; cav.textContent=''; cav.appendChild(cc); } drawAvatar(cc,u.avatar,18); }
+    else { if(cc) cc.remove(); cav.textContent=initial; }
+  } set('#chipName',u?u.name:'حسابي');
   set('#pTrips',String(u?u.trips:0)); set('#pMins',String(u?u.total_mins:0));
   const ni=$('#pNameInput'); if(ni&&document.activeElement!==ni) ni.value=u?u.name:'';
   const avc=$('#pAvCv'); if(avc) drawAvatar(avc,u?u.avatar:'pilot',56);
@@ -2458,6 +2461,8 @@ const __avCache={};
 function avatarCache(id,size){ const k=id+'|'+size; if(__avCache[k]) return __avCache[k];
   const c=document.createElement('canvas'); drawAvatar(c,id,size); __avCache[k]=c; return c; }
 function avatarCanvas(id,size){const c=document.createElement('canvas');drawAvatar(c,id,size||34);return c;}
+function un(u){return '<bdi dir="ltr">@'+esc(u)+'</bdi>';}
+function unt(u){return '\u2068@'+(u==null?'':u)+'\u2069';}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 
 /* ---- friends ---- */
@@ -2466,7 +2471,7 @@ function prow(p,actions){
   const row=document.createElement('div'); row.className='prow';
   row.appendChild(avatarCanvas(p.avatar,34));
   const m=document.createElement('div'); m.className='pmeta';
-  m.innerHTML='<b>'+esc(p.name)+'</b><span>@'+esc(p.username)+' · '+p.trips+' رحلة</span>';
+  m.innerHTML='<b>'+esc(p.name)+'</b><span>'+un(p.username)+' · '+p.trips+' رحلة</span>';
   row.appendChild(m);
   const act=document.createElement('div'); act.className='pact';
   (actions||[]).forEach(a=>{
@@ -2850,7 +2855,7 @@ function admUserRow(u){
   const m=document.createElement('div'); m.className='pmeta';
   const crew=u.crew?('<span class="tag2'+(u.crew_private?' priv':'')+'">🎈 '+esc(u.crew)+'</span>'):'<span style="opacity:.6">من غير شلة</span>';
   m.innerHTML='<div class="mname">'+esc(u.name||u.username)+(u.admin?' <span class="tag2 own">أدمن</span>':'')+'</div>'+
-              '<div class="msub">@'+esc(u.username)+' · '+crew+'</div>';
+              '<div class="msub">'+un(u.username)+' · '+crew+'</div>';
   row.appendChild(m);
   const n1=document.createElement('div'); n1.className='mnum';
   n1.innerHTML='<b>'+ar(u.trips)+'</b><span>رحلة</span>'; row.appendChild(n1);
@@ -2882,7 +2887,7 @@ function renderAdmCrews(){
     const ic=document.createElement('div'); ic.className='mavatar'; ic.textContent='🎈'; row.appendChild(ic);
     const m=document.createElement('div'); m.className='pmeta';
     m.innerHTML='<div class="mname">'+esc(c.name)+(c.private?' <span class="tag2 priv">خاصة</span>':'')+(c.riding?' <span class="tag2 live">في رحلة</span>':'')+'</div>'+
-                '<div class="msub">'+ar(c.members)+' عضو · المالك @'+esc(c.owner)+'</div>';
+                '<div class="msub">'+ar(c.members)+' عضو · المالك '+un(c.owner)+'</div>';
     row.appendChild(m);
     const n1=document.createElement('div'); n1.className='mnum';
     n1.innerHTML='<b>'+ar(c.trips)+'</b><span>رحلة</span>'; row.appendChild(n1);
@@ -2912,7 +2917,7 @@ function renderAdminCrew(){
   const bd=$('#acBadge'); if(bd){ bd.textContent=c.private?'خاصة':'عامة'; bd.classList.toggle('priv',!!c.private); }
   const meta=$('#acMeta');
   if(meta){
-    const bits=['المالك @'+(c.owner||'—')];
+    const bits=['المالك '+unt(c.owner||'—')];
     if(c.created) bits.push('اتعملت '+fmtWhen(c.created));
     bits.push(c.private?'شلة خاصة':'شلة عامة');
     meta.textContent=bits.join(' · ');
@@ -2927,7 +2932,7 @@ function renderAdminCrew(){
     row.appendChild(avatarCanvas(m.avatar,34));
     const mm=document.createElement('div'); mm.className='pmeta';
     mm.innerHTML='<div class="mname">'+esc(m.name||m.username)+(m.owner?' <span class="tag2 own">مالك</span>':'')+'</div>'+
-                 '<div class="msub">@'+esc(m.username)+' · دخل '+fmtWhen(m.joined)+'</div>';
+                 '<div class="msub">'+un(m.username)+' · دخل '+fmtWhen(m.joined)+'</div>';
     row.appendChild(mm);
     const n1=document.createElement('div'); n1.className='mnum';
     n1.innerHTML='<b>'+ar(m.trips)+'</b><span>رحلة</span>'; row.appendChild(n1);
@@ -2963,7 +2968,7 @@ function boot(){
   const cap=$('#stageCap'), hud=document.querySelector('.stage .hud-top'), pt=$('#placeTag');
   if(cap&&hud){ cap.appendChild(hud); if(pt) cap.appendChild(pt); }
   if(document.fonts&&document.fonts.ready){document.fonts.ready.then(()=>{try{paintStamp(S.trips);drawHero();}catch(e){}});}
-  $('#pilotCv').getContext('2d').drawImage(PILOT,0,0); buildRoutes(); buildLens(); $('#tripsTop').textContent=String(S.trips);
+  buildRoutes(); buildLens(); $('#tripsTop').textContent=String(S.trips);
   buildCrew(); resetFlight(); requestAnimationFrame(loop);
   if(Q.get('screen')==='flight'){
     startFlight();
