@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<!-- sekka build: 253321 -->
+<!-- sekka build: 273517 -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23150d24%22/%3E%3Ctext%20x%3D%2232%22%20y%3D%2245%22%20font-family%3D%22Tahoma%2Csans-serif%22%20font-size%3D%2234%22%20font-weight%3D%22700%22%20fill%3D%22%23ffc45c%22%20text-anchor%3D%22middle%22%3E%D8%B3%D9%90%D9%83%D9%8E%D9%91%D8%A9%3C/text%3E%3C/svg%3E">
-<title>سكة Sekkah — ذاكر وإنت طاير</title>
+<title>سكة Sekkah — ذَاكر في السِكة</title>
 <meta name="description" content="سكة Sekkah — طيارة بتطير كل ما تذاكر.">
 <meta property="og:title" content="سكة Sekkah">
 <meta property="og:description" content="Sekkah — study while you fly.">
@@ -27,14 +27,7 @@ body{
   background-attachment:fixed;min-height:100vh;padding:16px 12px 36px;
   -webkit-font-smoothing:antialiased;
 }
-body::before{
-  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.30;
-  background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),
-                   linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
-  background-size:4px 4px;
-  -webkit-mask-image:radial-gradient(900px 700px at 50% 18%,#000,transparent 78%);
-  mask-image:radial-gradient(900px 700px at 50% 18%,#000,transparent 78%);
-}
+/* page grid texture removed: nothing paints lines over the artwork any more */
 .wrap{position:relative;z-index:1;max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
 .topbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;flex:1 1 auto}
@@ -62,9 +55,6 @@ body::before{
 .hint{font-size:12px;color:var(--dim);line-height:1.75}
 .hero{position:relative;border:2px solid var(--edge);overflow:hidden;box-shadow:6px 6px 0 #02060c;background:#0c1626}
 .hero canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
-.hero .scan,.stage .scan{position:absolute;inset:0;pointer-events:none;
-  background:repeating-linear-gradient(180deg,rgba(0,0,0,.20) 0 2px,rgba(0,0,0,0) 2px 4px);
-  mix-blend-mode:multiply;opacity:.5}
 .hero .vig{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 120px 24px rgba(6,14,24,.8)}
 .hero-tag{position:absolute;top:10px;right:10px;background:rgba(14,26,43,.72);border:2px solid var(--edge2);
   padding:4px 9px;font-size:11.5px;color:var(--cream)}
@@ -369,9 +359,7 @@ footer{font-size:12px;line-height:1.9}
 .chk{min-height:32px}
 .wrap[data-auth="1"] .topbar,.wrap[data-auth="1"] .navstrip{display:none}
 
-/* --- scene must be clean: no scanlines, no dot grid over the art --- */
-.hero .scan,.stage .scan{display:none !important}
-body::before{opacity:.10}
+/* --- scene stays clean: the scanline and dot-grid layers are gone from the markup --- */
 
 /* --- caption bar under the scene: nothing overlaps the cabin --- */
 .stagecap{display:flex;align-items:stretch;justify-content:space-between;gap:8px;margin-top:9px}
@@ -383,6 +371,34 @@ body::before{opacity:.10}
 
 .ridebar.joined{display:none}
 .ridebar.joined.on{display:flex;border-color:#2f8fa8}
+
+/* ===== admin dashboard ===== */
+.admtabs{display:flex;gap:6px;margin-top:11px}
+.admtabs .tab{flex:1 1 0;font:inherit;font-size:12.5px;font-weight:800;color:var(--dim);background:var(--ink2);border:2px solid var(--edge);padding:8px 5px;cursor:pointer}
+.admtabs .tab.on{background:var(--panel2);color:var(--cream);border-color:var(--edge2);box-shadow:inset 0 0 0 2px var(--edge2)}
+.mrow{display:flex;align-items:center;gap:8px;background:var(--panel2);border:2px solid var(--edge);padding:7px 9px}
+.mrow.click{cursor:pointer}
+.mrow.click:hover{border-color:var(--edge2)}
+.mrow canvas{width:34px;height:34px;image-rendering:pixelated;border:2px solid var(--edge2);background:var(--ink2);flex:0 0 auto}
+.mrow .mnum{flex:0 0 auto;text-align:center;min-width:38px}
+.mrow .mnum b{display:block;font-family:"Handjet",ui-monospace,monospace;font-size:18px;color:var(--gold);line-height:1.05;font-weight:700}
+.mrow .mnum span{display:block;font-size:9.5px;color:var(--dim)}
+.tag2{font-size:9.5px;border:2px solid var(--edge2);padding:1px 5px;color:var(--gold);white-space:nowrap;font-weight:800}
+.tag2.priv{border-color:var(--rose);color:var(--rose)}
+.tag2.own{border-color:var(--mint);color:var(--mint)}
+.tag2.live{border-color:var(--sky);color:var(--sky)}
+.mname{font-size:13.5px;font-weight:800;line-height:1.35;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.msub{font-size:11px;color:var(--dim);line-height:1.5;margin-top:1px}
+.mavatar{width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-size:17px;background:var(--ink2);border:2px solid var(--edge2);flex:0 0 auto}
+/* confirm dialog */
+#cfWrap{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;background:rgba(6,14,24,.74);padding:18px}
+#cfWrap.on{display:flex}
+#cfBox{background:var(--panel);border:2px solid var(--edge2);box-shadow:6px 6px 0 #02060c;padding:15px;max-width:340px;width:100%}
+#cfBox h3{font-size:16px;display:flex;align-items:center;gap:8px;margin-bottom:8px}
+#cfBox h3 .bar{width:4px;height:16px;background:var(--gold)}
+#cfMsg{font-size:13px;color:var(--dim);line-height:1.85}
+#cfBtns{display:flex;gap:7px;margin-top:14px}
+#cfBtns .btn{flex:1 1 0}
 </style>
 </head>
 <body>
@@ -390,7 +406,7 @@ body::before{opacity:.10}
   <div class="topbar">
     <div class="brand">
       <div class="wm" aria-label="سكة"><span class="wm-a">سكة</span><span class="wm-l">Sekkah</span></div>
-      <div class="sub">ذاكر وإنت طاير</div>
+      <div class="sub">ذَاكر في السِكة</div>
     </div>
     <div class="modes" id="modes">
       <button class="mode on" data-mode="plane">✈️ طيارة</button>
@@ -408,13 +424,14 @@ body::before{opacity:.10}
     <button class="nv on" data-go="scHome">✈️ الرحلة</button>
     <button class="nv" data-go="scCrew">🎈 الشلة</button>
     <button class="nv" data-go="scFriends">👥 الصحاب</button>
+    <button class="nv" data-go="scAdmin" id="navAdmin" style="display:none">🛠 الإدارة</button>
   </nav>
 
   <section class="screen" id="scHome">
     <div class="hero">
       <canvas id="heroCanvas" width="480" height="240"></canvas>
       <div class="herowm"><b>سكة</b><span>Sekkah</span><em>STUDY WHILE YOU FLY</em></div>
-      <div class="scan"></div><div class="vig"></div>
+      <div class="vig"></div>
       <div class="hero-tag">✈️ وضع الطيران · النسخة الأولى</div>
     </div>
 
@@ -449,7 +466,6 @@ body::before{opacity:.10}
     <div class="stage">
       <canvas id="scene" width="480" height="320"></canvas>
       <canvas id="cabin" width="480" height="270"></canvas>
-      <div class="scan"></div>
       <div class="hud-top">
         <div class="hud-box"><b id="hudRoute">القاهرة → أسوان</b><span id="hudStage">على المدرج</span></div>
         <div class="hud-box"><small>الباقي</small><div class="clock" id="clock">25:00</div></div>
@@ -509,7 +525,7 @@ body::before{opacity:.10}
   <section class="screen on" id="scAuth">
     <div class="hero">
       <canvas id="authCanvas" width="480" height="180"></canvas>
-      <div class="scan"></div><div class="vig"></div>
+      <div class="vig"></div>
       <div class="herowm"><b>سكة</b><span>Sekkah</span><em>STUDY WHILE YOU FLY</em></div>
     </div>
     <div class="panel authpanel">
@@ -603,12 +619,70 @@ body::before{opacity:.10}
         <button class="btn small" id="pSave">حفظ الاسم</button>
         <button class="btn ghost small" id="pBack">رجوع للرحلة</button>
         <button class="btn ghost small" id="pOut">تسجيل خروج</button>
+        <button class="btn ghost small" id="pAdmin" style="display:none">لوحة التحكم 🛠</button>
       </div>
     </div>
   </section>
 
-  <footer>سكة · نسخة تجريبية · المايك واللعب مع الصحاب لسه مش متاحين</footer>
+  <section class="screen" id="scAdmin">
+    <div class="panel">
+      <h2><span class="bar"></span> لوحة التحكم <span class="tag2 own">أدمن</span></h2>
+      <p class="hint">كل الأرقام جاية من السيرفر. اضغط على أي شلة تشوف أعضائها ورحلاتها.</p>
+      <div class="admtabs" id="admTabs">
+        <button class="tab on" data-tab="users">المستخدمين</button>
+        <button class="tab" data-tab="crews">الشلات</button>
+      </div>
+      <div class="row2" style="margin-top:10px">
+        <div class="stat"><span class="n" id="admUsersN">0</span><span class="t">مستخدم</span></div>
+        <div class="stat"><span class="n" id="admCrewsN">0</span><span class="t">شلة</span></div>
+        <div class="stat"><span class="n" id="admTripsN">0</span><span class="t">رحلة مكتملة</span></div>
+        <div class="stat"><span class="n" id="admMinsN">0</span><span class="t">دقيقة في الجو</span></div>
+      </div>
+      <div id="admUsersPane">
+        <label class="fld" style="margin-top:12px"><span>دوّر على مستخدم أو شلة</span><input id="admQ" placeholder="اسم، يوزر، أو شلة" autocomplete="off"></label>
+        <div class="sechead">المستخدمين <span id="admUsersCount" style="color:var(--dim);font-size:11px"></span></div>
+        <div id="admUsersList" class="list"></div>
+      </div>
+      <div id="admCrewsPane" style="display:none">
+        <div class="sechead">كل الشلات <span id="admCrewsCount" style="color:var(--dim);font-size:11px"></span></div>
+        <div id="admCrewsList" class="list"></div>
+      </div>
+      <div class="btnrow" style="margin-top:12px">
+        <button class="btn ghost small" id="admBack">رجوع لحسابي</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="scAdminCrew">
+    <div class="panel">
+      <div class="crewhead">
+        <div class="crewname" id="acName">—</div>
+        <div class="crewbadge" id="acBadge">عامة</div>
+      </div>
+      <div class="hint" id="acMeta" style="margin-top:6px">—</div>
+      <div class="row2" style="margin-top:10px">
+        <div class="stat"><span class="n" id="acMembersN">0</span><span class="t">عضو</span></div>
+        <div class="stat"><span class="n" id="acTripsN">0</span><span class="t">رحلة مكتملة</span></div>
+        <div class="stat"><span class="n" id="acMinsN">0</span><span class="t">دقيقة في الجو</span></div>
+        <div class="stat"><span class="n" id="acLiveN">—</span><span class="t">في رحلة دلوقتي</span></div>
+      </div>
+      <div class="sechead">الأعضاء <span id="acMembersCount" style="color:var(--dim);font-size:11px"></span></div>
+      <div id="acMembersList" class="list"></div>
+      <div class="sechead">الرحلات <span id="acRidesCount" style="color:var(--dim);font-size:11px"></span></div>
+      <div id="acRidesList" class="list"></div>
+      <div class="btnrow" style="margin-top:12px">
+        <button class="btn ghost small" id="acBack">رجوع للشلات</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>سكة · نسخة تجريبية · المايك واللعب مع الصحاب لسه مش متاحين · <span id="buildTag" style="opacity:.5"></span></footer>
 </div>
+<div id="cfWrap"><div id="cfBox">
+  <h3><span class="bar"></span><span id="cfTitle">متأكد؟</span></h3>
+  <div id="cfMsg"></div>
+  <div id="cfBtns"><button class="btn small" id="cfOk">تمام</button><button class="btn ghost small" id="cfNo">بلاش</button></div>
+</div></div>
 <div id="toasts"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" defer></script>
 <script>
@@ -1388,6 +1462,14 @@ function fmt(s){s=Math.max(0,Math.ceil(s));const m=Math.floor(s/60),ss=s%60;
 function ar(n){return String(n)}
 
 /* ---- route cards ---- */
+function repaintRouteCards(){
+  const list=document.querySelectorAll('#routeList .route');
+  for(let i=0;i<list.length;i++){
+    const b=list[i], cv=b.querySelector('canvas'); if(!cv) continue;
+    const r=ROUTES.filter(function(x){return x.id===b.dataset.id;})[0];
+    if(r) paintRouteCard(cv,r,b.classList.contains('sel'));
+  }
+}
 function buildRoutes(){
   const wrap=$('#routeList'); wrap.innerHTML='';
   ROUTES.forEach((r,i)=>{
@@ -1407,8 +1489,14 @@ function buildRoutes(){
 }
 function paintRouteCard(cv,r,sel){
   // each route card draws the place it is about: its own sky, its own ground, its own landmark
+  // drawn at the card's real device resolution, so the browser never rescales the art
+  const dpr=Math.min(3,Math.max(2,window.devicePixelRatio||2));
+  const cw=cv.clientWidth||160;
+  const BW=Math.round(cw*dpr), BH=Math.round(cw*(72/160)*dpr);
+  if(cv.width!==BW||cv.height!==BH){ cv.width=BW; cv.height=BH; }
   const x=cv.getContext('2d'); x.imageSmoothingEnabled=false;
-  const W=cv.width||160, H=cv.height||72;
+  x.setTransform(BW/160,0,0,BW/160,0,0);
+  const W=160, H=72;
   const theme=r.theme;
   const sky = theme==='sea'   ? ['#08192b','#103049','#1f5d72','#5fa8b3']
             : theme==='coast' ? ['#0b1730','#1b3352','#3c6480','#b8895f']
@@ -1892,6 +1980,7 @@ function showScreen(id){
   const wr=document.querySelector('.wrap'); if(wr) wr.dataset.auth=(id==='scAuth')?'1':'0';
   window.scrollTo({top:0,behavior:'smooth'});
   if(id==='scAuth') setTimeout(function(){ if(typeof drawAuthHero==='function') drawAuthHero(); },30);
+  if(id==='scHome') setTimeout(function(){ try{ repaintRouteCards(); }catch(e){} },40);
 }
 function resetFlight(){
   S.elapsed=0;S.p=0;S.running=false;S.landed=false;S.started=false;S.lineIdx=0;S.lineAt=S.t;
@@ -2111,6 +2200,7 @@ document.addEventListener('keydown',e=>{
 const API='https://tlonjsputkfyeybuwlbo.supabase.co/rest/v1/rpc';
 const AKEY='sb_publishable_VlbI1gaxYG0H1Tmoh8LyhQ_3WR0q7rr';
 const TKEY='sekka.token';
+const BUILD='273517';
 const AUTH={token:null,user:null,busy:false,mode:'up'};
 async function rpc(fn,body){
   const r=await fetch(API+'/'+fn,{method:'POST',headers:{'apikey':AKEY,'Authorization':'Bearer '+AKEY,'Content-Type':'application/json'},body:JSON.stringify(body||{})});
@@ -2131,6 +2221,9 @@ function applyUser(u){
   const ni=$('#pNameInput'); if(ni&&document.activeElement!==ni) ni.value=u?u.name:'';
   const avc=$('#pAvCv'); if(avc) drawAvatar(avc,u?u.avatar:'pilot',56);
   const nav=$('#navStrip'); if(nav) nav.classList.toggle('show',!!u);
+  const adm=!!(u&&u.admin);
+  const pab=$('#pAdmin'); if(pab) pab.style.display=adm?'':'none';
+  const nab=$('#navAdmin'); if(nab) nab.style.display=adm?'':'none';
   if(u) lsSet('sekka.user',u);
   if(u && !window.__rideRestored){ window.__rideRestored=true; setTimeout(()=>{ try{ restoreRide(); }catch(e){} },60); }
 }
@@ -2170,6 +2263,9 @@ async function refreshMe(){
   }
 }
 async function doLogout(){
+  if(AUTH.busy) return;
+  const sure=await askConfirm('تسجيل خروج','هتخرج من حسابك على الجهاز ده. لو في رحلة ماشية بتفضل محفوظة على السيرفر، وتلاقيها أول ما تدخل تاني.','تسجيل خروج','بلاش');
+  if(!sure) return;
   const t=AUTH.token||tokenGet();
   try{ if(t) await rpc('sekka_logout',{p_token:t}); }catch(e){}
   tokenSet(null); AUTH.token=null; AUTH.user=null; applyUser(null);
@@ -2219,6 +2315,11 @@ function wireAuth(){
   $('#pSave').onclick=saveName;
   $('#pBack').onclick=()=>showScreen('scHome');
   $('#pOut').onclick=doLogout;
+  const pab=$('#pAdmin'); if(pab) pab.onclick=function(){ goScreen('scAdmin'); };
+  const abk=$('#admBack'); if(abk) abk.onclick=function(){ goScreen('scProfile'); };
+  const acb=$('#acBack'); if(acb) acb.onclick=function(){ ADM.tab='crews'; goScreen('scAdmin'); };
+  document.querySelectorAll('#admTabs .tab').forEach(function(t){ t.onclick=function(){ ADM.tab=t.dataset.tab; renderAdmin(); }; });
+  const aq=$('#admQ'); if(aq) aq.addEventListener('input',function(){ ADM.q=aq.value; renderAdmUsers(); });
 }
 async function initAuth(){
   wireAuth();
@@ -2457,6 +2558,7 @@ function goScreen(id){
   if(id==='scFriends') loadFriends();
   if(id==='scCrew'){ loadFriends().then(loadCrew); }
   if(id==='scProfile'){ applyUser(AUTH.user); renderAvatarGrid(); }
+  if(id==='scAdmin'){ if(!isAdmin()){ showScreen('scProfile'); return; } loadAdmin(); }
   if(id==='scHome') drawHero();
 }
 
@@ -2677,11 +2779,182 @@ async function addToCrew(username){
   }catch(e){ toast('النت مش راضي يوصل'); }
 }
 
+/* ---- pixel confirm dialog ---- */
+function askConfirm(title,msg,okLabel,noLabel){
+  return new Promise(function(res){
+    const w=$('#cfWrap');
+    if(!w){ res(window.confirm((title||'')+'\n'+(msg||''))); return; }
+    $('#cfTitle').textContent=title||'متأكد؟';
+    $('#cfMsg').textContent=msg||'';
+    $('#cfOk').textContent=okLabel||'تمام';
+    $('#cfNo').textContent=noLabel||'بلاش';
+    w.classList.add('on');
+    function done(v){
+      w.classList.remove('on');
+      $('#cfOk').onclick=null; $('#cfNo').onclick=null; w.onclick=null;
+      document.removeEventListener('keydown',onKey);
+      res(v);
+    }
+    function onKey(e){ if(e.key==='Escape'){ e.preventDefault(); done(false); } }
+    $('#cfOk').onclick=function(){ done(true); };
+    $('#cfNo').onclick=function(){ done(false); };
+    w.onclick=function(e){ if(e.target===w) done(false); };
+    document.addEventListener('keydown',onKey);
+    setTimeout(function(){ const b=$('#cfNo'); if(b&&b.focus) b.focus(); },40);
+  });
+}
+
+/* ---- admin dashboard: everything here is gated on the server, not just hidden ---- */
+const ADM={tab:'users',users:[],crews:[],tot:{},q:'',detail:null};
+function isAdmin(){ return !!(AUTH.user&&AUTH.user.admin); }
+function admNum(sel,v){ const e=$(sel); if(e) e.textContent=String(v==null?0:v); }
+function fmtWhen(iso){
+  if(!iso) return '';
+  const d=new Date(iso); if(isNaN(d.getTime())) return '';
+  try{ return d.toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}); }
+  catch(e){ return d.toISOString().slice(0,16).replace('T',' '); }
+}
+async function loadAdmin(){
+  if(!AUTH.token) return;
+  const w=$('#admUsersList');
+  if(w&&!ADM.users.length) w.innerHTML='<div class="empty">بنجيب البيانات…</div>';
+  try{
+    const u=await rpc('sekka_admin_users',{p_token:AUTH.token});
+    if(u.error){ admFail(u.error); return; }
+    const c=await rpc('sekka_admin_crews',{p_token:AUTH.token});
+    if(c.error){ admFail(c.error); return; }
+    ADM.users=u.users||[]; ADM.tot=u.totals||{}; ADM.crews=c.crews||[];
+    renderAdmin();
+  }catch(e){ toast('النت مش راضي يوصل'); }
+}
+function admFail(err){
+  if(err==='no_session'){ toast('الجلسة خلصت، سجّل دخول تاني'); return; }
+  toast('مش مسموح — الحساب ده مش أدمن');
+  showScreen('scProfile');
+}
+function renderAdmin(){
+  admNum('#admUsersN',ADM.tot.users); admNum('#admCrewsN',ADM.tot.crews);
+  admNum('#admTripsN',ADM.tot.trips); admNum('#admMinsN',ADM.tot.mins);
+  document.querySelectorAll('#admTabs .tab').forEach(function(t){ t.classList.toggle('on',t.dataset.tab===ADM.tab); });
+  const up=$('#admUsersPane'), cp=$('#admCrewsPane');
+  if(up) up.style.display=ADM.tab==='users'?'':'none';
+  if(cp) cp.style.display=ADM.tab==='crews'?'':'none';
+  if(ADM.tab==='users') renderAdmUsers(); else renderAdmCrews();
+}
+function admUserRow(u){
+  const row=document.createElement('div'); row.className='mrow';
+  row.appendChild(avatarCanvas(u.avatar,34));
+  const m=document.createElement('div'); m.className='pmeta';
+  const crew=u.crew?('<span class="tag2'+(u.crew_private?' priv':'')+'">🎈 '+esc(u.crew)+'</span>'):'<span style="opacity:.6">من غير شلة</span>';
+  m.innerHTML='<div class="mname">'+esc(u.name||u.username)+(u.admin?' <span class="tag2 own">أدمن</span>':'')+'</div>'+
+              '<div class="msub">@'+esc(u.username)+' · '+crew+'</div>';
+  row.appendChild(m);
+  const n1=document.createElement('div'); n1.className='mnum';
+  n1.innerHTML='<b>'+ar(u.trips)+'</b><span>رحلة</span>'; row.appendChild(n1);
+  const n2=document.createElement('div'); n2.className='mnum';
+  n2.innerHTML='<b>'+ar(u.mins)+'</b><span>دقيقة</span>'; row.appendChild(n2);
+  return row;
+}
+function renderAdmUsers(){
+  const w=$('#admUsersList'); if(!w) return;
+  const q=(ADM.q||'').trim().toLowerCase();
+  const rows=ADM.users.filter(function(u){
+    if(!q) return true;
+    return (u.username||'').toLowerCase().indexOf(q)>=0 ||
+           (u.name||'').toLowerCase().indexOf(q)>=0 ||
+           (u.crew||'').toLowerCase().indexOf(q)>=0;
+  });
+  const cc=$('#admUsersCount'); if(cc) cc.textContent='('+rows.length+(q?' من '+ADM.users.length:'')+')';
+  w.innerHTML='';
+  if(!rows.length){ w.innerHTML='<div class="empty">مفيش نتايج.</div>'; return; }
+  rows.forEach(function(u){ w.appendChild(admUserRow(u)); });
+}
+function renderAdmCrews(){
+  const w=$('#admCrewsList'); if(!w) return;
+  const cc=$('#admCrewsCount'); if(cc) cc.textContent='('+ADM.crews.length+')';
+  w.innerHTML='';
+  if(!ADM.crews.length){ w.innerHTML='<div class="empty">مفيش شلات لسه.</div>'; return; }
+  ADM.crews.forEach(function(c){
+    const row=document.createElement('div'); row.className='mrow click';
+    const ic=document.createElement('div'); ic.className='mavatar'; ic.textContent='🎈'; row.appendChild(ic);
+    const m=document.createElement('div'); m.className='pmeta';
+    m.innerHTML='<div class="mname">'+esc(c.name)+(c.private?' <span class="tag2 priv">خاصة</span>':'')+(c.riding?' <span class="tag2 live">في رحلة</span>':'')+'</div>'+
+                '<div class="msub">'+ar(c.members)+' عضو · المالك @'+esc(c.owner)+'</div>';
+    row.appendChild(m);
+    const n1=document.createElement('div'); n1.className='mnum';
+    n1.innerHTML='<b>'+ar(c.trips)+'</b><span>رحلة</span>'; row.appendChild(n1);
+    const n2=document.createElement('div'); n2.className='mnum';
+    n2.innerHTML='<b>'+ar(c.mins)+'</b><span>دقيقة</span>'; row.appendChild(n2);
+    row.onclick=function(){ openAdminCrew(c.id); };
+    w.appendChild(row);
+  });
+}
+async function openAdminCrew(id){
+  if(!AUTH.token) return;
+  try{
+    const r=await rpc('sekka_admin_crew',{p_token:AUTH.token,p_crew_id:id});
+    if(r.error){
+      if(r.error==='no_crew') toast('الشلة دي مش موجودة');
+      else admFail(r.error);
+      return;
+    }
+    ADM.detail=r;
+    renderAdminCrew();
+    showScreen('scAdminCrew'); setNav('scAdmin');
+  }catch(e){ toast('النت مش راضي يوصل'); }
+}
+function renderAdminCrew(){
+  const d=ADM.detail||{}, c=d.crew||{}, ms=d.members||[], rs=d.rides||[];
+  const nm=$('#acName'); if(nm) nm.textContent=c.name||'—';
+  const bd=$('#acBadge'); if(bd){ bd.textContent=c.private?'خاصة':'عامة'; bd.classList.toggle('priv',!!c.private); }
+  const meta=$('#acMeta');
+  if(meta){
+    const bits=['المالك @'+(c.owner||'—')];
+    if(c.created) bits.push('اتعملت '+fmtWhen(c.created));
+    bits.push(c.private?'شلة خاصة':'شلة عامة');
+    meta.textContent=bits.join(' · ');
+  }
+  admNum('#acMembersN',ms.length); admNum('#acTripsN',c.trips); admNum('#acMinsN',c.mins);
+  const live=$('#acLiveN'); if(live) live.textContent=c.riding?'أيوه':'لأ';
+  const mc=$('#acMembersCount'); if(mc) mc.textContent='('+ms.length+' من 10)';
+  const mw=$('#acMembersList'); mw.innerHTML='';
+  if(!ms.length) mw.innerHTML='<div class="empty">الشلة فاضية.</div>';
+  ms.forEach(function(m){
+    const row=document.createElement('div'); row.className='mrow';
+    row.appendChild(avatarCanvas(m.avatar,34));
+    const mm=document.createElement('div'); mm.className='pmeta';
+    mm.innerHTML='<div class="mname">'+esc(m.name||m.username)+(m.owner?' <span class="tag2 own">مالك</span>':'')+'</div>'+
+                 '<div class="msub">@'+esc(m.username)+' · دخل '+fmtWhen(m.joined)+'</div>';
+    row.appendChild(mm);
+    const n1=document.createElement('div'); n1.className='mnum';
+    n1.innerHTML='<b>'+ar(m.trips)+'</b><span>رحلة</span>'; row.appendChild(n1);
+    const n2=document.createElement('div'); n2.className='mnum';
+    n2.innerHTML='<b>'+ar(m.mins)+'</b><span>دقيقة</span>'; row.appendChild(n2);
+    mw.appendChild(row);
+  });
+  const rc=$('#acRidesCount'); if(rc) rc.textContent='('+rs.length+')';
+  const rw=$('#acRidesList'); rw.innerHTML='';
+  if(!rs.length){ rw.innerHTML='<div class="empty">الشلة دي لسه مركبتش ولا رحلة.</div>'; return; }
+  rs.forEach(function(r){
+    const row=document.createElement('div'); row.className='mrow';
+    const ic=document.createElement('div'); ic.className='mavatar'; ic.textContent='✈️'; row.appendChild(ic);
+    const m=document.createElement('div'); m.className='pmeta';
+    const ended=r.ended?('خلصت '+fmtWhen(r.ended)):'ماشية دلوقتي';
+    m.innerHTML='<div class="mname">'+esc(r.from)+' → '+esc(r.to)+(r.ended?'':' <span class="tag2 live">ماشية</span>')+'</div>'+
+                '<div class="msub">'+ar(r.riders)+' راكب · بدأت '+fmtWhen(r.started)+' · '+ended+'</div>';
+    row.appendChild(m);
+    const n1=document.createElement('div'); n1.className='mnum';
+    n1.innerHTML='<b>'+ar(r.mins)+'</b><span>دقيقة</span>'; row.appendChild(n1);
+    rw.appendChild(row);
+  });
+}
+
 /* ---- debug hooks for screenshots ---- */
 const Q=new URLSearchParams(location.search);
 if(Q.get('route')){const r=ROUTES.find(r=>r.id===Q.get('route')); if(r)S.route=r;}
 if(Q.get('mins'))S.mins=+Q.get('mins');
 function boot(){
+  const bt=$('#buildTag'); if(bt) bt.textContent='نسخة '+BUILD;
   paintLogo(); setView('cabin');
   // the route chip and the place plaque live under the scene, never over the seats
   const cap=$('#stageCap'), hud=document.querySelector('.stage .hud-top'), pt=$('#placeTag');
@@ -2712,8 +2985,9 @@ initAuth();
   CanvasRenderingContext2D.prototype.fillRect=function(x,y,w,h){
     const m=this.getTransform(), s=m.a||1;
     if(s!==1&&m.b===0&&m.c===0){
-      x=Math.round(x*s)/s; y=Math.round(y*s)/s;
-      w=Math.max(1/s,Math.round(w*s)/s); h=Math.max(1/s,Math.round(h*s)/s);
+      const X0=Math.round(x*s),X1=Math.round((x+w)*s),Y0=Math.round(y*s),Y1=Math.round((y+h)*s);
+      x=X0/s; y=Y0/s;
+      w=Math.max(1/s,(X1-X0)/s); h=Math.max(1/s,(Y1-Y0)/s);
     }
     return _fr.call(this,x,y,w,h);
   };
