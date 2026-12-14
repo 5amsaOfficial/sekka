@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- sekka build: 281036 -->
+<!-- sekka build: 281127 -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -2734,6 +2734,7 @@ async function loadCrew(){
       CREW.list=l.crews||[];
     }
     renderCrew();
+    if(CREW.crew){ try{ await rpc('sekka_ride_gather',{p_token:AUTH.token}); }catch(e){} }
   }catch(e){
     const w=$('#crewListWrap');
     if(w&&!w.children.length){ w.innerHTML=''; const n=document.createElement('div'); n.className='empty';
