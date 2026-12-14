@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- sekka build: 285578 -->
+<!-- sekka build: 285579 -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -2907,6 +2907,11 @@ async function rideStartServer(){
     if(r&&r.error){ toast(r.error==='no_session'?'الجلسة خلصت، سجّل دخول تاني':'مش عارف أبدأ الرحلة'); return; }
     if(r&&r.ride) rideApply(r.ride);
     broadcastRide(); await rideRefresh();
+    // tell the friends (and the crew) about the new ride; the server picks who gets it
+    if(RIDE.id && RIDE.joined && jv){
+      pushNotify('ride_start', RIDE.id);
+      if(CREW.crew && CREW.crew.id) pushNotify('crew_ride', RIDE.id);
+    }
     // if another member's start won the race, the ride exists but we are not on it yet: join it
     if(RIDE.id && !RIDE.joined){ await rideJoinServer(); }
   }catch(e){ toast('النت مش راضي يوصل'); }
