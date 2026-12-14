@@ -846,13 +846,26 @@ function buildLens(){
   const wrap=$('#lenRow'); wrap.innerHTML='';
   S.mins=routeMins(S.route);
   const box=document.createElement('div'); box.className='lenbox';
-  box.innerHTML='<b>'+ar(S.mins)+' دقيقة</b><span>نص وقت الطيران الحقيقي · '+
+  box.innerHTML='<b>'+ar(S.mins)+' دقيقة</b><span>وقت الطيران الحقيقي · '+
     S.route.from+' → '+S.route.to+' ('+ar(S.route.realMin)+' دقيقة طيران)</span>'+
-    '<em>الاستراحة عند المحطات بس · 20 دقيقة كتير على كل محطة</em>';
+    '<em>الراحة عند المحطات بس · 10 دقايق على الأكثر للمحطة</em>';
   wrap.appendChild(box);
 }
 function routeMins(r){ return Math.round(((r&&r.realMin)||60)); }
 /* ---- crew + path ---- */
+function updateFriendsHint(){
+  const c0=$('#joinableChk'); if(c0 && !c0.__wired){ c0.__wired=1; c0.addEventListener('change',updateFriendsHint); }
+  const h=$('#friendsHint'); if(!h) return;
+  const chk=$('#joinableChk');
+  const open=chk?!!chk.checked:true;
+  const host=(RIDE&&RIDE.id)?((RIDE.by&&AUTH.user&&RIDE.by===AUTH.user.username)?'إنت المضيف':('المضيف '+RIDE.by)):'إنت المضيف';
+  h.textContent=(open?'مفتوحة لصحابك':'مقفولة عن صحابك')+' · '+host;
+}
+function seatAvatar(m){
+  const me=(AUTH.user&&AUTH.user.username)||'';
+  if(m && m.username===me && AUTH.user && AUTH.user.avatar) return AUTH.user.avatar;
+  return (m&&m.avatar)||'pilot';
+}
 function buildCrew(){
   const c=$('#crew'); c.innerHTML='';
   if(RIDE.id && RIDE.members.length){
@@ -861,7 +874,7 @@ function buildCrew(){
       const d=document.createElement('div'); d.className='seat crewseat'+(m.username===me?' me':'');
       d.title=(m.name||m.username)+' · راكب في الرحلة';
       const cv=document.createElement('canvas'); cv.width=24; cv.height=24;
-      drawAvatar(cv,m.avatar,24); d.appendChild(cv);
+      drawAvatar(cv, seatAvatar(m), 24); d.appendChild(cv);
       const nm=document.createElement('span'); nm.className='seatnm'; nm.textContent=m.username; d.appendChild(nm);
       c.appendChild(d);
     });
@@ -879,7 +892,7 @@ function buildCrew(){
     crew.slice(0,10).forEach(m=>{
       const d=document.createElement('div'); d.className='seat crewseat'; d.title=m.name+' @'+m.username;
       const cv=document.createElement('canvas'); cv.width=24; cv.height=24;
-      drawAvatar(cv,m.avatar,24); d.appendChild(cv);
+      drawAvatar(cv, seatAvatar(m), 24); d.appendChild(cv);
       const nm=document.createElement('span'); nm.className='seatnm'; nm.textContent=m.username; d.appendChild(nm);
       if(m.username===(AUTH.user&&AUTH.user.username)) d.classList.add('me');
       c.appendChild(d);
@@ -1289,7 +1302,7 @@ function showScreen(id){
   const wr=document.querySelector('.wrap'); if(wr) wr.dataset.auth=(id==='scAuth')?'1':'0';
   window.scrollTo({top:0,behavior:'smooth'});
   if(id==='scAuth') setTimeout(function(){ if(typeof drawAuthHero==='function') drawAuthHero(); },30);
-  if(id==='scHome') setTimeout(function(){ try{ repaintRouteCards(); }catch(e){} },40);
+  if(id==='scHome') setTimeout(function(){ try{ repaintRouteCards(); updateFriendsHint(); }catch(e){} },40);
 }
 function resetFlight(){
   S.elapsed=0;S.p=0;S.running=false;S.landed=false;S.started=false;S.lineIdx=0;S.lineAt=S.t;
@@ -1324,7 +1337,7 @@ function restoreRide(){
   if(S.running){ $('#startBtn').disabled=true; $('#pauseBtn').disabled=false; }
   else if(S.onBreak){ $('#startBtn').disabled=false; $('#pauseBtn').disabled=true;
     const left=Math.max(0,Math.round((S.breakUntil-Date.now())/60000));
-    $('#bubble').textContent='وقفة في '+(S.breakStop||'المحطة')+' — فاضل '+ar(left)+' دقيقة'; }
+    $('#bubble').textContent='راحة في '+(S.breakStop||'المحطة')+' — فاضل '+ar(left)+' دقيقة'; }
   setView(r.view==='out'?'out':'cabin');
   return true;
 }
@@ -1353,30 +1366,34 @@ function nearestStop(){
   S.route.stops.forEach(st=>{ const d=Math.abs(S.p-st.f); if(d<bd){bd=d;best=st;} });
   return bd<=0.035?best:null;
 }
+const BREAK_MAX_MIN=10;
 function pauseStudy(){
   if(S.running && !S.onBreak){
     const st=nearestStop();
     if(!st){
       const nx=S.route.stops.find(x=>x.f>S.p)||S.route.stops[S.route.stops.length-1];
       const minsLeft=Math.max(1,Math.round((nx.f-S.p)*(S.mins||25)));
-      toast('الاستراحة عند المحطات بس — أقرب محطة «'+nx.n+'» لسه حوالي '+ar(minsLeft)+' دقيقة');
+      toast('الراحة عند المحطات بس — أقرب محطة «'+nx.n+'» لسه حوالي '+ar(minsLeft)+' دقيقة');
       return;
     }
-    S.onBreak=true; S.breakUntil=Date.now()+20*60000; S.breakStop=st.n;
+    if(st.f===0){ toast('الراحة بعد أول محطة — كمّل لحد «'+((S.route.stops[1]||st).n)+'» الأول'); return; }
+    S.breaksUsed=S.breaksUsed||{};
+    if(S.breaksUsed[st.n]){ toast('خدت راحة في «'+st.n+'» خلاص — الراحة الجاية في المحطة اللي بعدها'); return; }
+    S.breaksUsed[st.n]=1;
+    S.onBreak=true; S.breakUntil=Date.now()+BREAK_MAX_MIN*60000; S.breakStop=st.n;
     // share the break with the crew; if the server function is not there yet, the break stays local (old behaviour)
-    if(AUTH.token){ Promise.resolve().then(()=>rpc('sekka_ride_break',{p_token:AUTH.token,p_stop:cln(st.n),p_minutes:20}))
+    if(AUTH.token){ Promise.resolve().then(()=>rpc('sekka_ride_break',{p_token:AUTH.token,p_stop:cln(st.n),p_minutes:BREAK_MAX_MIN}))
       .then(r=>{ if(r&&r.ride){ RIDE.breakStop=r.ride.break_stop||st.n; RIDE.breakUntil=new Date(r.ride.break_until).getTime()||S.breakUntil; broadcastRide(); } })
       .catch(()=>{}); }
     S.running=false; if(S.resumedAt){ S.elapsed=Math.min(S.mins*60,(S.clockBase||0)+(Date.now()-S.resumedAt)/1000); }
     S.resumedAt=0; S.clockBase=S.elapsed;
     saveRide(); broadcastRide(); $('#startBtn').disabled=false; $('#pauseBtn').disabled=true;
-    $('#bubble').textContent='استراحة عند '+st.n+' — 20 دقيقة على الأكثر، وبعدها الطيارة تكمّل.';
+    $('#bubble').textContent='راحة عند '+st.n+' — 10 دقايق على الأكثر، وبعدها الطيارة تكمّل.';
     return;
   }
-  S.running=false; if(S.resumedAt){ S.elapsed=Math.min(S.mins*60,(S.clockBase||0)+(Date.now()-S.resumedAt)/1000); }
-  S.resumedAt=0; S.clockBase=S.elapsed;
-  saveRide(); $('#startBtn').disabled=false; $('#pauseBtn').disabled=true;
-  $('#bubble').textContent='وقفة قصيرة. رجّع تركيزك وكمّل.';
+  if(!S.running) return;
+  const nx=S.route.stops.find(x=>x.f>S.p)||S.route.stops[S.route.stops.length-1];
+  toast('الراحة عند المحطات بس — أقرب محطة «'+nx.n+'»');
 }
 function land(complete){
   S.running=false; clearRide(); S.resumedAt=0;
@@ -1468,8 +1485,8 @@ function loop(now){
     if(left<=0){ S.onBreak=false; S.breakUntil=0;
       if(AUTH.token){ Promise.resolve().then(()=>rpc('sekka_ride_resume',{p_token:AUTH.token}))
         .then(()=>{ RIDE.breakStop=''; RIDE.breakUntil=0; broadcastRide(); }).catch(()=>{}); }
-      beginStudy(); toast('خلصت الاستراحة — يلا نكمّل'); }
-    else if(left%5===0){ const b=$('#bubble'); if(b&&b.textContent.indexOf('استراحة')===0) b.textContent='استراحة عند '+(S.breakStop||'المحطة')+' — فاضل '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0'); }
+      beginStudy(); toast('خلصت الراحة — يلا نكمّل'); }
+    else if(left%5===0){ const b=$('#bubble'); if(b&&b.textContent.indexOf('راحة')===0) b.textContent='راحة عند '+(S.breakStop||'المحطة')+' — فاضل '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0'); }
     if(!S._rbb||S.t-S._rbb>1){ S._rbb=S.t; renderRideBanner(); }
   }
   if(S.onBreak){ const bl=breakLine(); if(bl){ const b=$('#bubble'); if(b&&b.textContent!==bl) b.textContent=bl; } }
@@ -1479,7 +1496,7 @@ function loop(now){
       S.onBreak=true; S.breakUntil=RIDE.breakUntil; S.breakStop=RIDE.breakStop||'المحطة';
       S.running=false; if(S.resumedAt){ S.elapsed=Math.min(S.mins*60,(S.clockBase||0)+(Date.now()-S.resumedAt)/1000); }
       S.resumedAt=0; S.clockBase=S.elapsed;
-      const b=$('#bubble'); if(b) b.textContent='وقفة في '+S.breakStop+' — الشلة كلها واقفة لحد ما الوقت يخلص.';
+      const b=$('#bubble'); if(b) b.textContent='راحة في '+S.breakStop+' — الشلة كلها واقفة لحد ما الوقت يخلص.';
     } else if(leftMs<=0 && S.onBreak){
       S.onBreak=false; S.breakUntil=0; beginStudy();
     }
@@ -2224,7 +2241,7 @@ function renderRideBanner(){
       const brk=RIDE.breakUntil&&RIDE.breakUntil>Date.now();
       const bs=Math.max(0,Math.floor((RIDE.breakUntil-Date.now())/1000));
       if(brk){
-        t.textContent = 'وقفة في '+(RIDE.breakStop||'المحطة')+' لحد '+new Date(RIDE.breakUntil).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})+' · فاضل '+Math.floor(bs/60)+':'+String(bs%60).padStart(2,'0');
+        t.textContent = 'راحة في '+(RIDE.breakStop||'المحطة')+' لحد '+new Date(RIDE.breakUntil).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})+' · فاضل '+Math.floor(bs/60)+':'+String(bs%60).padStart(2,'0');
       } else {
         /* keep each piece on one line and break only between pieces, so the
            route, the rider count and the countdown never split mid-phrase */
@@ -2248,7 +2265,7 @@ function renderRideBanner(){
     const lb=$(line);
     const brk2=RIDE.breakUntil&&RIDE.breakUntil>Date.now();
     if(lb) lb.textContent = brk2
-      ? 'وقفة في '+(RIDE.breakStop||'المحطة')+' لحد '+new Date(RIDE.breakUntil).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})+' · '+ar(RIDE.count)+' راكب'
+      ? 'راحة في '+(RIDE.breakStop||'المحطة')+' لحد '+new Date(RIDE.breakUntil).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})+' · '+ar(RIDE.count)+' راكب'
       : RIDE.from+' → '+RIDE.to+' · '+ar(RIDE.count)+' راكب'+(RIDE.by?' · بدأها '+RIDE.by:'');
     const box=$(av);
     if(box){ box.innerHTML='';
@@ -2305,7 +2322,7 @@ async function rideStartServer(){
   if(!CREW.crew){ try{ await loadCrew(); }catch(e){} }
   // a ride does not need a crew: riding alone is fine, and no crew is created for you
   try{
-    const jn=document.getElementById('joinableChk'); const jv=jn?!!jn.checked:true;
+    const jn=document.getElementById('joinableChk'); const jv=jn?!!jn.checked:true; updateFriendsHint();
     const r=await rpc('sekka_ride_start',{p_token:AUTH.token,p_from:cln(S.route.from),p_to:cln(S.route.to),p_mins:cmins(S.mins),p_joinable:jv});
     if(r&&r.error){ toast(r.error==='no_session'?'الجلسة خلصت، سجّل دخول تاني':'مش عارف أبدأ الرحلة'); return; }
     if(r&&r.ride) rideApply(r.ride);
@@ -2342,7 +2359,7 @@ async function rideEndServer(){
 function breakLine(){
   if(!(S.onBreak && S.breakUntil>Date.now())) return '';
   const l=Math.max(0,Math.floor((S.breakUntil-Date.now())/1000));
-  return 'وقفة في '+(S.breakStop||'المحطة')+' لحد '+new Date(S.breakUntil).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})+' — فاضل '+Math.floor(l/60)+':'+String(l%60).padStart(2,'0');
+  return 'راحة في '+(S.breakStop||'المحطة')+' لحد '+new Date(S.breakUntil).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})+' — فاضل '+Math.floor(l/60)+':'+String(l%60).padStart(2,'0');
 }
 function syncToRide(){
   if(!RIDE.id||!RIDE.startedAt) return;
@@ -2539,7 +2556,7 @@ function openAdminRide(id){
   const bits=['الشلة: '+(r.crew||'من غير شلة')];
   if(r.started) bits.push('بدأت '+fmtWhen(r.started));
   if(r.ended) bits.push('خلصت '+fmtWhen(r.ended));
-  if(r.break_stop) bits.push('استراحة عند '+r.break_stop+(r.break_until?' لحد '+fmtWhen(r.break_until):''));
+  if(r.break_stop) bits.push('راحة عند '+r.break_stop+(r.break_until?' لحد '+fmtWhen(r.break_until):''));
   const meta=$('#arMeta'); if(meta) meta.textContent=bits.join(' · ');
   admNum('#arMins',r.mins); admNum('#arRidersN',(r.riders||[]).length);
   const left=$('#arLeft');
