@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- sekka build: 283942 -->
+<!-- sekka build: 283912 -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -2134,7 +2134,7 @@ function updateHud(){
   if(S.p>0.02&&S.p<0.9) stage='في الجو · '+(S.running?'ماشية':'واقفة');
   else if(S.p>=0.9&&S.p<1) stage='بتهبط في '+S.route.to;
   else if(S.p>=1) stage='وصلنا';
-  if(S.running) stage=S.p<0.02?'بتقلع من '+S.route.from:'بتطير · <span dir="ltr" class="num">'+Math.round(S.p*100)+'%</span> من الطريق';
+  if(S.running) stage=S.p<0.02?'بتقلع من '+S.route.from:'بتطير · '+ar(Math.round(S.p*100))+'٪ من الطريق';
   $('#hudStage').textContent=stage;
   // encouragement
   if(S.running && S.t-S.lineAt>13){
