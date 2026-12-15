@@ -1828,7 +1828,7 @@ function resetAccountState(){
   SBCH=null; SBWAIT=[];
   removeAccountStorage(); window.__rideRestored=false;
   Object.assign(SOC,{friends:[],incoming:[],outgoing:[],search:[],searching:false,q:'',at:0});
-  Object.assign(MSG,{reqs:[],friend:[],crew:[],unseen:0,items:[],at:0,gone:[],goneIds:[]});
+  Object.assign(MSG,{reqs:[],friend:[],crew:[],resolved:[],accepted:[],unseen:0,items:[],at:0,gone:[],goneIds:[]});
   Object.assign(CREW,{crew:null,list:[]}); CREWREQ={pending:[],mine:[]};
   Object.assign(ADM,{tab:'users',users:[],crews:[],rides:[],tot:{},q:'',detail:null});
   Object.keys(RIDE).forEach(k=>delete RIDE[k]);
@@ -2204,7 +2204,7 @@ async function loadFriends(force){
   }
 }
 /* ---- messages: friend requests, friends riding, my crew riding ---- */
-const MSG={reqs:[],friend:[],crew:[],unseen:0,items:[],at:0,gone:[]};
+const MSG={reqs:[],friend:[],crew:[],resolved:[],accepted:[],unseen:0,items:[],at:0,gone:[]};
 const MSG_TTL_MS=12000;
 const MSG_KEEP_MS=24*3600*1000;
 function msgKeyName(){ return 'sekka.msgs.'+(((AUTH.user&&AUTH.user.username)||'anon')); }
@@ -2256,7 +2256,11 @@ async function loadInbox(markSeen,force){
     (r.requests||[]).forEach(q=>cur.push({key:'req:'+q.id,kind:'req',data:q,at:Date.parse(q.sent_at)||now}));
     (r.friend_rides||[]).forEach(q=>cur.push({key:'fr:'+q.ride_id,kind:'friend',data:q,at:Date.parse(q.started_at||'')||now,left:q.left,fetched:now}));
     (r.crew_rides||[]).forEach(q=>cur.push({key:'cr:'+q.ride_id,kind:'crew',data:q,at:Date.parse(q.started_at||'')||now,left:q.left,fetched:now}));
+    /* an answered request keeps the same key as the pending row it replaces, so the row resolves in place */
+    (r.resolved||[]).forEach(q=>cur.push({key:'req:'+q.id,kind:'resolved',data:q,at:Date.parse(q.resolved_at)||now}));
+    (r.accepted_by||[]).forEach(q=>cur.push({key:'acc:'+q.id,kind:'accepted',data:q,at:Date.parse(q.resolved_at)||now}));
     cur.forEach(it=>{ it.read=!!read[it.key]; });
+    cur.forEach(it=>{ if(it.kind==='resolved') it.read=true; });
     const keep=[];
     old.forEach(it=>{
       if(cur.some(x=>x.key===it.key)) return;
@@ -2273,6 +2277,8 @@ async function loadInbox(markSeen,force){
     MSG.reqs=MSG.items.filter(it=>it.kind==='req'&&!it.read).map(it=>Object.assign({},it.data,{_key:it.key,_at:it.at}));
     MSG.friend=MSG.items.filter(it=>it.kind==='friend'&&!it.read).map(it=>Object.assign({},it.data,{_key:it.key,_at:it.at}));
     MSG.crew=MSG.items.filter(it=>it.kind==='crew'&&!it.read).map(it=>Object.assign({},it.data,{_key:it.key,_at:it.at}));
+    MSG.resolved=MSG.items.filter(it=>it.kind==='resolved').map(it=>Object.assign({},it.data,{_key:it.key,_at:it.at}));
+    MSG.accepted=MSG.items.filter(it=>it.kind==='accepted').map(it=>Object.assign({},it.data,{_key:it.key,_at:it.at}));
     MSG.unseen=(r.unseen||0);
 
     MSG.reqs=(MSG.reqs||[]).filter(q=>(MSG.gone||[]).indexOf(q.username)<0 && (MSG.goneIds||[]).indexOf(q.uid)<0);
@@ -2324,12 +2330,20 @@ function renderMessages(){
   const gone=MSG.gone||[]; const goneIds=MSG.goneIds||[];
   const isGone=(u,id)=>(!!id&&goneIds.indexOf(id)>=0)||(!!u&&gone.indexOf(u)>=0);
   const dead=(sub,t)=>({name:'حساب محذوف',avatar:'pilot',sub:sub,time:t,dim:true,tag:'حساب محذوف',tagExp:true});
+  const acceptedRows=(MSG.accepted||[]).map(q=>isGone(q.username,q.uid)
+    ? msgRow(dead('الحساب ده اتشال',relTime(q._at)),[])
+    : msgRow({name:q.name,avatar:q.avatar,sub:un(q.username)+' قبل طلب صداقتك',time:relTime(q._at),
+        tag:'بقيتوا صحاب'},[]));
+  const resolvedRows=(MSG.resolved||[]).map(q=>isGone(q.username,q.uid)
+    ? msgRow(dead('الحساب ده اتشال',relTime(q._at)),[])
+    : msgRow({name:q.name,avatar:q.avatar,sub:un(q.username)+' بعتلك طلب صداقة',time:relTime(q._at),dim:true,
+        tag:(q.status==='accepted'?'اتقبل':'اترفض')},[]));
   section(rw,'طلبات الصداقة',MSG.reqs.map(q=>isGone(q.username,q.uid)
     ? msgRow(dead('الحساب ده اتشال، الطلب ملغي',relTime(q._at)),[])
     : msgRow(
     {name:q.name,avatar:q.avatar,sub:un(q.username)+' بعتلك طلب صداقة',time:relTime(q._at)},
     [{label:'موافق',fn:()=>respondFriend(q.username,true,q._key)},{label:'بلاش',ghost:true,fn:()=>respondFriend(q.username,false,q._key)}]
-  )),'');
+  )).concat(acceptedRows).concat(resolvedRows),'');
   section(fw,'صحابك في رحلة',MSG.friend.map(q=>isGone(q.username,q.uid)
     ? msgRow(dead('من '+esc(q.from)+' لـ '+esc(q.to),relTime(q._at)),[])
     : msgRow(
@@ -2343,7 +2357,7 @@ function renderMessages(){
     [{label:'انضم ليه',fn:()=>joinFriendRide(q.ride_id,q._key)}]
   )),'');
   /* read history: stays in place, dimmed, no actions */
-  const readItems=MSG.items.filter(it=>it.read).sort((a,b)=>(b.at||0)-(a.at||0));
+  const readItems=MSG.items.filter(it=>it.read&&it.kind!=='resolved'&&it.kind!=='accepted').sort((a,b)=>(b.at||0)-(a.at||0));
   if(rdw) section(rdw,'مقروء',readItems.map(it=>{
     const q=it.data||{}; const exp=itemExpired(it);
     const who=(isGone(q.username,q.uid))?{name:'حساب محذوف',avatar:'pilot',sub:(it.kind==='req')?'الحساب اتشال، والطلب اتقفل':'رحلة من حساب اتشال'}
@@ -2353,7 +2367,7 @@ function renderMessages(){
     return msgRow({name:who.name,avatar:who.avatar,sub:who.sub,time:relTime(it.at),dim:true,
       tag:exp?'انتهت الصلاحية':'مقروء',tagExp:exp});
   }),'');
-  const any=MSG.reqs.length+MSG.friend.length+MSG.crew.length+readItems.length;
+  const any=MSG.reqs.length+MSG.friend.length+MSG.crew.length+readItems.length+(MSG.accepted||[]).length+(MSG.resolved||[]).length;
   em.style.display=any?'none':'block';
 }
 /* ---- web push: permission, subscription, notification bar ---- */
