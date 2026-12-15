@@ -2243,6 +2243,12 @@ function itemExpired(it){
   const l=itemLeft(it);
   return l!=null && l<=0;
 }
+/* a tombstone is keyed on the account id. The username list is only a fallback for old rows that
+   carry no id, because signup lets a new person take a name a deleted account used. */
+function goneIs(username,uid){
+  const ids=MSG.goneIds||[], names=MSG.gone||[];
+  return uid?(ids.indexOf(uid)>=0):(!!username&&names.indexOf(username)>=0);
+}
 async function loadInbox(markSeen,force){
   if(!AUTH.token) return;
   if(!force && MSG.at && (Date.now()-MSG.at)<MSG_TTL_MS && MSG.items.length) { renderMessages(); paintMsgBadge(); return; }
@@ -2267,7 +2273,7 @@ async function loadInbox(markSeen,force){
       if(now-(it.at||now)>MSG_KEEP_MS) return;
       if(!it.read && it.kind==='req'){
         const dd=it.data||{};
-        if(((MSG.goneIds||[]).indexOf(dd.uid)>=0)||((MSG.gone||[]).indexOf(dd.username)>=0)){ it.read=true; it.gone=true; keep.push(it); }
+        if(goneIs(dd.username,dd.uid)){ it.read=true; it.gone=true; keep.push(it); }
         return;
       }
       if(!it.read && it.kind!=='req'){ it.gone=true; it.read=true; }
@@ -2281,7 +2287,7 @@ async function loadInbox(markSeen,force){
     MSG.accepted=MSG.items.filter(it=>it.kind==='accepted').map(it=>Object.assign({},it.data,{_key:it.key,_at:it.at}));
     MSG.unseen=(r.unseen||0);
 
-    MSG.reqs=(MSG.reqs||[]).filter(q=>(MSG.gone||[]).indexOf(q.username)<0 && (MSG.goneIds||[]).indexOf(q.uid)<0);
+    MSG.reqs=(MSG.reqs||[]).filter(q=>!goneIs(q.username,q.uid));
     MSG.at=Date.now();
     renderMessages(); paintMsgBadge();
     msgStoreSet({read:read,items:MSG.items.map(it=>({key:it.key,kind:it.kind,data:it.data,at:it.at,read:it.read,left:it.left,fetched:it.fetched,gone:it.gone}))});
@@ -2328,7 +2334,7 @@ function renderMessages(){
   const rw=$('#msgReqWrap'), fw=$('#msgFriendWrap'), cw=$('#msgCrewWrap'), rdw=$('#msgReadWrap'), em=$('#msgEmpty');
   if(!rw||!fw||!cw) return;
   const gone=MSG.gone||[]; const goneIds=MSG.goneIds||[];
-  const isGone=(u,id)=>(!!id&&goneIds.indexOf(id)>=0)||(!!u&&gone.indexOf(u)>=0);
+  const isGone=goneIs;
   const dead=(sub,t)=>({name:'حساب محذوف',avatar:'pilot',sub:sub,time:t,dim:true,tag:'حساب محذوف',tagExp:true});
   const acceptedRows=(MSG.accepted||[]).map(q=>isGone(q.username,q.uid)
     ? msgRow(dead('الحساب ده اتشال',relTime(q._at)),[])
