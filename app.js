@@ -761,13 +761,20 @@ function toast(msg,ms){
   /* a toast must never sit on top of something the user can tap: lift the stack above the
      lowest visible control on the screen, so a bottom action bar always stays reachable */
   try{
-    let lowTop=0;
-    document.querySelectorAll('button,.btn,[role=button],input').forEach(el=>{
+    /* a toast must never cover something tappable. Prefer the free band at the bottom of the
+       screen; if a control lives there, sit just above the lowest control instead. */
+    let lowTop=0, lowBottom=0;
+    document.querySelectorAll('button,.btn,[role=button],input,select,textarea').forEach(el=>{
       if(el.offsetParent===null) return;
       const r=el.getBoundingClientRect();
-      if(r.height>0 && r.bottom<=window.innerHeight && r.top>lowTop) lowTop=r.top;
+      if(r.height<=0 || r.top>=window.innerHeight || r.bottom<=0) return;
+      if(r.bottom>lowBottom){ lowBottom=r.bottom; lowTop=r.top; }
     });
-    box.style.bottom = lowTop>0 ? Math.max(10,window.innerHeight-lowTop+8)+'px' : '';
+    const vh=window.innerHeight, h=Math.max(34, box.getBoundingClientRect().height || 40);
+    const free=vh-lowBottom;
+    if(lowBottom>0 && free>=h+14) box.style.bottom='8px';
+    else if(lowTop>0) box.style.bottom=Math.max(10, vh-lowTop+8)+'px';
+    else box.style.bottom='8px';
   }catch(e){}
   box.appendChild(d);setTimeout(()=>d.remove(),ms||2600);
 }
