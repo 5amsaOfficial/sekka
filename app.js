@@ -758,25 +758,41 @@ const $=s=>document.querySelector(s);
 function toast(msg,ms){
   const d=document.createElement('div');d.className='toast';d.textContent=msg;
   const box=$('#toasts');
-  /* a toast must never sit on top of something the user can tap: lift the stack above the
-     lowest visible control on the screen, so a bottom action bar always stays reachable */
+  box.appendChild(d);
+  /* a toast must never cover something tappable: sit it in the tallest band of the screen that no
+     control occupies. If the message is too tall for any free band, fall back to just above the
+     lowest control. */
   try{
-    /* a toast must never cover something tappable. Prefer the free band at the bottom of the
-       screen; if a control lives there, sit just above the lowest control instead. */
-    let lowTop=0, lowBottom=0;
-    document.querySelectorAll('button,.btn,[role=button],input,select,textarea').forEach(el=>{
+    const vh=window.innerHeight;
+    const rects=[];
+    document.querySelectorAll('button,.btn,[role=button],input,select,textarea,a[href]').forEach(el=>{
       if(el.offsetParent===null) return;
       const r=el.getBoundingClientRect();
-      if(r.height<=0 || r.top>=window.innerHeight || r.bottom<=0) return;
-      if(r.bottom>lowBottom){ lowBottom=r.bottom; lowTop=r.top; }
+      if(r.height<=0 || r.bottom<=0 || r.top>=vh) return;
+      rects.push([Math.max(0,r.top-6), Math.min(vh,r.bottom+6)]);
     });
-    const vh=window.innerHeight, h=Math.max(34, box.getBoundingClientRect().height || 40);
-    const free=vh-lowBottom;
-    if(lowBottom>0 && free>=h+14) box.style.bottom='8px';
-    else if(lowTop>0) box.style.bottom=Math.max(10, vh-lowTop+8)+'px';
-    else box.style.bottom='8px';
+    rects.sort((a,b)=>a[0]-b[0]);
+    const bands=[]; let cur=8;
+    for(const seg of rects){ if(seg[0]>cur) bands.push([cur,seg[0]]); if(seg[1]>cur) cur=seg[1]; }
+    if(cur<vh-8) bands.push([cur,vh-8]);
+    const h=Math.max(28, d.getBoundingClientRect().height || 44);
+    bands.sort((a,b)=>(b[1]-b[0])-(a[1]-a[0]));
+    const best=bands[0];
+    if(best && best[1]-best[0]>=h){
+      const mid=(best[0]+best[1])/2;
+      box.style.bottom=Math.round(vh-mid-h/2)+'px';
+    }else{
+      let lowTop=0;
+      document.querySelectorAll('button,.btn,[role=button],input,select,textarea').forEach(el=>{
+        if(el.offsetParent===null) return;
+        const r=el.getBoundingClientRect();
+        if(r.height<=0 || r.top>=vh || r.bottom<=0) return;
+        if(r.top>lowTop) lowTop=r.top;
+      });
+      box.style.bottom = lowTop>0 ? Math.max(8, vh-lowTop+8)+'px' : '8px';
+    }
   }catch(e){}
-  box.appendChild(d);setTimeout(()=>d.remove(),ms||2600);
+  setTimeout(()=>d.remove(),ms||2600);
 }
 let OFFLINE=false;
 function netPill(on){
