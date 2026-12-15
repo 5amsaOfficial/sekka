@@ -1,4 +1,4 @@
-PLACEHOLDER<!doctype html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -20,26 +20,15 @@ PLACEHOLDER<!doctype html>
 (function(){
   var f=document.getElementById('f');
   var tries=0;
+  var drive="S.route=ROUTES.filter(function(r){return r.id==='ssh';})[0];S.mins=routeMins(S.route);startFlight(true);setTimeout(function(){S.p=0.99;S.elapsed=S.mins*60*0.99;drawSceneNow();scrollTo(0,0);},700);";
   var iv=setInterval(function(){
     tries++;
-    var w;
-    try{ w=f.contentWindow; }catch(e){ return; }
-    if(w && w.S && w.ROUTES && typeof w.startFlight==='function'){
-      clearInterval(iv);
-      try{
-        w.S.route=w.ROUTES.filter(function(r){return r.id==='ssh';})[0];
-        w.S.mins=w.routeMins(w.S.route);
-        w.startFlight(true);
-        setTimeout(function(){
-          try{
-            w.S.p=0.99;
-            w.S.elapsed=w.S.mins*60*0.99;
-            w.drawSceneNow();
-            w.scrollTo(0,0);
-          }catch(e2){ document.title='preview error2: '+e2.message; }
-        },700);
-      }catch(e1){ document.title='preview error: '+e1.message; }
-    }
+    try{
+      if(f.contentWindow && f.contentWindow.document.readyState==='complete' && f.contentWindow.eval('typeof S')==='object'){
+        clearInterval(iv);
+        f.contentWindow.eval(drive);
+      }
+    }catch(e){ document.title='preview error: '+e.message; }
     if(tries>80) clearInterval(iv);
   },250);
 })();
