@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- sekka build: 285635 -->
+<!-- sekka build: 285636 -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -15,8 +15,8 @@
 <meta name="theme-color" content="#0a1220">
 <link rel="manifest" href="manifest.webmanifest">
 
-<link rel="stylesheet" href="app.css?v=285635">
-<script src="app.js?v=285635" defer></script>
+<link rel="stylesheet" href="app.css?v=285636">
+<script src="app.js?v=285636" defer></script>
 </head>
 <body>
 <div class="wrap">
@@ -255,11 +255,13 @@
       <label class="fld" style="margin-top:12px"><span>الشخصية بتاعتك</span></label>
       <div class="avgrid" id="avGrid"></div>
       <label class="fld" style="margin-top:12px"><span>الاسم اللي هيظهر</span><input id="pNameInput" maxlength="24" placeholder="اسمك"></label>
-      <div class="btnrow">
-        <button class="btn small" id="pSave">حفظ الاسم</button>
-        <button class="btn ghost small" id="pBack">رجوع للرحلة</button>
-        <button class="btn ghost small" id="pOut">تسجيل خروج</button>
-        <button class="btn ghost small" id="pAdmin" style="display:none">لوحة التحكم 🛠</button>
+      <div class="btnrow" style="flex-direction:column;align-items:stretch">
+        <button class="btn small" id="pSave" style="width:100%;justify-content:center">حفظ الاسم</button>
+        <div class="btnrow" style="margin-top:0">
+          <button class="btn ghost small" id="pBack">رجوع للرحلة</button>
+          <button class="btn ghost small" id="pOut" style="opacity:.82">تسجيل خروج</button>
+        </div>
+        <button class="btn ghost small" id="pAdmin" style="display:none;width:100%;justify-content:center">لوحة التحكم 🛠</button>
       </div>
     </div>
   </section>
