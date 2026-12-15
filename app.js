@@ -1573,7 +1573,9 @@ function land(complete){
   if(S.landing) return;
   S.landing=true; S.landedId=RIDE.id||null;
   S.running=false; clearRide(); S.resumedAt=0;
-  const _mine=!!RIDE.mine;
+  /* the server sends mine=true for anyone sitting in the ride, so decide by who started it:
+     a member leaving must call leave (his seat frees, the ride keeps flying), never end */
+  const _mine=!!(RIDE.by && AUTH.user && RIDE.by===AUTH.user.username);
   (async function(){
     let ok=false;
     for(let i=0;i<2 && !ok;i++){
@@ -2035,7 +2037,7 @@ function prow(p,actions){
   const row=document.createElement('div'); row.className='prow';
   row.appendChild(avatarCanvas(p.avatar,34));
   const m=document.createElement('div'); m.className='pmeta';
-  m.innerHTML='<b>'+esc(p.name)+'</b><span>'+un(p.username)+' · '+p.trips+' رحلة</span>';
+  m.innerHTML='<b>'+esc(p.name)+'</b><span>'+un(p.username)+' · '+ar(p.trips)+' '+pl(p.trips,'رحلة','رحلتين','رحلات')+'</span>';
   row.appendChild(m);
   const act=document.createElement('div'); act.className='pact';
   (actions||[]).forEach(a=>{
@@ -2471,10 +2473,17 @@ function renderCrewRides(){
     const row=document.createElement('div'); row.className='prow';
     const t=document.createElement('div');
     const who=r.by_name||r.by||'';
-    t.innerHTML='<div class="mname">'+esc(who)+' في رحلة</div><div class="msub">'+esc(r.from||'')+' → '+esc(r.to||'')+' · <span dir="ltr" class="num">'+(r.count||1)+'</span> راكب · <span dir="ltr" class="num">'+ar(r.mins||0)+'</span> دقيقة</div>';
-    const b=document.createElement('button'); b.className='btn small'; b.textContent='انضم ليه';
-    b.onclick=()=>joinRideById(r.id);
-    row.appendChild(t); row.appendChild(b); w.appendChild(row);
+    const cnt=(r.count!=null?r.count:1);
+    t.innerHTML='<div class="mname">'+esc(who)+' في رحلة</div><div class="msub">'+esc(r.from||'')+' → '+esc(r.to||'')+' · <span dir="ltr" class="num">'+ar(cnt)+'</span> راكب · <span dir="ltr" class="num">'+ar(r.mins||0)+'</span> دقيقة</div>';
+    row.appendChild(t);
+    /* every open ride in the crew is listed now, so each row says what you can do with it
+       instead of hiding the ones you cannot join */
+    const badge=document.createElement('span'); badge.className='crewbadge';
+    if(r.mine){ badge.textContent='إنت في الرحلة'; row.appendChild(badge); }
+    else if(r.landed){ badge.className='crewbadge priv'; badge.textContent='نزلت من الرحلة دي'; row.appendChild(badge); }
+    else if(r.joinable===false){ badge.className='crewbadge priv'; badge.textContent=(cnt>=10?'مليانة':'مقفولة للانضمام'); row.appendChild(badge); }
+    else { const b=document.createElement('button'); b.className='btn small'; b.textContent='انضم ليه'; b.onclick=()=>joinRideById(r.id); row.appendChild(b); }
+    w.appendChild(row);
   });
 }
 async function joinRideById(id){
@@ -2769,7 +2778,7 @@ function renderCrew(){
     const row=document.createElement('div'); row.className='prow';
     const ic=document.createElement('div'); ic.className='pdot'; ic.textContent='🎈'; ic.style.width='34px'; ic.style.height='34px'; row.appendChild(ic);
     const m=document.createElement('div'); m.className='pmeta';
-    m.innerHTML='<b>'+esc(cr.name)+'</b><span>'+cr.members+' عضو · '+cr.trips+' رحلة</span>';
+    m.innerHTML='<b>'+esc(cr.name)+'</b><span>'+ar(cr.members)+' '+pl(cr.members,'عضو','عضوين','أعضاء')+' · '+ar(cr.trips)+' '+pl(cr.trips,'رحلة','رحلتين','رحلات')+'</span>';
     row.appendChild(m);
     const act=document.createElement('div'); act.className='pact';
     const b=document.createElement('button'); b.className='btn small'; b.textContent='انضم';
@@ -2946,7 +2955,7 @@ function admUserRow(u){
               '<div class="msub">'+un(u.username)+' · '+crew+'</div>';
   row.appendChild(m);
   const n1=document.createElement('div'); n1.className='mnum';
-  n1.innerHTML='<b>'+ar(u.trips)+'</b><span>رحلة</span>'; row.appendChild(n1);
+  n1.innerHTML='<b>'+ar(u.trips)+'</b><span>'+pl(u.trips,'رحلة','رحلتين','رحلات')+'</span>'; row.appendChild(n1);
   const n2=document.createElement('div'); n2.className='mnum';
   n2.innerHTML='<b>'+minsLab(u.mins,u.trips)+'</b><span>'+pl(u.mins,'دقيقة','دقيقتين','دقايق')+'</span>'; row.appendChild(n2);
   if(!u.admin && u.id){
@@ -2990,7 +2999,7 @@ function renderAdmCrews(){
                 '<div class="msub">'+ar(c.members)+' عضو · المالك '+un(c.owner)+'</div>';
     row.appendChild(m);
     const n1=document.createElement('div'); n1.className='mnum';
-    n1.innerHTML='<b>'+ar(c.trips)+'</b><span>رحلة</span>'; row.appendChild(n1);
+    n1.innerHTML='<b>'+ar(c.trips)+'</b><span>'+pl(c.trips,'رحلة','رحلتين','رحلات')+'</span>'; row.appendChild(n1);
     const n2=document.createElement('div'); n2.className='mnum';
     n2.innerHTML='<b>'+minsLab(c.mins,c.trips)+'</b><span>'+pl(c.mins,'دقيقة','دقيقتين','دقايق')+'</span>'; row.appendChild(n2);
     const del=document.createElement('button'); del.className='btn ghost small'; del.textContent='حذف';
@@ -3047,7 +3056,7 @@ function renderAdminCrew(){
                  '<div class="msub">'+un(m.username)+' · دخل '+fmtWhen(m.joined)+'</div>';
     row.appendChild(mm);
     const n1=document.createElement('div'); n1.className='mnum';
-    n1.innerHTML='<b>'+ar(m.trips)+'</b><span>رحلة</span>'; row.appendChild(n1);
+    n1.innerHTML='<b>'+ar(m.trips)+'</b><span>'+pl(m.trips,'رحلة','رحلتين','رحلات')+'</span>'; row.appendChild(n1);
     const n2=document.createElement('div'); n2.className='mnum';
     n2.innerHTML='<b>'+minsLab(m.mins,m.trips)+'</b><span>'+pl(m.mins,'دقيقة','دقيقتين','دقايق')+'</span>'; row.appendChild(n2);
     mw.appendChild(row);
