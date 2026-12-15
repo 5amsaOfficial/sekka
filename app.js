@@ -2633,6 +2633,28 @@ async function loadCrewRequests(){
   }catch(e){}
 }
 function renderCrewRequests(){
+  /* my own open requests: the server already tells us which crews are waiting on my request and since when,
+     so a rider who asked to join a private crew sees that it is waiting - after a reload or on another device too */
+  const mw=$('#crewMineReq');
+  if(mw){
+    mw.innerHTML='';
+    const mine=CREWREQ.mine||[];
+    if(mine.length){
+      const mh=document.createElement('div'); mh.className='sechead'; mh.textContent='طلبك مستني موافقة';
+      mw.appendChild(mh);
+      const ml=document.createElement('div'); ml.className='list';
+      mine.forEach(q=>{
+        const row=document.createElement('div'); row.className='prow';
+        const ic=document.createElement('div'); ic.className='pdot'; ic.textContent='⏳'; ic.style.width='34px'; ic.style.height='34px';
+        const meta=document.createElement('div'); meta.className='pmeta';
+        const bb=document.createElement('b'); bb.textContent='شلة '+(q.crew_name||'—');
+        const sp=document.createElement('span'); sp.textContent='مستني موافقة الشلة'+(q.at?' · '+relTime(Date.parse(q.at)):'');
+        meta.appendChild(bb); meta.appendChild(sp);
+        row.appendChild(ic); row.appendChild(meta); ml.appendChild(row);
+      });
+      mw.appendChild(ml);
+    }
+  }
   const w=$('#crewReqWrap'); if(!w) return;
   w.innerHTML='';
   const p=CREWREQ.pending||[];
@@ -2692,6 +2714,7 @@ function renderCrew(){
     addable.forEach(f=>aw.appendChild(prow(f,[{label:'ضيفه',mini:true,fn:()=>addToCrew(f.username)}])));
     return;
   }
+  loadCrewRequests();
   const lw=$('#crewListWrap'); lw.innerHTML='';
   if(!CREW.list.length){ const e=document.createElement('div'); e.className='empty'; e.textContent='مفيش شلل عامة لسه. اعمل واحدة وابعت لصحابك.'; lw.appendChild(e); return; }
   CREW.list.forEach(cr=>{
