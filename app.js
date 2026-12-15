@@ -2237,7 +2237,7 @@ async function respondFriend(username,accept,key){
   const snap=msgOptimisticRead(key);
   try{ const r=await rpc('sekka_friend_respond',{p_token:AUTH.token,p_username:username,p_accept:accept});
     if(r&&r.error){ msgRestore(snap); toast('السيرفر رفض الطلب — جرب تاني'); return; }
-    toast(accept?'بقيتوا صحاب 🎉':'اتشال'); await loadFriends(true); await loadInbox(false);
+    toast(accept?'بقيتوا صحاب 🎉':'اتشال'); await loadFriends(true); await loadInbox(true,true);
   }catch(e){ msgRestore(snap); toast('النت مش راضي يوصل — الطلب زي ما هو'); }
 }
 async function removeFriend(username,name){
