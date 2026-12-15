@@ -1,4 +1,6 @@
 /* ============ pixel kit ============ */
+/* one numbering rule for the whole app: Arabic month names, Latin digits (0-9) everywhere */
+const LOC='ar-EG-u-nu-latn';
 const NAME='سكة';
 const P = {
   ink:'#0d1824', body:'#fff2da', bodySh:'#d9c6ab', bodyHi:'#ffffff',
@@ -2462,7 +2464,7 @@ function renderRideBanner(){
       const brk=RIDE.breakUntil&&RIDE.breakUntil>Date.now();
       const bs=Math.max(0,Math.floor((RIDE.breakUntil-Date.now())/1000));
       if(brk){
-        t.textContent = 'راحة في '+(RIDE.breakStop||'المحطة')+' لحد '+new Date(RIDE.breakUntil).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})+' · فاضل '+Math.floor(bs/60)+':'+String(bs%60).padStart(2,'0');
+        t.textContent = 'راحة في '+(RIDE.breakStop||'المحطة')+' لحد '+new Date(RIDE.breakUntil).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'})+' · فاضل '+Math.floor(bs/60)+':'+String(bs%60).padStart(2,'0');
       } else {
         /* keep each piece on one line and break only between pieces, so the
            route, the rider count and the countdown never split mid-phrase */
@@ -2486,7 +2488,7 @@ function renderRideBanner(){
     const lb=$(line);
     const brk2=RIDE.breakUntil&&RIDE.breakUntil>Date.now();
     if(lb) lb.textContent = brk2
-      ? 'راحة في '+(RIDE.breakStop||'المحطة')+' لحد '+new Date(RIDE.breakUntil).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})+' · '+ar(RIDE.count)+' راكب'
+      ? 'راحة في '+(RIDE.breakStop||'المحطة')+' لحد '+new Date(RIDE.breakUntil).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'})+' · '+ar(RIDE.count)+' راكب'
       : RIDE.from+' → '+RIDE.to+' · '+ar(RIDE.count)+' راكب'+(RIDE.by?' · بدأها '+RIDE.by:'');
     const box=$(av);
     if(box){ box.innerHTML='';
@@ -2596,7 +2598,7 @@ async function rideEndServer(){
 function breakLine(){
   if(!(S.onBreak && S.breakUntil>Date.now())) return '';
   const l=Math.max(0,Math.floor((S.breakUntil-Date.now())/1000));
-  return 'راحة في '+(S.breakStop||'المحطة')+' لحد '+new Date(S.breakUntil).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})+' — فاضل '+Math.floor(l/60)+':'+String(l%60).padStart(2,'0');
+  return 'راحة في '+(S.breakStop||'المحطة')+' لحد '+new Date(S.breakUntil).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'})+' — فاضل '+Math.floor(l/60)+':'+String(l%60).padStart(2,'0');
 }
 function syncToRide(){
   if(!RIDE.id||!RIDE.startedAt) return;
@@ -2803,7 +2805,7 @@ function admNum(sel,v){ const e=$(sel); if(e) e.textContent=String(v==null?0:v);
 function fmtWhen(iso){
   if(!iso) return '';
   const d=new Date(iso); if(isNaN(d.getTime())) return '';
-  try{ return d.toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}); }
+  try{ return d.toLocaleString(LOC,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}); }
   catch(e){ return d.toISOString().slice(0,16).replace('T',' '); }
 }
 async function loadAdmin(){
