@@ -821,7 +821,7 @@ function paintRouteCard(cv,r,sel){
   // stars only in the upper sky
   for(const st of STARS){ if(st.y>20) continue; x.fillStyle='rgba(255,246,226,.55)'; x.fillRect(Math.round(st.x*.33),Math.round(st.y*.36),1,1); }
   // sun with a soft halo, sitting on the horizon
-  const sunX=theme==='sea'?42:120, sunY=47;
+  const sunX=theme==='sea'?40:(theme==='coast'?62:58), sunY=46;
   const halo=x.createRadialGradient(sunX,sunY,2,sunX,sunY,22);
   halo.addColorStop(0,'rgba(255,222,160,.55)'); halo.addColorStop(1,'rgba(255,222,160,0)');
   x.fillStyle=halo; x.beginPath(); x.arc(sunX,sunY,22,0,Math.PI*2); x.fill();
@@ -846,13 +846,19 @@ function paintRouteCard(cv,r,sel){
   // landmark silhouette: recognisable, two tone, sitting on the ground line
   const lm = theme==='sea' ? 'sea' : (theme==='coast' ? 'coast' : 'pyramids');
   drawSceneLandmark(x, lm, 104, 57, 1);
-  // plane: clean vector silhouette with a contrail that follows a shallow arc
-  drawScenePlane(x, 30, 22, 0.95);
-  const arc=x.createLinearGradient(52,30,104,24);
-  arc.addColorStop(0, sel?'rgba(255,196,92,.75)':'rgba(255,236,206,.35)');
-  arc.addColorStop(1,'rgba(255,236,206,0)');
-  x.strokeStyle=arc; x.lineWidth=1.4; x.setLineDash([4,4]);
-  x.beginPath(); x.moveTo(52,30); x.quadraticCurveTo(78,20,104,24); x.stroke(); x.setLineDash([]);
+  if(theme==='coast'){ /* the corniche looks out on the sea: water sits in front */
+    x.fillStyle='#0b2b3d'; x.fillRect(0,63,W,H-63);
+    x.fillStyle='#0f3a4f'; x.fillRect(0,63,W,1);
+    for(let i=0;i<9;i++){ const y=66+((i*3)%6); x.fillStyle='rgba(150,232,238,'+(0.08+((i%3)*0.05))+')'; x.fillRect((i*19)%W,y,8,1); }
+  }
+  // plane flies right, so the contrail trails behind it to the left and fades out
+  drawScenePlane(x, 96, 19, 0.85);
+  const arc=x.createLinearGradient(16,31,96,21);
+  arc.addColorStop(0,'rgba(255,236,206,0)');
+  arc.addColorStop(.55, sel?'rgba(255,214,150,.35)':'rgba(255,236,206,.22)');
+  arc.addColorStop(1, sel?'rgba(255,208,140,.8)':'rgba(255,236,206,.5)');
+  x.strokeStyle=arc; x.lineWidth=1.3; x.setLineDash([4,4]);
+  x.beginPath(); x.moveTo(18,30); x.quadraticCurveTo(62,27,94,21); x.stroke(); x.setLineDash([]);
   // vignette keeps the card from looking flat
   const vg=x.createRadialGradient(W*0.5,H*0.45,H*0.25,W*0.5,H*0.5,H*0.95);
   vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(2,6,12,.45)');
@@ -887,24 +893,29 @@ function drawSceneLandmark(x,kind,cx,base,k){
     pyr(-30,26,17,'#e8b877','#a97a44');
     pyr(6,20,13,'#dcaa6b','#9d7140');
     pyr(-6,14,9,'#c99a60','#8c6338');
-    // the sphinx, small, in front
-    x.fillStyle='#8f6636'; x.fillRect(20,2,16,3);
-    x.beginPath(); x.moveTo(33,5); x.lineTo(35,-3); x.lineTo(38,-3); x.lineTo(39,5); x.closePath(); x.fill();
-    x.fillRect(34,-1,7,4);
   } else if(kind==='sea'){
     // lighthouse with a beam
     x.fillStyle='#dfe7ee'; x.beginPath(); x.moveTo(-6,0); x.lineTo(-3.4,-26); x.lineTo(3.4,-26); x.lineTo(6,0); x.closePath(); x.fill();
     x.fillStyle='#b9c6d2'; x.fillRect(-4.4,-18,8.8,2); x.fillRect(-4.9,-11,9.8,2); x.fillRect(-5.4,-5,10.8,2);
     x.fillStyle='#f4d9a0'; x.fillRect(-3.2,-30,6.4,4);
     x.fillStyle='#c8d4df'; x.beginPath(); x.moveTo(-4.6,-30); x.lineTo(0,-35); x.lineTo(4.6,-30); x.closePath(); x.fill();
-    x.fillStyle='rgba(255,236,180,.35)'; x.beginPath(); x.moveTo(0,-29); x.lineTo(-24,-24); x.lineTo(-24,-34); x.closePath(); x.fill();
+    x.fillStyle='rgba(255,236,180,.20)'; x.beginPath(); x.moveTo(0,-29); x.lineTo(20,-25); x.lineTo(20,-33); x.closePath(); x.fill();
   } else {
     // corniche: two towers and a palm
     x.fillStyle='#123049'; x.fillRect(-26,-18,12,18);
     x.fillStyle='#0d2438'; x.fillRect(-12,-26,10,26);
     x.fillStyle='#e9c98a'; for(let i=0;i<4;i++){ x.fillRect(-24,-15+i*4,2,1.6); x.fillRect(-10,-23+i*5,2,1.6); }
-    x.strokeStyle='#1d4a63'; x.lineWidth=1.4; x.beginPath(); x.moveTo(12,0); x.quadraticCurveTo(14,-10,18,-14); x.stroke();
-    x.fillStyle='#1d5a55'; x.beginPath(); x.ellipse(18,-15,7,3.4,0,0,Math.PI*2); x.fill();
+    x.strokeStyle='#245a63'; x.lineWidth=1.6; x.beginPath(); x.moveTo(11,0); x.quadraticCurveTo(13,-8,16,-12); x.stroke();
+    x.fillStyle='#1d5a55';
+    const fx=16, fy=-12;
+    for(let i=0;i<5;i++){
+      const a=(-160+i*32)*Math.PI/180, len=8.6;
+      const ex=fx+Math.cos(a)*len, ey=fy+Math.sin(a)*len*0.5;
+      x.beginPath(); x.moveTo(fx,fy);
+      x.quadraticCurveTo(fx+Math.cos(a)*len*0.6, fy+Math.sin(a)*len*0.5*0.6-2.2, ex, ey);
+      x.quadraticCurveTo(fx+Math.cos(a)*len*0.55, fy+Math.sin(a)*len*0.5*0.55+1.5, fx, fy);
+      x.closePath(); x.fill();
+    }
   }
   x.restore();
 }
