@@ -1515,9 +1515,10 @@ function land(complete){
     $('#landLine').textContent='نزلت قبل نهاية الرحلة، فمش هتتحسب رحلة كاملة. المذاكرة اللي عملتها محسوبة.';
     // the screen promises the studied minutes are kept: credit them, without counting a trip
     const studied=Math.max(0,Math.round(S.elapsed/60));
-    if(AUTH.token && studied>0){ Promise.resolve().then(()=>rpc('sekka_trip',{p_token:AUTH.token,p_mins:studied,p_trip:false})).then(r=>{ if(r&&r.user){ AUTH.user=r.user; S.totalMins=(r.user.total_mins!=null?r.user.total_mins:S.totalMins);
-      const st=document.getElementById('stStreak'); if(st) st.textContent=String(S.totalMins);
-      const sc=document.getElementById('stMins'); if(sc) sc.textContent=String(studied); } }).catch(()=>{}); }
+    if(AUTH.token && studied>0){ Promise.resolve().then(()=>rpc('sekka_trip',{p_token:AUTH.token,p_mins:studied,p_trip:false})).then(r=>{ if(r&&r.user){ AUTH.user=r.user; S.totalMins=(r.user.total_mins!=null?r.user.total_mins:S.totalMins); }
+      const sc=document.getElementById('stMins'); if(sc) sc.textContent=String(studied);
+      /* the lifetime numbers come from the same place the profile reads them, so the two screens never disagree */
+      return refreshMe().then(()=>paintLandTotals()); }).catch(()=>{}); }
   }
   $('#stMins').textContent=String(mins);
   $('#stTrips').textContent=String(S.trips);
