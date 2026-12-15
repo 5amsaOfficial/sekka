@@ -776,8 +776,10 @@ function toast(msg,ms){
     for(const seg of rects){ if(seg[0]>cur) bands.push([cur,seg[0]]); if(seg[1]>cur) cur=seg[1]; }
     if(cur<vh-8) bands.push([cur,vh-8]);
     const h=Math.max(28, d.getBoundingClientRect().height || 44);
-    bands.sort((a,b)=>(b[1]-b[0])-(a[1]-a[0]));
-    const best=bands[0];
+    /* stay as low on the screen as a free band allows: the lowest band that fits wins */
+    bands.sort((a,b)=>b[0]-a[0]);
+    let best=bands.find(b=>b[1]-b[0]>=h);
+    if(!best){ bands.sort((a,b)=>(b[1]-b[0])-(a[1]-a[0])); best=bands[0]; }
     if(best && best[1]-best[0]>=h){
       const mid=(best[0]+best[1])/2;
       box.style.bottom=Math.round(vh-mid-h/2)+'px';
