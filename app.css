@@ -424,3 +424,9 @@ footer{font-size:12px;line-height:1.9}
 .lm-r.on .lm-d{color:var(--gold);font-weight:900}
 .lm-n{flex:1}
 .lm-f{margin-top:8px;padding-top:6px;border-top:1px solid var(--edge);font-size:11px;color:var(--dim)}
+/* ===== NUM FACE: Handjet's zero is a solid block, so every counter, timer and badge
+   number uses the monospace face. Handjet stays for the wordmark, the route line and
+   the avatar initials, where the pixel look is the point and no digit is being read. ===== */
+.clock,.chipbtn .trp b,.stat .n,.lenbox b,.mrow .mnum b,.chip b,.badge b,.lenbox em{
+  font-family:ui-monospace,"SF Mono",Menlo,Consolas,"Noto Sans Mono",monospace;font-variant-numeric:tabular-nums}
+.clock{letter-spacing:0}
