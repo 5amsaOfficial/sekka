@@ -769,6 +769,7 @@ window.addEventListener('online',()=>{
 function fmt(s){s=Math.max(0,Math.ceil(s));const m=Math.floor(s/60),ss=s%60;
   return String(m).padStart(2,'0')+':'+String(ss).padStart(2,'0');}
 function ar(n){return String(n)}
+function minsLab(m,trips){ m=Number(m)||0; if(m>0) return ar(m); return (Number(trips)>0)?'<1':'0'; }
 
 /* ---- route cards ---- */
 function repaintRouteCards(){
@@ -2639,7 +2640,7 @@ function admFail(err){
 }
 function renderAdmin(){
   admNum('#admUsersN',ADM.tot.users); admNum('#admCrewsN',ADM.tot.crews);
-  admNum('#admTripsN',ADM.tot.trips); admNum('#admMinsN',ADM.tot.mins);
+  admNum('#admTripsN',ADM.tot.trips); admNum('#admMinsN',minsLab(ADM.tot.mins,ADM.tot.trips));
   document.querySelectorAll('#admTabs .tab').forEach(function(t){ t.classList.toggle('on',t.dataset.tab===ADM.tab); });
   const up=$('#admUsersPane'), cp=$('#admCrewsPane'), rp=$('#admRidesPane');
   if(up) up.style.display=ADM.tab==='users'?'':'none';
@@ -2661,7 +2662,7 @@ function renderAdmRides(){
                 '<div class="msub">'+esc(r.crew||'من غير شلة')+' · '+ar((r.riders||[]).length)+' راكب</div>';
     row.appendChild(m);
     const n1=document.createElement('div'); n1.className='mnum';
-    n1.innerHTML='<b>'+ar(r.mins)+'</b><span>دقيقة</span>'; row.appendChild(n1);
+    n1.innerHTML='<b>'+minsLab(r.mins,1)+'</b><span>دقيقة</span>'; row.appendChild(n1);
     row.onclick=function(){ openAdminRide(r.id); };
     w.appendChild(row);
   });
@@ -2676,7 +2677,7 @@ function openAdminRide(id){
   if(r.ended) bits.push('خلصت '+fmtWhen(r.ended));
   if(r.break_stop) bits.push('راحة عند '+r.break_stop+(r.break_until?' لحد '+fmtWhen(r.break_until):''));
   const meta=$('#arMeta'); if(meta) meta.textContent=bits.join(' · ');
-  admNum('#arMins',r.mins); admNum('#arRidersN',(r.riders||[]).length);
+  admNum('#arMins',minsLab(r.mins,1)); admNum('#arRidersN',(r.riders||[]).length);
   const left=$('#arLeft');
   if(left){
     if(r.state==='open'&&r.started){
@@ -2708,7 +2709,7 @@ function admUserRow(u){
   const n1=document.createElement('div'); n1.className='mnum';
   n1.innerHTML='<b>'+ar(u.trips)+'</b><span>رحلة</span>'; row.appendChild(n1);
   const n2=document.createElement('div'); n2.className='mnum';
-  n2.innerHTML='<b>'+ar(u.mins)+'</b><span>دقيقة</span>'; row.appendChild(n2);
+  n2.innerHTML='<b>'+minsLab(u.mins,u.trips)+'</b><span>دقيقة</span>'; row.appendChild(n2);
   if(!u.admin && u.id){
     const del=document.createElement('button'); del.className='btn ghost small'; del.textContent='حذف';
     del.onclick=async function(ev){
@@ -2752,7 +2753,7 @@ function renderAdmCrews(){
     const n1=document.createElement('div'); n1.className='mnum';
     n1.innerHTML='<b>'+ar(c.trips)+'</b><span>رحلة</span>'; row.appendChild(n1);
     const n2=document.createElement('div'); n2.className='mnum';
-    n2.innerHTML='<b>'+ar(c.mins)+'</b><span>دقيقة</span>'; row.appendChild(n2);
+    n2.innerHTML='<b>'+minsLab(c.mins,c.trips)+'</b><span>دقيقة</span>'; row.appendChild(n2);
     const del=document.createElement('button'); del.className='btn ghost small'; del.textContent='حذف';
     del.onclick=async function(ev){
       if(ev) ev.stopPropagation();
@@ -2792,7 +2793,7 @@ function renderAdminCrew(){
     bits.push(c.private?'شلة خاصة':'شلة عامة');
     meta.textContent=bits.join(' · ');
   }
-  admNum('#acMembersN',ms.length); admNum('#acTripsN',c.trips); admNum('#acMinsN',c.mins);
+  admNum('#acMembersN',ms.length); admNum('#acTripsN',c.trips); admNum('#acMinsN',minsLab(c.mins,c.trips));
   const live=$('#acLiveN'); if(live) live.textContent=c.riding?'أيوه':'لأ';
   const mc=$('#acMembersCount'); if(mc) mc.textContent='('+ms.length+' من 10)';
   const mw=$('#acMembersList'); mw.innerHTML='';
@@ -2807,7 +2808,7 @@ function renderAdminCrew(){
     const n1=document.createElement('div'); n1.className='mnum';
     n1.innerHTML='<b>'+ar(m.trips)+'</b><span>رحلة</span>'; row.appendChild(n1);
     const n2=document.createElement('div'); n2.className='mnum';
-    n2.innerHTML='<b>'+ar(m.mins)+'</b><span>دقيقة</span>'; row.appendChild(n2);
+    n2.innerHTML='<b>'+minsLab(m.mins,m.trips)+'</b><span>دقيقة</span>'; row.appendChild(n2);
     mw.appendChild(row);
   });
   const rc=$('#acRidesCount'); if(rc) rc.textContent='('+rs.length+')';
@@ -2822,7 +2823,7 @@ function renderAdminCrew(){
                 '<div class="msub">'+ar(r.riders)+' راكب · بدأت '+fmtWhen(r.started)+' · '+ended+'</div>';
     row.appendChild(m);
     const n1=document.createElement('div'); n1.className='mnum';
-    n1.innerHTML='<b>'+ar(r.mins)+'</b><span>دقيقة</span>'; row.appendChild(n1);
+    n1.innerHTML='<b>'+minsLab(r.mins,1)+'</b><span>دقيقة</span>'; row.appendChild(n1);
     rw.appendChild(row);
   });
 }
