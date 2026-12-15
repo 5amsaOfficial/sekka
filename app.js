@@ -1392,7 +1392,7 @@ function showScreen(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
   const wr=document.querySelector('.wrap'); if(wr) wr.dataset.auth=(id==='scAuth')?'1':'0';
   window.scrollTo({top:0,behavior:'smooth'});
-  if(id==='scAuth') setTimeout(function(){ if(typeof drawAuthHero==='function') drawAuthHero(); },30);
+  if(id==='scAuth') setTimeout(function(){ if(typeof drawAuthHero==='function') drawAuthHero(); const fu=$('#fUser'); if(fu && document.activeElement!==fu) fu.focus(); },30);
   if(id==='scHome') setTimeout(function(){ try{ repaintRouteCards(); updateFriendsHint(); }catch(e){} },40);
 }
 function resetFlight(){
@@ -1706,14 +1706,19 @@ const AUTH_ERR={taken:'الاسم ده محجوز، جرّب اسم تاني',ba
 async function doAuth(){
   if(AUTH.busy) return;
   const u=($('#fUser').value||'').trim(), p=$('#fPass').value||'', n=($('#fName').value||'').trim();
-  if(!/^[A-Za-z0-9_]{3,20}$/.test(u)){authErr(AUTH_ERR.bad_username);return;}
-  if(p.length<6){authErr(AUTH_ERR.bad_password);return;}
+  if(!u){authErr('اكتب اسم المستخدم'); $('#fUser').focus(); return;}
+  if(!/^[A-Za-z0-9_]{3,20}$/.test(u)){authErr(AUTH_ERR.bad_username); $('#fUser').focus(); return;}
+  if(!p){authErr('اكتب كلمة السر'); $('#fPass').focus(); return;}
+  if(p.length<6){authErr(AUTH_ERR.bad_password); $('#fPass').focus(); return;}
   authErr(''); authBusy(true);
   try{
     const res = AUTH.mode==='in'
       ? await rpc('sekka_login',{p_username:u,p_password:p})
       : await rpc('sekka_signup',{p_username:cln(u),p_password:p,p_name:cln(n)||null});
-    if(res.error){authErr(AUTH_ERR[res.error]||'مش عارف أعمل الحساب');authBusy(false);return;}
+    if(res.error){authErr(AUTH_ERR[res.error]||'مش عارف أعمل الحساب'); authBusy(false);
+      const f=(res.error==='taken'||res.error==='bad_username')?$('#fUser'):$('#fPass');
+      if(f) f.focus();
+      return;}
     AUTH.token=res.token; tokenSet(res.token); applyUser(res.user); authBusy(false);
     $('#fPass').value=''; authErr('');
     toast('أهلاً '+res.user.name+' 👋');
@@ -1769,6 +1774,7 @@ function wireAuth(){
       authErr('');
     };
   });
+  ['#fUser','#fPass','#fName'].forEach(function(sel){ const el=$(sel); if(el) el.addEventListener('input',function(){ authErr(''); }); });
   $('#authGo').onclick=doAuth;
   $('#fPass').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();doAuth();}});
   $('#fUser').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#fPass').focus();}});
