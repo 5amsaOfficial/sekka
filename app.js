@@ -2411,7 +2411,7 @@ function renderCrewRequests(){
   const h=document.createElement('div'); h.className='sechead'; h.textContent='طلبات انضمام ('+ar(p.length)+')'; w.appendChild(h);
   const list=document.createElement('div'); list.className='list';
   p.forEach(q=>{
-    const row=prow(q,[]);
+    const row=prow(Object.assign({},q,{trips:0}),[]);
     const act=row.querySelector('.pact');
     const ok=document.createElement('button'); ok.className='btn small'; ok.textContent='اقبل';
     ok.onclick=()=>respondCrewRequest(q.username,true);
