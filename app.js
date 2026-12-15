@@ -1795,6 +1795,9 @@ async function rpc(fn,body){
     if(!r.ok) throw new Error('net');
     const result=await r.json();
     if(!detached && epoch!==AUTH.epoch) throw SESSION_CHANGED;
+    /* a session the server no longer honours (revoked, expired, deleted) must tear the account
+       down the same way the logout button does, wherever the answer arrives */
+    if(!detached && result && result.error==='no_session' && epoch===AUTH.epoch) endSession();
     return result;
   } catch(e){ if(!detached && epoch!==AUTH.epoch) throw SESSION_CHANGED; throw e; }
 }
@@ -1925,6 +1928,12 @@ async function refreshMe(){
     if(cached){AUTH.token=t;applyUser(cached);return true;}
     return false;
   }
+}
+function endSession(){
+  resetAccountState();
+  pushReset=pushReset.then(detachAccountPush);
+  showScreen('scAuth'); setNav(null);
+  authErr(AUTH_ERR.no_session||'');
 }
 async function doLogout(){
   if(AUTH.busy) return;
