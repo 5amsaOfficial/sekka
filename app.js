@@ -1821,7 +1821,7 @@ function loop(now){
 $('#goBtn').onclick=()=>startFlight();
 $('#startBtn').onclick=()=>beginStudy();
 $('#pauseBtn').onclick=()=>pauseStudy();
-$('#landBtn').onclick=async()=>{ if(!S.started&&!S.running){ toast('ابدأ الرحلة الأول'); return; } const n=(RIDE.id&&RIDE.members)?RIDE.members.length:1; if(n<=1){ land(false); return; } const ok=await askConfirm('هبوط','هنزّل الطيارة دلوقتي، والرحلة هتنتهي لـ'+ar(n)+' راكب. متأكد؟','هبوط','كمّل'); if(ok) land(false); };
+$('#landBtn').onclick=async()=>{ if(!S.started&&!S.running){ toast('ابدأ الرحلة الأول'); return; } const n=(RIDE.id&&RIDE.members)?RIDE.members.length:1; if(n<=1){ land(false); return; } const host=!RIDE.id||!!RIDE.mine; const ok=await askConfirm('هبوط',host?('هنزّل الطيارة دلوقتي، والرحلة هتنتهي لـ'+ar(n)+' راكب. متأكد؟'):'هتنزل من الرحلة لوحدك، وهتفضل شغالة لباقي الشلة. متأكد؟','هبوط','كمّل'); if(ok) land(false); };
 $('#viewBtn').onclick=()=>setView(S.view==='cabin'?'out':'cabin');
 $('#againBtn').onclick=()=>startFlight();
 $('#homeBtn').onclick=()=>{clearRide();rideEndServer();resetFlight();showScreen('scHome');rideRefresh();};
