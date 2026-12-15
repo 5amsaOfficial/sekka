@@ -202,7 +202,7 @@ function paintLandTotals(){
   const t=(typeof u.ride_trips==='number')?u.ride_trips:null;
   const m=(typeof u.ride_mins==='number')?u.ride_mins:null;
   if(t!=null) S.trips=t; if(m!=null) S.totalMins=m;
-  const a=$('#stTrips'); if(a&&t!=null){ a.textContent=String(t); const at=$('#stTripsT'); if(at) at.textContent=pl(t,'رحلة','رحلتين','رحلات')+' في حسابك'; }
+  const a=$('#stTrips'); if(a&&t!=null){ a.textContent=String(t); const at=$('#stTripsT'); if(at) at.textContent='رحلات مكتملة في حسابك'; }
   const b=$('#stStreak'); if(b&&m!=null) b.textContent=String(m);
 }
 function paintStamp(trips){
@@ -217,7 +217,7 @@ function paintStamp(trips){
       const ok=S.p>=st.f-0.001;
       return '<div class="lm-r'+(ok?' on':'')+'"><span class="lm-d">'+(ok?'✓':'·')+'</span><span class="lm-n">'+esc(st.n)+'</span></div>';
     }).join('')+
-    '<div class="lm-f">'+esc((S.route&&S.route.code)||'')+' · '+MINS(S.mins)+'</div>';
+    '<div class="lm-f">'+MINS(S.mins)+'</div>';
 }
 /* ============ scene renderer ============ */
 function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);
@@ -882,7 +882,7 @@ function buildRoutes(){
     const meta=document.createElement('div'); meta.className='meta';
     meta.innerHTML='<div class="r1" dir="rtl"><span class="route-place">'+esc(r.from)+'</span><span class="route-destination"><span aria-hidden="true">←</span><span class="sr-only"> إلى </span><span class="route-place">'+esc(r.to)+'</span></span></div><div class="r2">'+esc(r.tag)+'</div><div class="r2"><span class="keep">'+ar(r.stops.length)+' محطات</span></div>';
     b.appendChild(meta);
-    const len=document.createElement('div'); len.className='len'; len.textContent=r.code; b.appendChild(len);
+    
     b.onclick=()=>{S.route=r;[...wrap.children].forEach(c=>c.classList.remove('sel'));b.classList.add('sel');
       paintRouteCard(cv,r,true); buildLens(); toast('اتجاه: '+r.from+' → '+r.to+' · '+routeMins(r)+' دقيقة');};
     wrap.appendChild(b);
@@ -1874,7 +1874,7 @@ function applyUser(u){
   } set('#chipName',u?u.name:'حسابي');
   const _rt=(u&&typeof u.ride_trips==='number')?u.ride_trips:null, _rm=(u&&typeof u.ride_mins==='number')?u.ride_mins:null;
   set('#pTrips',_rt==null?'—':String(_rt)); set('#pMins',(_rt==null||_rm==null)?'—':minsLab(_rm,_rt));
-  { const t1=$('#pTripsT'); if(t1&&_rt!=null) t1.textContent=pl(_rt,'رحلة','رحلتين','رحلات')+' في حسابك';
+  { const t1=$('#pTripsT'); if(t1&&_rt!=null) t1.textContent='رحلات مكتملة في حسابك';
     const t2=$('#pMinsT'); if(t2&&_rm!=null) t2.textContent=pl(Math.round(_rm),'دقيقة','دقيقتين','دقايق')+' في الجو'; }
   const ni=$('#pNameInput'); if(ni&&document.activeElement!==ni) ni.value=u?u.name:'';
   const avc=$('#pAvCv'); if(avc) drawAvatar(avc,u?u.avatar:'pilot',56);
@@ -2150,7 +2150,7 @@ function prow(p,actions){
   const row=document.createElement('div'); row.className='prow';
   row.appendChild(avatarCanvas(p.avatar,34));
   const m=document.createElement('div'); m.className='pmeta';
-  m.innerHTML='<b>'+esc(p.name)+'</b><span>'+un(p.username)+' · '+ar(p.trips)+' '+pl(p.trips,'رحلة','رحلتين','رحلات')+'</span>';
+  m.innerHTML='<b>'+esc(p.name)+'</b><span>'+un(p.username)+' · '+ar(p.trips)+' رحلات مكتملة'+'</span>';
   row.appendChild(m);
   const act=document.createElement('div'); act.className='pact';
   (actions||[]).forEach(a=>{
@@ -2966,7 +2966,7 @@ function renderCrew(){
     const _ctrips=(c.members||[]).reduce((s,m)=>s+(m.trips||0),0);
     const _cmins=(c.members||[]).reduce((s,m)=>s+(m.ride_mins||0),0);
     $('#crewTrips').textContent=String(_ctrips);
-    { const ct=$('#crewTripsT'); if(ct) ct.textContent=pl(_ctrips,'رحلة','رحلتين','رحلات')+' في الشلة'; }
+    { const ct=$('#crewTripsT'); if(ct) ct.textContent='رحلات مكتملة في الشلة'; }
     $('#crewMins').textContent=String(_cmins);
     const minsLabel=$('#crewMinsT'); if(minsLabel) minsLabel.textContent=crewMinutesUnit(_cmins)+' في الجو';
     $('#crewCount').textContent='('+c.members.length+' من 10)';
@@ -2986,7 +2986,7 @@ function renderCrew(){
     const row=document.createElement('div'); row.className='prow';
     const ic=document.createElement('div'); ic.className='pdot'; ic.textContent='🎈'; ic.style.width='34px'; ic.style.height='34px'; row.appendChild(ic);
     const m=document.createElement('div'); m.className='pmeta';
-    m.innerHTML='<b>'+esc(cr.name)+'</b><span>'+ar(cr.members)+' '+pl(cr.members,'عضو','عضوين','أعضاء')+' · '+ar(cr.trips)+' '+pl(cr.trips,'رحلة','رحلتين','رحلات')+'</span>';
+    m.innerHTML='<b>'+esc(cr.name)+'</b><span>'+ar(cr.members)+' '+pl(cr.members,'عضو','عضوين','أعضاء')+' · '+ar(cr.trips)+' رحلات مكتملة'+'</span>';
     row.appendChild(m);
     const act=document.createElement('div'); act.className='pact';
     const b=document.createElement('button'); b.className='btn small'; b.textContent='انضم';
@@ -3163,7 +3163,7 @@ function admUserRow(u){
               '<div class="msub">'+un(u.username)+' · '+crew+'</div>';
   row.appendChild(m);
   const n1=document.createElement('div'); n1.className='mnum';
-  n1.innerHTML='<b>'+ar(u.trips)+'</b><span>'+pl(u.trips,'رحلة','رحلتين','رحلات')+'</span>'; row.appendChild(n1);
+  n1.innerHTML='<b>'+ar(u.trips)+'</b><span>'+'رحلات مكتملة'+'</span>'; row.appendChild(n1);
   const n2=document.createElement('div'); n2.className='mnum';
   n2.innerHTML='<b>'+minsLab(u.mins,u.trips)+'</b><span>'+pl(u.mins,'دقيقة','دقيقتين','دقايق')+'</span>'; row.appendChild(n2);
   if(!u.admin && u.id){
@@ -3207,7 +3207,7 @@ function renderAdmCrews(){
                 '<div class="msub">'+ar(c.members)+' عضو · المالك '+un(c.owner)+'</div>';
     row.appendChild(m);
     const n1=document.createElement('div'); n1.className='mnum';
-    n1.innerHTML='<b>'+ar(c.trips)+'</b><span>'+pl(c.trips,'رحلة','رحلتين','رحلات')+'</span>'; row.appendChild(n1);
+    n1.innerHTML='<b>'+ar(c.trips)+'</b><span>'+'رحلات مكتملة'+'</span>'; row.appendChild(n1);
     const n2=document.createElement('div'); n2.className='mnum';
     n2.innerHTML='<b>'+minsLab(c.mins,c.trips)+'</b><span>'+pl(c.mins,'دقيقة','دقيقتين','دقايق')+'</span>'; row.appendChild(n2);
     const del=document.createElement('button'); del.className='btn ghost small'; del.textContent='حذف';
@@ -3264,7 +3264,7 @@ function renderAdminCrew(){
                  '<div class="msub">'+un(m.username)+' · دخل '+fmtWhen(m.joined)+'</div>';
     row.appendChild(mm);
     const n1=document.createElement('div'); n1.className='mnum';
-    n1.innerHTML='<b>'+ar(m.trips)+'</b><span>'+pl(m.trips,'رحلة','رحلتين','رحلات')+'</span>'; row.appendChild(n1);
+    n1.innerHTML='<b>'+ar(m.trips)+'</b><span>'+'رحلات مكتملة'+'</span>'; row.appendChild(n1);
     const n2=document.createElement('div'); n2.className='mnum';
     n2.innerHTML='<b>'+minsLab(m.mins,m.trips)+'</b><span>'+pl(m.mins,'دقيقة','دقيقتين','دقايق')+'</span>'; row.appendChild(n2);
     mw.appendChild(row);
