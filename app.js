@@ -2997,7 +2997,7 @@ async function respondCrewRequest(username,accept){
   try{
     const r=await rpc('sekka_crew_request_respond',{p_token:AUTH.token,p_username:username,p_accept:accept});
     if(r&&r.error){ toast({no_request:'الطلب مش موجود',crew_full:'الشلة كملت 10',no_crew:'إنت مش في شلة'}[r.error]||'مش عارف'); return; }
-    toast(accept?(r&&r.joined?'دخل الشلة 🎈':'اتقبل'):'اتشال');
+    if(accept&&r&&r.joined===false&&r.reason==='they_have_crew'){ toast('عنده شلة خلاص'); await loadCrew(); await loadCrewRequests(); return; } toast(accept?(r&&r.joined?'دخل الشلة 🎈':'اتقبل'):'اتشال');
     await loadCrew(); await loadCrewRequests();
   }catch(e){ if(e!==SESSION_CHANGED) toast('النت مش راضي يوصل'); }
 }
