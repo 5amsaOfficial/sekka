@@ -2270,6 +2270,9 @@ async function loadInbox(markSeen,force){
     const keep=[];
     old.forEach(it=>{
       if(cur.some(x=>x.key===it.key)) return;
+      /* answered requests and acceptances are server history only: when the server stops sending
+         them the row must go, never linger from the local store as a stale «اترفض» */
+      if(it.kind==='resolved'||it.kind==='accepted') return;
       if(now-(it.at||now)>MSG_KEEP_MS) return;
       if(!it.read && it.kind==='req'){
         const dd=it.data||{};
