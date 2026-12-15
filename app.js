@@ -1902,7 +1902,8 @@ function prow(p,actions){
   const act=document.createElement('div'); act.className='pact';
   (actions||[]).forEach(a=>{
     const b=document.createElement('button'); b.className=(a.mini?'minibtn ':'btn ')+(a.ghost?'ghost ':'')+(a.mini?'':'small'); b.textContent=a.label;
-    b.onclick=a.fn; act.appendChild(b);
+    if(a.fn) b.onclick=a.fn; else { b.disabled=true; b.style.opacity='.55'; }
+    act.appendChild(b);
   });
   row.appendChild(act);
   return row;
@@ -1917,10 +1918,13 @@ function section(wrap,title,rows,emptyText){
 }
 function renderFriends(){
   const sw=$('#fSearchWrap');
+  const sq=(SOC.q||'').trim();
   if(SOC.search.length){
     section(sw,'نتائج البحث',SOC.search.map(p=>prow(p,[{label:p.rel==='friends'?'صاحبك':(p.rel==='outgoing'?'اتبعت':(p.rel==='incoming'?'وافق':'إضافة')),
-      fn:()=>quickAdd(p)}])),'');
-  } else sw.innerHTML='';
+      fn:p.rel==='friends'||p.rel==='outgoing'?null:()=>quickAdd(p)}])),'');
+  } else if(sq.length>=2 && SOC.searching){ sw.innerHTML='<div class="empty">بندوّر…</div>'; }
+  else if(sq.length>=2){ sw.innerHTML='<div class="empty">مفيش حد بالاسم ده — جرّب اليوزر زي ما هو مكتوب.</div>'; }
+  else sw.innerHTML='';
   const reqs=SOC.incoming.map(p=>prow(p,[
       {label:'موافق',fn:()=>respondFriend(p.username,true)},
       {label:'بلاش',ghost:true,fn:()=>respondFriend(p.username,false)}]))
@@ -2220,9 +2224,15 @@ let searchTimer=null;
 function onSearchInput(){
   const q=($('#fSearch').value||'').trim();
   clearTimeout(searchTimer);
-  if(q.length<2){ SOC.search=[]; renderFriends(); return; }
+  SOC.q=q;
+  if(q.length<2){ SOC.search=[]; SOC.searching=false; renderFriends(); return; }
+  SOC.searching=true; renderFriends();
   searchTimer=setTimeout(async()=>{
-    try{ const r=await rpc('sekka_friend_search',{p_token:AUTH.token,p_q:q}); SOC.search=r.users||[]; renderFriends(); }catch(e){}
+    let list=[];
+    try{ const r=await rpc('sekka_friend_search',{p_token:AUTH.token,p_q:q}); list=r.users||[]; }catch(e){ list=[]; }
+    SOC.searching=false;
+    if((SOC.q||'')!==q) return;            /* a newer keystroke already owns the box */
+    SOC.search=list; renderFriends();
   },320);
 }
 async function quickAdd(p){
@@ -2230,7 +2240,7 @@ async function quickAdd(p){
     if(r.error){ toast({already_sent:'الطلب اتبعت قبل كده',already_friends:'إنتوا صحاب خلاص',self:'ده إنت',incoming:'عندك طلب منه — رد عليه من الرسائل'}[r.error]||'مش عارف'); return; }
     toast('الطلب اتبعت — مستني موافقته');
     pushNotify('friend_request');
-    SOC.search=[]; $('#fSearch').value='';
+    SOC.search=[]; SOC.q=''; $('#fSearch').value='';
     await loadFriends(true);
   }catch(e){ toast('النت مش راضي يوصل'); }
 }
