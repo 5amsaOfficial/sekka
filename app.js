@@ -1329,6 +1329,7 @@ function renderCabin(x,o){
   }
   // ---- seats + passengers ----
   x.save(); x.translate(0,-20);   // lift the row so a floor band shows under the seats
+  x.save(); x.translate(0,-20);   // lift the row so a floor band shows under the seats
   const seats=[{x:14},{x:102},{x:190},{x:278}];
   const allRiders = (RIDE.id && RIDE.members.length) ? RIDE.members
     : ((typeof CREW!=='undefined' && CREW && CREW.crew) ? CREW.crew.members : []);
@@ -1390,6 +1391,7 @@ function renderCabin(x,o){
       }
     });
   }
+  x.restore();
   x.restore();
   // ---- cockpit door ----
   rrect(x,382,112,90,100,8,'#112030');
@@ -2862,6 +2864,8 @@ function renderAdmin(){
   admNum('#admUsersN',ADM.tot.users); admNum('#admCrewsN',ADM.tot.crews);
   { const ut=$('#admUsersT'); if(ut) ut.textContent=pl(ADM.tot.users,'مستخدم','مستخدمين','مستخدمين');
     const ct=$('#admCrewsT'); if(ct) ct.textContent=pl(ADM.tot.crews,'شلة','شلتين','شلل'); }
+  { const ut=$('#admUsersT'); if(ut) ut.textContent=pl(ADM.tot.users,'مستخدم','مستخدمين','مستخدمين');
+    const ct=$('#admCrewsT'); if(ct) ct.textContent=pl(ADM.tot.crews,'شلة','شلتين','شلل'); }
   admNum('#admTripsN',ADM.tot.trips); admNum('#admMinsN',minsLab(ADM.tot.mins,ADM.tot.trips));
   { const at=$('#admTripsT'); if(at) at.textContent=pl(ADM.tot.trips,'رحلة مكتملة','رحلتين مكتملة','رحلات مكتملة');
     const am=$('#admMinsT'); if(am) am.textContent=pl(Math.round(ADM.tot.mins),'دقيقة','دقيقتين','دقايق')+' في الجو'; }
@@ -2938,7 +2942,7 @@ function admUserRow(u){
               '<div class="msub">'+un(u.username)+' · '+crew+'</div>';
   row.appendChild(m);
   const n1=document.createElement('div'); n1.className='mnum';
-  n1.innerHTML='<b>'+ar(u.trips)+'</b><span>رحلة</span>'; row.appendChild(n1);
+  n1.innerHTML='<b>'+ar(u.trips)+'</b><span>'+pl(u.trips,'رحلة','رحلتين','رحلات')+'</span>'; row.appendChild(n1);
   const n2=document.createElement('div'); n2.className='mnum';
   n2.innerHTML='<b>'+minsLab(u.mins,u.trips)+'</b><span>'+pl(u.mins,'دقيقة','دقيقتين','دقايق')+'</span>'; row.appendChild(n2);
   if(!u.admin && u.id){
@@ -2979,10 +2983,10 @@ function renderAdmCrews(){
     const ic=document.createElement('div'); ic.className='mavatar'; ic.textContent='🎈'; row.appendChild(ic);
     const m=document.createElement('div'); m.className='pmeta';
     m.innerHTML='<div class="mname">'+esc(c.name)+(c.private?' <span class="tag2 priv">خاصة</span>':'')+(c.riding?' <span class="tag2 live">في رحلة</span>':'')+'</div>'+
-                '<div class="msub">'+ar(c.members)+' عضو · المالك '+un(c.owner)+'</div>';
+                '<div class="msub">'+pl(c.members,'عضو','عضوين','أعضاء')+' · المالك '+un(c.owner)+'</div>';
     row.appendChild(m);
     const n1=document.createElement('div'); n1.className='mnum';
-    n1.innerHTML='<b>'+ar(c.trips)+'</b><span>رحلة</span>'; row.appendChild(n1);
+    n1.innerHTML='<b>'+ar(c.trips)+'</b><span>'+pl(c.trips,'رحلة','رحلتين','رحلات')+'</span>'; row.appendChild(n1);
     const n2=document.createElement('div'); n2.className='mnum';
     n2.innerHTML='<b>'+minsLab(c.mins,c.trips)+'</b><span>'+pl(c.mins,'دقيقة','دقيقتين','دقايق')+'</span>'; row.appendChild(n2);
     const del=document.createElement('button'); del.className='btn ghost small'; del.textContent='حذف';
@@ -3039,7 +3043,7 @@ function renderAdminCrew(){
                  '<div class="msub">'+un(m.username)+' · دخل '+fmtWhen(m.joined)+'</div>';
     row.appendChild(mm);
     const n1=document.createElement('div'); n1.className='mnum';
-    n1.innerHTML='<b>'+ar(m.trips)+'</b><span>رحلة</span>'; row.appendChild(n1);
+    n1.innerHTML='<b>'+ar(m.trips)+'</b><span>'+pl(m.trips,'رحلة','رحلتين','رحلات')+'</span>'; row.appendChild(n1);
     const n2=document.createElement('div'); n2.className='mnum';
     n2.innerHTML='<b>'+minsLab(m.mins,m.trips)+'</b><span>'+pl(m.mins,'دقيقة','دقيقتين','دقايق')+'</span>'; row.appendChild(n2);
     mw.appendChild(row);
