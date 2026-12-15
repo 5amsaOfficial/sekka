@@ -55,8 +55,7 @@ TT01 personal after one ride · TT02 personal after two rides · TT03 crew after
 - Test accounts cleaned: 3783 throwaway accounts, their crews, rides and sessions deleted; Muhamad and jana_11 kept.
 - Fixed before this count: 4 real backend bugs (duplicate crew rides, two rides from a simultaneous start, racy crew seat cap, racy ride seat cap) and 1 client bug (a first ride with no crew did nothing). Display names are now clamped to 24 chars server-side so they cannot overflow the crew card.
 
-
-## UI pass (411px screen walk, build 285681)
+## UI pass (411px screen walk, builds 285680-285682)
 Every item below was walked on the live build at 411x844 with the footer build in frame, one screenshot per item, looked at by eye. Throwaway accounts only, deleted after each walk.
 - UP01 home: route cards, selected card, duration block. Pass (285680).
 - UP02 profile screen. Pass (285680).
@@ -71,4 +70,10 @@ Every item below was walked on the live build at 411x844 with the footer build i
 - UP11 friend's ride in the inbox, «انضم ليه», two riders in the cabin. Pass.
 - UP12 leaving mid-ride frees the seat and the host's ride keeps flying (count back to 1). Pass.
 - UP13 the «البداية» tag beside القاهرة in the landed stations list was 9.5px in the dim colour and read as «الداية» at 411. FIXED in 285681: 11px, #a9c3dc.
-Still open: the at-station «راحة» state (the window opens only between 27% and 30.5% of the route, so it needs a ~22 minute flight), a guest ride with no account, and a desktop pass at 1280px.
+- UP14 the ride CTA read «راجع رحلتك» for a rider who was already in the ride. محمد's call was «افتح الرحلة». FIXED in 285682, only that wording touched. Home at 411: «إنت في الرحلة · القاهرة → أسوان · 1 راكب · فاضل 56:01», «اطلع من الرحلة», CTA «افتح الرحلة». Pass.
+- UP15 the at-station «راحة» state, reached on a ~22 minute flight. Bubble «راحة في المنيا لحد 06:01 م — فاضل 9:57», start button «كمّل المذاكرة ▶», server break_stop المنيا. Resume clears the break and records break_secs (13 in this walk). Pass (285682).
+- UP16 guest wall, no account: the landing screen renders and every action asks for a sign-up instead of failing silently. Pass (285682).
+- UP17 desktop pass at 1280: ride, crew, friends and inbox all lay out with no overflow and no stranded column. Pass (285682).
+- Note: the shadda on «دوّر» stays. It is the correct imperative; dropping it turns the word into «دور». محمد's call, text unchanged.
+Still open: a long-name and long-route stress state at 411, the offline stale-service-worker state, and the error path when a ride RPC fails.
+
