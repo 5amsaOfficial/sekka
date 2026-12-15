@@ -84,6 +84,7 @@ body{
 .ridebar .btn.small{white-space:nowrap}
 .placetag{position:absolute;right:9px;bottom:9px;z-index:6;text-align:right;
   background:rgba(14,26,43,.88);border:2px solid var(--edge2);box-shadow:3px 3px 0 #02060c;padding:5px 9px;line-height:1.15;display:none}
+.placetag small{display:block;font-size:9.5px;color:var(--dim);letter-spacing:.4px;margin-bottom:1px}
 .placetag b{display:block;font-size:13px;color:var(--cream);letter-spacing:.2px}
 .placetag span{display:block;font-size:10px;color:#F2A93B;font-weight:700;margin-top:2px}
 .viewbtn{
@@ -369,7 +370,9 @@ footer{font-size:12px;line-height:1.9}
 .stagecap{display:flex;align-items:stretch;justify-content:space-between;gap:8px;margin-top:9px}
 .stagecap .hud-top{position:static;inset:auto;display:flex;flex:1 1 auto;justify-content:space-between;align-items:stretch;gap:8px;pointer-events:auto}
 .stagecap .placetag{position:static;inset:auto;display:none;margin:0;box-shadow:none}
+.stagecap .placetag small{font-size:10px;letter-spacing:.3px}
 .stagecap .placetag b{font-size:14.5px;letter-spacing:.3px}
+.lm-r .lm-n em{font-style:normal;font-size:9.5px;color:var(--dim);margin-inline-start:4px}
 .stagecap .placetag span{font-size:11.5px}
 .hero-tag{font-size:12.5px;letter-spacing:.2px}
 
