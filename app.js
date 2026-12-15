@@ -1633,7 +1633,7 @@ function tokenGet(){try{return localStorage.getItem(TKEY)}catch(e){return null}}
 function tokenSet(t){try{t?localStorage.setItem(TKEY,t):localStorage.removeItem(TKEY)}catch(e){}}
 function applyUser(u){
   AUTH.user=u||null;
-  S.trips=u?u.trips:0; S.totalMins=u?u.total_mins:0;
+  S.trips=u?(u.ride_trips!=null?u.ride_trips:u.trips):0; S.totalMins=u?(u.ride_mins!=null?u.ride_mins:u.total_mins):0;
   const initial=u?((u.name||u.username||'').trim().charAt(0)||'؟'):'؟';
   const set=(sel,val)=>{const el=$(sel); if(el)el.textContent=val;};
   set('#tripsTop',String(S.trips));
@@ -1644,7 +1644,7 @@ function applyUser(u){
     if(u&&u.avatar){ if(!cc){ cc=document.createElement('canvas'); cc.className='chipcv'; cav.textContent=''; cav.appendChild(cc); } drawAvatar(cc,u.avatar,18); }
     else { if(cc) cc.remove(); cav.textContent=initial; }
   } set('#chipName',u?u.name:'حسابي');
-  set('#pTrips',String(u?u.trips:0)); set('#pMins',String(u?u.total_mins:0));
+  set('#pTrips',String(u?(u.ride_trips!=null?u.ride_trips:u.trips):0)); set('#pMins',u?minsLab((u.ride_mins!=null?u.ride_mins:u.total_mins),(u.ride_trips!=null?u.ride_trips:u.trips)):'0');
   const ni=$('#pNameInput'); if(ni&&document.activeElement!==ni) ni.value=u?u.name:'';
   const avc=$('#pAvCv'); if(avc) drawAvatar(avc,u?u.avatar:'pilot',56);
   const nav=$('#navStrip'); if(nav) nav.classList.toggle('show',!!u);
