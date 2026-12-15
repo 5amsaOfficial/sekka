@@ -369,6 +369,7 @@ footer{font-size:12px;line-height:1.9}
 /* --- scene stays clean: the scanline and dot-grid layers are gone from the markup --- */
 
 /* --- caption bar under the scene: nothing overlaps the cabin --- */
+.hud-box .hud-next{display:block;font-size:10.5px;color:var(--gold);margin-top:1px;white-space:nowrap;letter-spacing:.2px}
 .stagecap{display:flex;align-items:stretch;justify-content:space-between;gap:8px;margin-top:9px}
 .stagecap .hud-top{position:static;inset:auto;display:flex;flex:1 1 auto;justify-content:space-between;align-items:stretch;gap:8px;pointer-events:auto}
 .stagecap .placetag{position:static;inset:auto;display:none;margin:0;box-shadow:none}
