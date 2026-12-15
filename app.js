@@ -671,25 +671,71 @@ function drawLandmark(x,kind,cx,by,s){
     P(-36,-20,2,9,'#c9541f'); P(-37,-22,4,2,'#f5efe3');
     P(35,-18,2,8,'#c9541f'); P(34,-20,4,2,'#f5efe3');
   } else if(kind==='reef'){
-    // شرم الشيخ: turquoise shallows over deep water, big coral heads, a dhow under sail
-    const sea=['#0d3550','#12587a','#1b7f96','#2fa8ad'];
-    for(let gx=-75;gx<75;gx++){ const e=Math.min(1,(gx+75)/18,(75-gx)/18);
-      const crest=Math.round(5*Math.sin(gx*0.11)+3*Math.sin(gx*0.37+1.2));
-      const top=-Math.round(62*e)+crest;
-      for(let yy=top;yy<0;yy++){ const k=Math.min(3,Math.max(0,3-Math.floor((-yy)/15))); P(gx,yy,1,1,sea[k]); }
-      if(e>0.6) P(gx,top,1,1,'#3fc2bd'); }
-    for(let k=0;k<22;k++){ const gx=-72+k*7, gy=-56+((k*9)%34); P(gx,gy,5,1,'rgba(255,255,255,0.16)'); }
-    P(-75,-34,150,12,'#3fb7ac'); P(-75,-34,150,2,'#63d2c4');
-    for(let k=0;k<18;k++){ const gx=-70+k*9; P(gx,-26+((k*5)%6),6,2,'#2f9a94'); }
-    const coral=(ox,h,c1,c2)=>{ P(ox,-h,6,h,c1); P(ox-4,-h+4,4,4,c2); P(ox+6,-h+6,4,4,c2);
-      P(ox-7,-h+9,3,3,c1); P(ox+9,-h+11,3,3,c1); P(ox+1,-h-4,4,4,c1); };
-    coral(-56,22,'#e0736a','#f2a08f'); coral(-38,15,'#f2a93b','#ffd07a');
-    coral(-22,26,'#c96a8f','#e79ab5'); coral(66,14,'#e0736a','#f2a08f');
-    P(4,-16,54,9,'#7a4a2a'); P(6,-19,50,4,'#9a6a3a'); P(8,-22,44,3,'#b8834a');
-    P(30,-66,3,48,'#c9a866');
-    for(let k=0;k<46;k++){ const w=Math.round(42*(k+1)/46); P(31,-66+k,w,1,'#f5efe3'); P(31+w-4,-66+k,4,1,'#d6c9ae'); }
-    P(10,-12,8,5,'#5c3620');
-  } else if(kind==='lighthouse'){
+    // شرم الشيخ: shallow lagoon with a broken surface, reef heads off the sand, a dhow under sail
+    const lerp=function(a,b,t){return [Math.round(a[0]+(b[0]-a[0])*t),Math.round(a[1]+(b[1]-a[1])*t),Math.round(a[2]+(b[2]-a[2])*t)];};
+    const rgb=function(c){return 'rgb('+c[0]+','+c[1]+','+c[2]+')';};
+    const DEEP=[13,53,80], SHAL=[47,168,173];
+    for(let gx=-75;gx<75;gx++){
+      const e=Math.min(1,(gx+75)/8,(75-gx)/8);
+      const wave=Math.round(2.4*Math.sin(gx*0.085)+1.1*Math.sin(gx*0.21+1.1));
+      const top=-Math.max(0,Math.round((27+wave)*e));
+      const depth=Math.max(1,-top);
+      for(let yy=top;yy<0;yy++){
+        const t=Math.min(1,Math.max(0,(-yy)/depth));
+        P(gx,yy,1,1,rgb(lerp(DEEP,SHAL,t*t)));
+      }
+    }
+    for(let gx=-75;gx<75;gx++){
+      const e=Math.min(1,(gx+75)/14,(75-gx)/14);
+      const wob=Math.round(1.2*Math.sin(gx*0.21)+0.8*Math.sin(gx*0.07+1.3));
+      const hh=Math.max(1,Math.round(7*e)+wob);
+      for(let yy=-hh;yy<0;yy++){ P(gx,yy,1,1,yy<-hh+2?'#2a6568':'#31757a'); }
+      P(gx,-hh,1,1,'#3a8280');
+    }
+    const head=function(cx,half,hgt,seed){
+      for(let gx=Math.round(cx-half);gx<=Math.round(cx+half);gx++){
+        const t=(gx-cx)/half;
+        const shape=Math.pow(Math.max(0,1-t*t),0.62);
+        const noise=0.74+0.20*Math.sin(gx*0.19+seed)+0.10*Math.sin(gx*0.47+seed*1.7);
+        let hh=Math.round(hgt*shape*noise);
+        if(hh<=0) continue;
+        for(let yy=-hh;yy<0;yy++){
+          const d=(-yy)/hh;
+          const col=d<0.55?'#24414b':(d<0.82?'#315a5a':'#3f7663');
+          P(gx,yy,1,1,col);
+        }
+        if(hh>4) P(gx,-hh,1,1,'#4f8a6e');
+      }
+    };
+    head(-70,12,14,3.3); head(-46,13,12,0.6); head(-12,8,7,4.1);
+    head(46,12,9,1.4); head(70,11,12,5.2);
+    const bush=function(ox,foot,hh,c1,c2){
+      P(ox-2,foot-2,5,2,c1);
+      P(ox-2,foot-4,1,2,c1); P(ox,foot-4,1,3,c2); P(ox+2,foot-4,1,2,c1);
+      P(ox-3,foot-2,1,2,c2); P(ox+3,foot-2,1,2,c2);
+      if(hh>4){ P(ox,foot-6,1,2,c1); P(ox-1,foot-3,1,1,c2); P(ox+1,foot-3,1,1,c2); }
+    };
+    bush(-40,-9,4,'#e0736a','#f2a08f');
+    bush(-32,-9,5,'#f2a93b','#ffd07a');
+    bush(-28,-11,5,'#c96a8f','#e79ab5');
+    bush(-20,-6,4,'#e0736a','#f2a08f');
+    bush(-6,-6,4,'#f2a93b','#ffd07a');
+    bush(2,-6,5,'#e0736a','#f2a08f');
+    bush(68,-11,4,'#c96a8f','#e79ab5');
+    for(let gx=6;gx<54;gx++){
+      const t=(gx-6)/48;
+      const endRise=(t<0.125||t>0.875)?1:0; const deckY=-8-endRise;
+      const rows=6+Math.round(1*Math.sin(Math.PI*t));
+      for(let r=0;r<rows;r++){
+        const yy=deckY+r;
+        P(gx,yy,1,1,r===0?'#a97a48':(r<rows-2?'#8a5a32':'#5a3619'));
+      }
+    }
+    P(30,-30,2,22,'#c9a866');
+    for(let k=0;k<15;k++){ const w=Math.round(14*(k+1)/15); P(32,-7-15+k,w,1,'#f5efe3'); P(32+w-3,-7-15+k,3,1,'#d6c9ae'); }
+    P(30,-32,5,2,'#e0736a');
+  
+} else if(kind==='lighthouse'){
     // فنار الإسكندرية: the Pharos on its stone base, lantern lit, amber beam
     P(-75,0,150,3,SD.s);
     P(-75,-12,150,12,'#1d4a63');
