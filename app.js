@@ -2100,6 +2100,7 @@ async function loadInbox(markSeen,force){
   try{
     const r=await rpc('sekka_inbox',{p_token:AUTH.token});
     if(r&&r.error) return;
+    try{ const gg=await rpc('sekka_gone_list',{p_token:AUTH.token}); MSG.gone=(gg&&gg.gone)||[]; MSG.goneIds=(gg&&gg.gone_ids)||[]; }catch(e){}
     const now=Date.now();
     const st=msgStore(); const read=st.read||{}; const old=st.items||[];
     const cur=[];
@@ -2111,7 +2112,11 @@ async function loadInbox(markSeen,force){
     old.forEach(it=>{
       if(cur.some(x=>x.key===it.key)) return;
       if(now-(it.at||now)>MSG_KEEP_MS) return;
-      if(!it.read && it.kind==='req') return;   // answered elsewhere and never seen here: drop
+      if(!it.read && it.kind==='req'){
+        const dd=it.data||{};
+        if(((MSG.goneIds||[]).indexOf(dd.uid)>=0)||((MSG.gone||[]).indexOf(dd.username)>=0)){ it.read=true; it.gone=true; keep.push(it); }
+        return;
+      }
       if(!it.read && it.kind!=='req'){ it.gone=true; it.read=true; }
       keep.push(it);
     });
@@ -2120,7 +2125,7 @@ async function loadInbox(markSeen,force){
     MSG.friend=MSG.items.filter(it=>it.kind==='friend'&&!it.read).map(it=>Object.assign({},it.data,{_key:it.key,_at:it.at}));
     MSG.crew=MSG.items.filter(it=>it.kind==='crew'&&!it.read).map(it=>Object.assign({},it.data,{_key:it.key,_at:it.at}));
     MSG.unseen=(r.unseen||0);
-    try{ const gg=await rpc('sekka_gone_list',{p_token:AUTH.token}); MSG.gone=(gg&&gg.gone)||[]; MSG.goneIds=(gg&&gg.gone_ids)||[]; }catch(e){}
+
     MSG.reqs=(MSG.reqs||[]).filter(q=>(MSG.gone||[]).indexOf(q.username)<0 && (MSG.goneIds||[]).indexOf(q.uid)<0);
     MSG.at=Date.now();
     renderMessages(); paintMsgBadge();
