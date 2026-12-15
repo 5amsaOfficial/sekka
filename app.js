@@ -2705,7 +2705,8 @@ function renderCrew(){
 }
 async function createCrew(){
   const nm=($('#crewNewName').value||'').trim();
-  if(nm.length<2){ toast('اسم الشلة قصير'); return; }
+  if(!nm){ toast('اكتب اسم الشلة'); return; }
+  if(nm.length<2){ toast('اسم الشلة حرفين على الأقل'); return; }
   try{
     const r=await rpc('sekka_crew_create',{p_token:AUTH.token,p_name:cln(nm),p_private:$('#crewPrivate').checked});
     if(r.error){ toast({in_crew:'إنت في شلة خلاص',name_taken:'الاسم محجوز، جرّب اسم تاني',bad_name:'الاسم قصير'}[r.error]||'مش عارف'); return; }
