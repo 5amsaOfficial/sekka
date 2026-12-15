@@ -856,7 +856,7 @@ function buildRoutes(){
     const cv=document.createElement('canvas'); cv.width=160; cv.height=72;
     b.appendChild(cv);
     const meta=document.createElement('div'); meta.className='meta';
-    meta.innerHTML='<div class="r1">'+r.from+' → '+r.to+'</div><div class="r2">'+r.tag+'</div><div class="r2"><span class="keep">'+ar(r.stops.length)+' محطات</span></div>';
+    meta.innerHTML='<div class="r1" dir="rtl"><span class="route-place">'+esc(r.from)+'</span><span class="route-destination"><span aria-hidden="true">←</span><span class="sr-only"> إلى </span><span class="route-place">'+esc(r.to)+'</span></span></div><div class="r2">'+esc(r.tag)+'</div><div class="r2"><span class="keep">'+ar(r.stops.length)+' محطات</span></div>';
     b.appendChild(meta);
     const len=document.createElement('div'); len.className='len'; len.textContent=r.code; b.appendChild(len);
     b.onclick=()=>{S.route=r;[...wrap.children].forEach(c=>c.classList.remove('sel'));b.classList.add('sel');
@@ -1896,7 +1896,7 @@ async function initAuth(){
   const ok=await refreshMe();
   if(!ok) applyUser(null);
   showScreen(ok?'scHome':'scAuth');
-  if(ok){ setNav('scHome'); drawHero(); await loadCrew(); rideRefresh(); }
+  if(ok){ setNav('scHome'); drawHero(); await loadCrew(); }
   drawAuthHero();
   setTimeout(drawAuthHero,320); setTimeout(drawAuthHero,1050);
   addEventListener('resize',()=>{ if($('#scAuth').classList.contains('on')) drawAuthHero(); });
@@ -2464,8 +2464,7 @@ function renderCrewRides(){
   const w=$('#crewRides'); if(!w) return;
   const list=(RIDE.crewList||[]);
   w.innerHTML='';
-    /* the server hides your own ride from this list, so when you are in one the honest line is
-     «nobody ELSE is flying», never «the crew is idle» */
+  /* The list includes the current ride when it belongs to this crew. */
   if(!list.length){ const d=document.createElement('div'); d.className='empty';
     d.textContent=(RIDE.id&&RIDE.joined)?'مفيش حد تاني من الشلة في رحلة دلوقتي.':'مفيش حد من الشلة في رحلة دلوقتي.';
     w.appendChild(d); return; }
@@ -2568,9 +2567,9 @@ function rideChannel(){
 function broadcastRide(){ try{ const c=rideChannel(); if(c) c.send({type:'broadcast',event:'ride',payload:{t:Date.now()}}); }catch(e){} }
 
 async function rideRefresh(){
-  if(!AUTH.token) return;
+  const token=AUTH.token; if(!token) return;
   try{
-    const r=await rpc('sekka_ride_me',{p_token:AUTH.token}); if(r.error) return;
+    const r=await rpc('sekka_ride_me',{p_token:token}); if(token!==AUTH.token || !r || r.error) return;
     if(r.auto && r.auto.id) noteAutoEnded(r.auto);
     if(S.landing) return;                                     /* a landing is in flight: do not revive the ride */
     if(S.landedId && r.ride && r.ride.id===S.landedId){       /* the server still has the ride I landed open: close it, do not re-attach */
@@ -2587,10 +2586,13 @@ async function rideRefresh(){
       land(_el!=null && _el>=S.mins*60-1);
       return;
     }
-    const wasJoined=!!RIDE.joined;
     rideApply(r.ride);
-    RIDE.crewList=r.crew_rides||[];
-    try{ renderCrewRides(); }catch(e){}
+    RIDE.crewList=Array.isArray(r.crew_rides)?r.crew_rides:[];
+    const flying=(Array.isArray(r.crew_flying)?r.crew_flying:[]).slice().sort();
+    const rosterChanged=JSON.stringify(RIDE.crewFlying||[])!==JSON.stringify(flying);
+    RIDE.crewFlying=flying;
+    if(rosterChanged && $('#scCrew').classList.contains('on')) renderCrewMembers();
+    renderCrewRides();
     if(RIDE.id && RIDE.joined && RIDE.startedAt && !$('#scFlight').classList.contains('on') && $('#scHome').classList.contains('on')){
       startFlight(true); syncToRide();
     }
@@ -2675,7 +2677,7 @@ async function loadCrew(){
     if(w&&!w.children.length){ w.innerHTML=''; const n=document.createElement('div'); n.className='empty';
       n.textContent='مش قادر أوصل بالسيرفر — اتأكد من النت وجرب تاني.'; w.appendChild(n); }
   }
-  rideRefresh();
+  await rideRefresh();
 }
 let CREWREQ={pending:[],mine:[]};
 async function loadCrewRequests(){
@@ -2733,6 +2735,24 @@ async function respondCrewRequest(username,accept){
     await loadCrew(); await loadCrewRequests();
   }catch(e){ toast('النت مش راضي يوصل'); }
 }
+function renderCrewMembers(){
+  const w=$('#crewMembers'), crew=CREW.crew;
+  if(!w||!crew) return;
+  const flying=new Set(RIDE.crewFlying||[]);
+  w.replaceChildren(...crew.members.map(m=>{
+    const row=prow(m,[]);
+    const minutes=typeof m.ride_mins==='number'?m.ride_mins:0;
+    const sub=row.querySelector('.pmeta > span');
+    if(sub) sub.append(' · ', ar(minutes)+' '+pl(minutes,'دقيقة','دقيقتين','دقايق'));
+    if(flying.has(m.username)){
+      const status=document.createElement('span'); status.className='crew-flight-status'; status.textContent='في الجو دلوقتي';
+      row.querySelector('.pmeta > b').append(status);
+    }
+    const role=document.createElement('span'); role.className='crewbadge';
+    role.textContent=m.username===crew.owner?'مالك':'عضو'; row.querySelector('.pact').append(role);
+    return row;
+  }));
+}
 function renderCrew(){
   const mine=$('#crewMine'), none=$('#crewNone');
   if(!mine||!none) return;
@@ -2754,25 +2774,7 @@ function renderCrew(){
     { const ct=$('#crewTripsT'); if(ct) ct.textContent=pl(_ctrips,'رحلة','رحلتين','رحلات')+' في الشلة'; }
     $('#crewMins').textContent=String(_cmins);
     $('#crewCount').textContent='('+c.members.length+' من 10)';
-    const mw=$('#crewMembers'); mw.innerHTML='';
-    const flying=new Set((RIDE.crewList||[]).map(r=>r.by).filter(Boolean));
-    c.members.forEach(m=>{
-      const row=prow(m,[]);
-      /* the tile above sums these same ride_mins, so the total can be broken down row by row */
-      const mmins=(typeof m.ride_mins==='number')?m.ride_mins:0;
-      const msub=row.querySelector('.pmeta span');
-      if(msub){
-        msub.textContent=msub.textContent+' · '+ar(mmins)+' '+pl(mmins,'دقيقة','دقيقتين','دقايق');
-        /* the count is landings only, so a member in the air reads 0 until he lands: say he is flying
-           rather than bending the number */
-        if(flying.has(m.username)) msub.textContent+=' · في الجو دلوقتي';
-      }
-      const tag=document.createElement('span'); tag.className='crewbadge'+(m.username===c.owner?'':' priv');
-      tag.textContent=m.username===c.owner?'مالك':'عضو';
-      if(m.username!==c.owner) tag.className='crewbadge';
-      row.querySelector('.pact').appendChild(tag);
-      mw.appendChild(row);
-    });
+    renderCrewMembers();
     loadCrewRequests();
     const aw=$('#crewAddWrap'); aw.innerHTML='';
     const inCrew=new Set(c.members.map(m=>m.username));
@@ -2819,7 +2821,6 @@ async function joinCrew(id,name){
 async function leaveCrew(){
   try{ try{ await rpc('sekka_ride_soloize',{p_token:AUTH.token}); }catch(e){}
        const r=await rpc('sekka_crew_leave',{p_token:AUTH.token}); CREW.crew=r.crew||null; await loadCrew();
-       try{ const rr=await rpc('sekka_ride_me',{p_token:AUTH.token}); rideApply(rr&&rr.ride?rr.ride:null); }catch(e){}
        if(RIDE.id && RIDE.joined && RIDE.startedAt && !$('#scFlight').classList.contains('on')){ startFlight(true); syncToRide(); }
        toast('سيبت الشلة'); }catch(e){}
 }
