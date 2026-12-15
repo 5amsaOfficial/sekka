@@ -2002,7 +2002,7 @@ async function loadInbox(markSeen,force){
       if(cur.some(x=>x.key===it.key)) return;
       if(now-(it.at||now)>MSG_KEEP_MS) return;
       if(!it.read && it.kind==='req') return;   // answered elsewhere and never seen here: drop
-      if(!it.read && it.kind!=='req' && !it.gone){ it.gone=true; }
+      if(!it.read && it.kind!=='req' && !it.gone){ it.gone=true; it.read=true; }
       keep.push(it);
     });
     MSG.items=cur.concat(keep);
