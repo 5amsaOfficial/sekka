@@ -201,9 +201,15 @@ function paintLandTotals(){
 function paintStamp(trips){
   const box=document.getElementById('landStops'); if(!box) return;
   const stops=(S.route&&S.route.stops)||[];
-  const passed=stops.filter(st=>S.p>=st.f-0.001).length;
-  box.innerHTML='<div class="lm-h">محطات الرحلة</div>'+
-    stops.map((st,i)=>'<div class="lm-r'+((i>0&&i<passed)?' on':'')+'"><span class="lm-d">'+((i>0&&i<passed)?'✓':'·')+'</span><span class="lm-n">'+esc(st.n)+'</span></div>').join('')+
+  /* every station shows its own state: the origin is the start, the rest are passed or still ahead */
+  const mid=stops.filter((st,i)=>i>0);
+  const got=mid.filter(st=>S.p>=st.f-0.001).length;
+  box.innerHTML='<div class="lm-h">محطات الرحلة · عدّيت '+ar(got)+' من '+ar(mid.length)+'</div>'+
+    stops.map((st,i)=>{
+      if(i===0) return '<div class="lm-r on"><span class="lm-d">▪</span><span class="lm-n">'+esc(st.n)+' <em>البداية</em></span></div>';
+      const ok=S.p>=st.f-0.001;
+      return '<div class="lm-r'+(ok?' on':'')+'"><span class="lm-d">'+(ok?'✓':'·')+'</span><span class="lm-n">'+esc(st.n)+'</span></div>';
+    }).join('')+
     '<div class="lm-f">'+esc((S.route&&S.route.code)||'')+' · '+ar(S.mins)+' دقيقة</div>';
 }
 /* ============ scene renderer ============ */
@@ -1540,7 +1546,12 @@ function land(complete){
   } else {
     const lh2=$('#landHead'); if(lh2) lh2.textContent='هبوط';
     $('#landTitle').textContent='هبوط بدري · '+S.route.from+' → '+S.route.to;
-    $('#landLine').textContent='نزلت قبل نهاية الرحلة، فمش هتتحسب رحلة كاملة. المذاكرة اللي عملتها محسوبة.';
+    /* say exactly what an early landing does and does not count: the ride counts as a ride (here and in
+       the crew), the minutes credited are the ones actually flown, and only the stations reached count */
+    const _flown=Math.max(0,Math.round(S.elapsed/60));
+    const _stops=((S.route&&S.route.stops)||[]).filter((st,i)=>i>0);
+    const _got=_stops.filter(st=>S.p>=st.f-0.001).length;
+    $('#landLine').textContent='نزلت قبل الآخر. الرحلة دي بتتسجل رحلة في عددك وفي الشلة، بس الدقايق اللي بتتحسب هي اللي طارت ('+ar(_flown)+' من '+ar(S.mins)+')، والمحطات اللي عدّيتها ('+ar(_got)+' من '+ar(_stops.length)+'). المذاكرة اللي عملتها محسوبة.';
     // the screen promises the studied minutes are kept: credit them, without counting a trip
     const studied=Math.max(0,Math.round(S.elapsed/60));
     if(AUTH.token && studied>0){ Promise.resolve().then(()=>rpc('sekka_trip',{p_token:AUTH.token,p_mins:studied,p_trip:false})).then(r=>{ if(r&&r.user){ AUTH.user=r.user; S.totalMins=(r.user.total_mins!=null?r.user.total_mins:S.totalMins); }
