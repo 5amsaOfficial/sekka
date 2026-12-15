@@ -1782,7 +1782,14 @@ function wireAuth(){
   document.querySelectorAll('#navStrip .nv').forEach(b=>{ b.onclick=()=>goScreen(b.dataset.go); });
   $('#fSearch').addEventListener('input',onSearchInput);
   $('#crewCreateBtn').onclick=createCrew;
-  $('#crewLeaveBtn').onclick=async()=>{ const ok=await askConfirm('سيب الشلة','هتسيب الشلة، ولو إنت صاحبها هتتقفل. متأكد؟','سيب','بلاش'); if(ok) leaveCrew(); };
+  $('#crewLeaveBtn').onclick=async()=>{
+    /* say what really happens: the owner's seat passes to another member, and the crew only closes when it is empty */
+    const n=((CREW.crew&&CREW.crew.members)||[]).length;
+    const msg=(n>1)
+      ? 'هتسيب الشلة. لو إنت صاحبها، الملك هيتنقل لواحد من الأعضاء، والشلة هتفضل شغالة. متأكد؟'
+      : 'هتسيب الشلة، وهي لوحدك فالشلة هتتقفل. متأكد؟';
+    const ok=await askConfirm('سيب الشلة',msg,'سيب','بلاش'); if(ok) leaveCrew();
+  };
   $('#crewJoinBtn').onclick=()=>{ const nm=($('#crewJoinName').value||'').trim(); if(nm.length<2){toast('اكتب اسم الشلة');return;} joinCrew(null,nm); };
   $('#crewRideBtn').onclick=()=>{ startFlight(); };
   const rj1=$('#rideJoinBtn'), rj2=$('#rideJoinBtn2');
