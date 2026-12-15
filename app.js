@@ -2647,7 +2647,7 @@ function renderCrewRequests(){
         const row=document.createElement('div'); row.className='prow';
         const ic=document.createElement('div'); ic.className='pdot'; ic.textContent='⏳'; ic.style.width='34px'; ic.style.height='34px';
         const meta=document.createElement('div'); meta.className='pmeta';
-        const bb=document.createElement('b'); bb.textContent='شلة '+(q.crew_name||'—');
+        const bb=document.createElement('b'); bb.textContent=(q.crew_name||'—');
         const sp=document.createElement('span'); sp.textContent='مستني موافقة الشلة'+(q.at?' · '+relTime(Date.parse(q.at)):'');
         meta.appendChild(bb); meta.appendChild(sp);
         row.appendChild(ic); row.appendChild(meta); ml.appendChild(row);
