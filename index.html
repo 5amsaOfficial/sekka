@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- sekka build: 285646 -->
+<!-- sekka build: 285647 -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -15,8 +15,8 @@
 <meta name="theme-color" content="#0a1220">
 <link rel="manifest" href="manifest.webmanifest">
 
-<link rel="stylesheet" href="app.css?v=285646">
-<script src="app.js?v=285646" defer></script>
+<link rel="stylesheet" href="app.css?v=285647">
+<script src="app.js?v=285647" defer></script>
 </head>
 <body>
 <div class="wrap">
@@ -75,10 +75,12 @@
         <button class="btn small" id="rideLeaveBtn">اطلع من الرحلة</button>
       </div>
 
-      <div class="btnrow" style="margin-top:13px">
+      <div class="btnrow" style="margin-top:13px;flex-wrap:wrap;align-items:center">
         <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim)"><input type="checkbox" id="joinableChk" checked> الشلة تقدر تنضم لرحلتي</label>
-        <button class="btn" id="goBtn">اركب الطيارة ✈️</button>
         <span class="hint" id="friendsHint">مفتوحة لصحابك · إنت المضيف</span>
+      </div>
+      <div class="btnrow" style="margin-top:9px">
+        <button class="btn" id="goBtn">اركب الطيارة ✈️</button>
       </div>
     </div>
   </section>
@@ -127,9 +129,9 @@
           <div style="font-size:19px;font-weight:900;margin-bottom:3px" id="landTitle">القاهرة → أسوان</div>
           <p class="hint" id="landLine">خلصت رحلة كاملة. الطيارة هبطت والرحلة خلصت.</p>
           <div class="row2" style="margin-top:11px">
-            <div class="stat"><span class="n" id="stMins">0</span><span class="t">دقيقة في الرحلة دي</span></div>
-            <div class="stat"><span class="n" id="stTrips">1</span><span class="t">رحلات في حسابك</span></div>
-            <div class="stat"><span class="n" id="stStops">0</span><span class="t">محطات في الرحلة دي</span></div>
+            <div class="stat"><span class="n" id="stMins">0</span><span class="t" id="stMinsT">دقيقة في الرحلة دي</span></div>
+            <div class="stat"><span class="n" id="stTrips">1</span><span class="t" id="stTripsT">رحلات في حسابك</span></div>
+            <div class="stat"><span class="n" id="stStops">0</span><span class="t" id="stStopsT">محطات في الرحلة دي</span></div>
             <div class="stat"><span class="n" id="stStreak">1</span><span class="t">إجمالي دقايقك</span></div>
           </div>
           <div class="btnrow" style="margin-top:13px">

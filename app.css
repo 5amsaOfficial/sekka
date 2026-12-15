@@ -438,3 +438,8 @@ footer{font-size:12px;line-height:1.9}
 .lenbox b{font-family:"Baloo Bhaijaan 2","IBM Plex Sans Arabic","Tahoma",system-ui,sans-serif;font-size:26px;color:var(--gold);line-height:1}
 .lenbox b .num{font-family:ui-monospace,"SF Mono",Menlo,Consolas,"Noto Sans Mono",monospace;font-variant-numeric:tabular-nums;font-weight:700;font-size:26px;color:var(--gold)}
 .clock{letter-spacing:0}
+
+/* the flight controls follow the column width, not the viewport: at 1280 the app column is
+   narrower than a phone, and the old 210px sidebar squeezed «شوف الرحلة من بره» onto two lines */
+@container (max-width: 560px){ .controls{grid-template-columns:1fr} }
+.lm-origin{opacity:.7;border-bottom:1px dashed var(--edge);padding-bottom:4px;margin-bottom:4px}

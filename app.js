@@ -202,7 +202,7 @@ function paintLandTotals(){
   const t=(typeof u.ride_trips==='number')?u.ride_trips:null;
   const m=(typeof u.ride_mins==='number')?u.ride_mins:null;
   if(t!=null) S.trips=t; if(m!=null) S.totalMins=m;
-  const a=$('#stTrips'); if(a&&t!=null) a.textContent=String(t);
+  const a=$('#stTrips'); if(a&&t!=null){ a.textContent=String(t); const at=$('#stTripsT'); if(at) at.textContent=pl(t,'رحلة','رحلتين','رحلات')+' في حسابك'; }
   const b=$('#stStreak'); if(b&&m!=null) b.textContent=String(m);
 }
 function paintStamp(trips){
@@ -212,12 +212,12 @@ function paintStamp(trips){
   const mid=stops.filter((st,i)=>i>0);
   const got=mid.filter(st=>S.p>=st.f-0.001).length;
   box.innerHTML='<div class="lm-h">محطات الرحلة · عدّيت '+ar(got)+' من '+ar(mid.length)+'</div>'+
-    stops.map((st,i)=>{
-      if(i===0) return '<div class="lm-r on"><span class="lm-d">▪</span><span class="lm-n">'+esc(st.n)+' <em>البداية</em></span></div>';
+    (stops[0]?'<div class="lm-r lm-origin"><span class="lm-d">▪</span><span class="lm-n">'+esc(stops[0].n)+' <em>البداية</em></span></div>':'')+
+    mid.map(st=>{
       const ok=S.p>=st.f-0.001;
       return '<div class="lm-r'+(ok?' on':'')+'"><span class="lm-d">'+(ok?'✓':'·')+'</span><span class="lm-n">'+esc(st.n)+'</span></div>';
     }).join('')+
-    '<div class="lm-f">'+esc((S.route&&S.route.code)||'')+' · '+ar(S.mins)+' دقيقة</div>';
+    '<div class="lm-f">'+esc((S.route&&S.route.code)||'')+' · '+MINS(S.mins)+'</div>';
 }
 /* ============ scene renderer ============ */
 function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);
@@ -748,7 +748,7 @@ function drawLandmark(x,kind,cx,by,s){
 
 const LINES=[
  'يلا بينا! الرحلة أحلى مع بعض.',
- '5 دقايق كمان ونعدّي المحطة الجاية.',
+ '__NEXTSTOP__',
  'إنت شغال حلو، كمّل كده.',
  'فاضل شوية ونهبط. خلّيك معانا لحد الآخر!',
  'كل دقيقة بتقرّب الطيارة من الأرض.',
@@ -756,6 +756,8 @@ const LINES=[
  'شوف، المحطة جاية في النور هناك.',
  'أحسن رحلة بتبدأ وإنت ماشي، مش مستني.'
 ];
+function nextStopLine(){ const nx=(S.route.stops||[]).find(x=>x.f>S.p); if(!nx) return 'قربنا نوصل.'; const m=Math.max(1,Math.round((nx.f-S.p)*(S.mins||25))); return MINS(m)+' كمان ونعدّي «'+nx.n+'».'; }
+function lineText(i){ const l=LINES[i]; return l==='__NEXTSTOP__'?nextStopLine():l; }
 const S={route:ROUTES[0],mins:25,running:false,elapsed:0,p:0,landed:false,started:false,
   trips:null,totalMins:null,lineIdx:0,lineAt:0,t:0};
 function ls(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}}
@@ -831,6 +833,11 @@ window.addEventListener('online',()=>{
 function fmt(s){s=Math.max(0,Math.ceil(s));const m=Math.floor(s/60),ss=s%60;
   return String(m).padStart(2,'0')+':'+String(ss).padStart(2,'0');}
 function ar(n){return String(n)}
+function pl(n,one,two,few){ n=Math.abs(Math.round(Number(n)||0)); if(n===2) return two; if(n>=3&&n<=10) return few; return one; }
+function cl(n,one,two,few){ return ar(n)+' '+pl(n,one,two,few); }
+function MINS(n){ return cl(n,'دقيقة','دقيقتين','دقايق'); }
+function STOPS(n){ return cl(n,'محطة','محطتين','محطات'); }
+function RIDES(n){ return cl(n,'رحلة','رحلتين','رحلات'); }
 function minsLab(m,trips){ m=Number(m)||0; if(m>0) return ar(m); return (Number(trips)>0)?'<1':'0'; }
 
 /* ---- route cards ---- */
@@ -1478,7 +1485,7 @@ function restoreRide(){
   else { S.clockBase=r.el; S.resumedAt=0; S.elapsed=r.el; }
   S.p=Math.min(1,S.elapsed/(S.mins*60));
   if(S.running){ $('#startBtn').disabled=true; $('#pauseBtn').disabled=false; }
-  else if(S.onBreak){ $('#startBtn').disabled=false; $('#pauseBtn').disabled=true;
+  else if(S.onBreak){ $('#startBtn').disabled=false; $('#pauseBtn').disabled=true; $('#startBtn').textContent='كمّل المذاكرة ▶';
     const left=Math.max(0,Math.round((S.breakUntil-Date.now())/60000));
     $('#bubble').textContent='راحة في '+(S.breakStop||'المحطة')+' — فاضل '+ar(left)+' دقيقة'; }
   setView(r.view==='out'?'out':'cabin');
@@ -1502,6 +1509,7 @@ function beginStudy(){
   S.clockBase=S.elapsed; S.resumedAt=Date.now();
   saveRide();
   $('#startBtn').disabled=true; $('#pauseBtn').disabled=false;
+  $('#startBtn').textContent='الرحلة شغالة';
   $('#bubble').textContent='بدأنا! سيب الموبايل واسترخي، وأنا هقود.';
 }
 function serverElapsed(){
@@ -1510,9 +1518,14 @@ function serverElapsed(){
   return null;
 }
 function nearestStop(){
-  let best=null, bd=9;
-  S.route.stops.forEach(st=>{ const d=Math.abs(S.p-st.f); if(d<bd){bd=d;best=st;} });
-  return bd<=0.035?best:null;
+  /* the rest window opens once the plane has passed a station and stays open for 3.5% of the route,
+     so the rest gate and the station count rest on the same condition */
+  for(const st of (S.route.stops||[])){
+    if(!(st.f>0)) continue;
+    const d=S.p-st.f;
+    if(d>=0 && d<=0.035) return st;
+  }
+  return null;
 }
 const BREAK_MAX_MIN=10;
 function pauseStudy(){
@@ -1521,7 +1534,7 @@ function pauseStudy(){
     if(!st){
       const nx=S.route.stops.find(x=>x.f>S.p)||S.route.stops[S.route.stops.length-1];
       const minsLeft=Math.max(1,Math.round((nx.f-S.p)*(S.mins||25)));
-      toast('الراحة عند المحطات بس — أقرب محطة «'+nx.n+'» لسه حوالي '+ar(minsLeft)+' دقيقة');
+      toast('الراحة عند المحطات بس — أقرب محطة «'+nx.n+'» لسه حوالي '+MINS(minsLeft));
       return;
     }
     if(st.f===0){ toast('الراحة بعد أول محطة — كمّل لحد «'+((S.route.stops[1]||st).n)+'» الأول'); return; }
@@ -1548,6 +1561,7 @@ function pauseStudy(){
     S.resumedAt=0; S.clockBase=S.elapsed;
     saveRide(); broadcastRide(); $('#startBtn').disabled=false; $('#pauseBtn').disabled=true;
     $('#bubble').textContent='راحة عند '+st.n+' — 10 دقايق على الأكثر، وبعدها الطيارة تكمّل.';
+    $('#startBtn').textContent='كمّل المذاكرة ▶';
     return;
   }
   if(!S.running) return;
@@ -1575,7 +1589,7 @@ function land(complete){
     pushTrip(S.mins);
     const lh=$('#landHead'); if(lh) lh.textContent='وصلنا';
     $('#landTitle').textContent=S.route.from+' → '+S.route.to;
-    $('#landLine').textContent='وصلت بالسلامة. '+ar(S.mins)+' دقيقة في الجو من غير توقف — الطيارة هبطت والمحطات كلها عدّت.';
+    $('#landLine').textContent='وصلت بالسلامة. '+MINS(S.mins)+' في الجو من غير توقف — الطيارة هبطت والمحطات كلها عدّت.';
   } else {
     const lh2=$('#landHead'); if(lh2) lh2.textContent='هبوط';
     $('#landTitle').textContent='هبوط بدري · '+S.route.from+' → '+S.route.to;
@@ -1594,6 +1608,8 @@ function land(complete){
   }
   $('#stMins').textContent=String(mins);
   $('#stStops').textContent=String(complete?S.route.stops.length:Math.max(0,passed-1));
+  { const t1=document.getElementById('stMinsT'); if(t1) t1.textContent=pl(mins,'دقيقة','دقيقتين','دقايق')+' في الرحلة دي';
+    const t3=document.getElementById('stStopsT'); const sv=Number(($('#stStops')||{}).textContent)||0; if(t3) t3.textContent=pl(sv,'محطة','محطتين','محطات')+' في الرحلة دي'; }
   /* stMins and stStops describe the ride that just landed; the account totals are painted from the server */
   paintLandTotals();
   paintStamp(S.trips); paintLogo(); $('#tripsTop').textContent=numLab(S.trips);
@@ -1625,7 +1641,7 @@ function updateHud(){
   if(S.running && S.t-S.lineAt>13){
     S.lineAt=S.t; S.lineIdx=(S.lineIdx+1)%LINES.length;
     const b=$('#bubble'); b.style.opacity=0;
-    setTimeout(()=>{b.textContent=breakLine()||LINES[S.lineIdx];b.style.opacity=1;},180);
+    setTimeout(()=>{b.textContent=breakLine()||lineText(S.lineIdx);b.style.opacity=1;},180);
   }
 }
 const sceneCv=$('#scene'), scx=sceneCv.getContext('2d');
@@ -2858,7 +2874,7 @@ function renderAdmRides(){
                 '<div class="msub">'+esc(r.crew||'من غير شلة')+' · '+ar((r.riders||[]).length)+' راكب</div>';
     row.appendChild(m);
     const n1=document.createElement('div'); n1.className='mnum';
-    n1.innerHTML='<b>'+minsLab(r.mins,1)+'</b><span>دقيقة</span>'; row.appendChild(n1);
+    n1.innerHTML='<b>'+minsLab(r.mins,1)+'</b><span>'+pl(r.mins,'دقيقة','دقيقتين','دقايق')+'</span>'; row.appendChild(n1);
     row.onclick=function(){ openAdminRide(r.id); };
     w.appendChild(row);
   });
@@ -2912,7 +2928,7 @@ function admUserRow(u){
   const n1=document.createElement('div'); n1.className='mnum';
   n1.innerHTML='<b>'+ar(u.trips)+'</b><span>رحلة</span>'; row.appendChild(n1);
   const n2=document.createElement('div'); n2.className='mnum';
-  n2.innerHTML='<b>'+minsLab(u.mins,u.trips)+'</b><span>دقيقة</span>'; row.appendChild(n2);
+  n2.innerHTML='<b>'+minsLab(u.mins,u.trips)+'</b><span>'+pl(u.mins,'دقيقة','دقيقتين','دقايق')+'</span>'; row.appendChild(n2);
   if(!u.admin && u.id){
     const del=document.createElement('button'); del.className='btn ghost small'; del.textContent='حذف';
     del.onclick=async function(ev){
@@ -2956,7 +2972,7 @@ function renderAdmCrews(){
     const n1=document.createElement('div'); n1.className='mnum';
     n1.innerHTML='<b>'+ar(c.trips)+'</b><span>رحلة</span>'; row.appendChild(n1);
     const n2=document.createElement('div'); n2.className='mnum';
-    n2.innerHTML='<b>'+minsLab(c.mins,c.trips)+'</b><span>دقيقة</span>'; row.appendChild(n2);
+    n2.innerHTML='<b>'+minsLab(c.mins,c.trips)+'</b><span>'+pl(c.mins,'دقيقة','دقيقتين','دقايق')+'</span>'; row.appendChild(n2);
     const del=document.createElement('button'); del.className='btn ghost small'; del.textContent='حذف';
     del.onclick=async function(ev){
       if(ev) ev.stopPropagation();
@@ -3011,7 +3027,7 @@ function renderAdminCrew(){
     const n1=document.createElement('div'); n1.className='mnum';
     n1.innerHTML='<b>'+ar(m.trips)+'</b><span>رحلة</span>'; row.appendChild(n1);
     const n2=document.createElement('div'); n2.className='mnum';
-    n2.innerHTML='<b>'+minsLab(m.mins,m.trips)+'</b><span>دقيقة</span>'; row.appendChild(n2);
+    n2.innerHTML='<b>'+minsLab(m.mins,m.trips)+'</b><span>'+pl(m.mins,'دقيقة','دقيقتين','دقايق')+'</span>'; row.appendChild(n2);
     mw.appendChild(row);
   });
   const rc=$('#acRidesCount'); if(rc) rc.textContent='('+rs.length+')';
@@ -3026,7 +3042,7 @@ function renderAdminCrew(){
                 '<div class="msub">'+ar(r.riders)+' راكب · بدأت '+fmtWhen(r.started)+' · '+ended+'</div>';
     row.appendChild(m);
     const n1=document.createElement('div'); n1.className='mnum';
-    n1.innerHTML='<b>'+minsLab(r.mins,1)+'</b><span>دقيقة</span>'; row.appendChild(n1);
+    n1.innerHTML='<b>'+minsLab(r.mins,1)+'</b><span>'+pl(r.mins,'دقيقة','دقيقتين','دقايق')+'</span>'; row.appendChild(n1);
     rw.appendChild(row);
   });
 }
