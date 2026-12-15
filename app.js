@@ -2988,7 +2988,7 @@ function renderAdminCrew(){
     meta.textContent=bits.join(' · ');
   }
   admNum('#acMembersN',ms.length); admNum('#acTripsN',c.trips); admNum('#acMinsN',minsLab(c.mins,c.trips));
-  const live=$('#acLiveN'); if(live) live.textContent=c.riding?'أيوه':'لأ';
+  const live=$('#acLiveN'); if(live){ live.textContent=c.riding?'أيوه':'مفيش'; live.classList.add('txt'); }
   const mc=$('#acMembersCount'); if(mc) mc.textContent='('+ms.length+' من 10)';
   const mw=$('#acMembersList'); mw.innerHTML='';
   if(!ms.length) mw.innerHTML='<div class="empty">الشلة فاضية.</div>';
