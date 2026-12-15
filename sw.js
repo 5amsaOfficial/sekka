@@ -2,9 +2,9 @@
 if(!self.__sekkaSW){
 self.__sekkaSW=1;
 /* sekka service worker: push notifications + app shell cache */
-const CACHE='sekka-v285653';
+const CACHE='sekka-v285654';
 
-const SHELL=['./','./app.css?v=285653','./app.js?v=285653','./index.html','./manifest.webmanifest'];
+const SHELL=['./','./app.css?v=285654','./app.js?v=285654','./index.html','./manifest.webmanifest'];
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const c = await caches.open(CACHE);
@@ -25,14 +25,22 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   const isNav = req.mode === 'navigate' || (req.headers.get('accept') || '').indexOf('text/html') >= 0;
-  if (isNav) {
+  /* network-first for the page and the code: a deploy must show up on the next load.
+     the cache is a fallback for when the network is gone, never the first answer - a stale app.js
+     after a deploy is invisible to the rider and costs a day of chasing a bug that is not there. */
+  const isCode = isNav || /\/app\.(js|css)$/.test(url.pathname);
+  if (isCode) {
     e.respondWith((async () => {
       const cache = await caches.open(CACHE);
-      const cached = await cache.match('./index.html');
-      const net = fetch(req).then(res => { if (res && res.ok) cache.put('./index.html', res.clone()); return res; }).catch(() => null);
-      if (cached) { e.waitUntil(net); return cached; }
-      const res = await net;
-      return res || new Response('offline', { status: 503, headers: { 'Content-Type': 'text/plain' } });
+      try {
+        const res = await fetch(req, { cache: 'no-store' });
+        if (res && res.ok) { try { await cache.put(isNav ? './index.html' : req, res.clone()); } catch (_) {} }
+        return res;
+      } catch (_) {
+        const hit = await cache.match(isNav ? './index.html' : req);
+        if (hit) return hit;
+        return new Response('offline', { status: 503, headers: { 'Content-Type': 'text/plain' } });
+      }
     })());
     return;
   }
