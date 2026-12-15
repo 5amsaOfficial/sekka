@@ -436,5 +436,5 @@ footer{font-size:12px;line-height:1.9}
   font-family:ui-monospace,"SF Mono",Menlo,Consolas,"Noto Sans Mono",monospace;font-variant-numeric:tabular-nums}
 /* the unit word beside a big number is Arabic: only the digits take the mono face */
 .lenbox b{font-family:"Baloo Bhaijaan 2","IBM Plex Sans Arabic","Tahoma",system-ui,sans-serif;font-size:26px;color:var(--gold);line-height:1}
-.lenbox b .num{font-family:ui-monospace,"SF Mono",Menlo,Consolas,"Noto Sans Mono",monospace;font-variant-numeric:tabular-nums;font-weight:700}
+.lenbox b .num{font-family:ui-monospace,"SF Mono",Menlo,Consolas,"Noto Sans Mono",monospace;font-variant-numeric:tabular-nums;font-weight:700;font-size:26px;color:var(--gold)}
 .clock{letter-spacing:0}
