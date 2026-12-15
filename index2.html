@@ -1,357 +1,0 @@
-<!DOCTYPE html>
-<!-- sekka build: 285670 -->
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Ø³ÙØ©">
-<meta name="theme-color" content="#0e1a2b">
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23150d24%22/%3E%3Ctext%20x%3D%2232%22%20y%3D%2245%22%20font-family%3D%22Tahoma%2Csans-serif%22%20font-size%3D%2234%22%20font-weight%3D%22700%22%20fill%3D%22%23ffc45c%22%20text-anchor%3D%22middle%22%3E%D8%B3%D9%90%D9%83%D9%8E%D9%91%D8%A9%3C/text%3E%3C/svg%3E">
-<title>Ø³ÙØ© Sekkah â Ø°ÙØ§ÙØ± ÙÙ Ø§ÙØ³ÙÙØ©</title>
-<meta name="description" content="Ø³ÙØ© Sekkah â Ø·ÙØ§Ø±Ø© Ø¨ØªØ·ÙØ± ÙÙ ÙØ§ ØªØ°Ø§ÙØ±.">
-<meta property="og:title" content="Ø³ÙØ© Sekkah">
-<meta property="og:description" content="Sekkah â study while you fly.">
-<meta name="theme-color" content="#0a1220">
-<link rel="manifest" href="manifest.webmanifest">
-
-<link rel="stylesheet" href="app.css?v=285670">
-<script src="app.js?v=285670" defer></script>
-</head>
-<body>
-<div class="wrap">
-  <div class="topbar">
-    <div class="brand">
-      <div class="wm" aria-label="Ø³ÙØ©"><span class="wm-a">Ø³ÙØ©</span><span class="wm-l">Sekkah</span></div>
-      <div class="sub">Ø°ÙØ§ÙØ± ÙÙ Ø§ÙØ³ÙÙØ©</div>
-    </div>
-    <div class="modes" id="modes">
-      <button class="mode on" data-mode="plane">âï¸ Ø·ÙØ§Ø±Ø©</button>
-      <button class="mode" disabled>ð ÙØ·Ø± <span class="tag">Ø¨Ø¹Ø¯ÙÙ</span></button>
-      <button class="mode" disabled>ð Ø¨Ø§Øµ <span class="tag">Ø¨Ø¹Ø¯ÙÙ</span></button>
-    </div>
-    <button class="chip chipbtn" id="chipMsg" title="Ø§ÙØ±Ø³Ø§Ø¦Ù" aria-label="Ø§ÙØ±Ø³Ø§Ø¦Ù">
-      <span class="mico"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="3" width="14" height="10" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1 4l7 5 7-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><b class="mbadge" id="msgBadge" style="display:none">0</b>
-    </button>
-    <button class="chip chipbtn" id="chipProfile" title="Ø­Ø³Ø§Ø¨Ù">
-      <span class="pdot" id="chipAv">Ø</span>
-      <span id="chipName">Ø­Ø³Ø§Ø¨Ù</span>
-      <span class="trp">â <b id="tripsTop">0</b></span>
-    </button>
-  </div>
-
-  <nav class="navstrip" id="navStrip">
-    <button class="nv on" data-go="scHome">âï¸ Ø§ÙØ±Ø­ÙØ©</button>
-    <button class="nv" data-go="scCrew">ð Ø§ÙØ´ÙØ©</button>
-    <button class="nv" data-go="scFriends">ð¥ Ø§ÙØµØ­Ø§Ø¨</button>
-    <button class="nv" data-go="scAdmin" id="navAdmin" style="display:none">ð  Ø§ÙØ¥Ø¯Ø§Ø±Ø©</button>
-  </nav>
-
-  <section class="screen" id="scHome">
-    <div class="hero">
-      <canvas id="heroCanvas" width="480" height="240"></canvas>
-      <div class="herowm"><b>Ø³ÙØ©</b><span>Sekkah</span><em>STUDY WHILE YOU FLY</em></div>
-      <div class="vig"></div>
-      <div class="hero-tag">âï¸ ÙØ¶Ø¹ Ø§ÙØ·ÙØ±Ø§Ù Â· Ø§ÙÙØ³Ø®Ø© Ø§ÙØ£ÙÙÙ</div>
-    </div>
-
-    <div class="panel" style="margin-top:11px">
-      <h2><span class="bar"></span> Ø§Ø®ØªØ§Ø± Ø®Ø· Ø§ÙØ·ÙØ±Ø§Ù</h2>
-      <div class="grid3" id="routeList" style="margin-top:9px"></div>
-    </div>
-
-    <div class="panel" style="margin-top:11px">
-      <h2><span class="bar"></span> ÙØ¯Ø© Ø§ÙØ±Ø­ÙØ©</h2>
-      <p class="hint">Ø§ÙÙØ¤ÙØª ÙÙ Ø§ÙÙÙ Ø¨ÙØ­Ø±ÙÙ Ø§ÙØ·ÙØ§Ø±Ø©. ÙÙ Ø¯ÙÙÙØ© ÙÙ Ø§ÙØ¬Ù = ÙØ³Ø§ÙØ© Ø­ÙÙÙÙØ© ÙÙ Ø§ÙØ±Ø­ÙØ©Ø ÙØ§ÙÙØ­Ø·Ø© Ø§ÙØ¬Ø§ÙØ© Ø£ÙØ±Ø¨.</p>
-      <div class="btnrow" id="lenRow" style="margin-top:9px"></div>
-      <div class="ridebar" id="rideBanner">
-        <div class="rbm"><div class="rbt"><b>Ø§ÙØ´ÙØ© ÙÙ Ø±Ø­ÙØ©</b><span id="rbLine">â</span></div>
-          <div class="rbav" id="rbAv"></div></div>
-        <button class="btn small" id="rideJoinBtn">Ø§ÙØ¶Ù ÙÙØ±Ø­ÙØ©</button>
-      </div>
-      <div class="ridebar joined" id="rideJoined">
-        <div class="rbm"><div class="rbt"><b>Ø¥ÙØª ÙÙ Ø§ÙØ±Ø­ÙØ©</b><span id="rjLine">â</span></div>
-          <div class="rbav" id="rjAv"></div></div>
-        <button class="btn small" id="rideLeaveBtn">Ø§Ø·ÙØ¹ ÙÙ Ø§ÙØ±Ø­ÙØ©</button>
-      </div>
-
-      <div class="btnrow" style="margin-top:13px;flex-wrap:wrap;align-items:center">
-        <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim)"><input type="checkbox" id="joinableChk" checked> Ø§ÙØ´ÙØ© ØªÙØ¯Ø± ØªÙØ¶Ù ÙØ±Ø­ÙØªÙ</label>
-        <span class="hint" id="friendsHint">ÙÙØªÙØ­Ø© ÙØµØ­Ø§Ø¨Ù Â· Ø¥ÙØª Ø§ÙÙØ¶ÙÙ</span>
-      </div>
-      <div class="btnrow" style="margin-top:9px">
-        <button class="btn" id="goBtn">Ø§Ø±ÙØ¨ Ø§ÙØ·ÙØ§Ø±Ø© âï¸</button>
-      </div>
-    </div>
-  </section>
-
-  <section class="screen" id="scFlight">
-    <div class="stage">
-      <canvas id="scene" width="480" height="320"></canvas>
-      <canvas id="cabin" width="480" height="270"></canvas>
-      <div class="hud-top">
-        <div class="hud-box"><b id="hudRoute">Ø§ÙÙØ§ÙØ±Ø© â Ø£Ø³ÙØ§Ù</b><span id="hudStage">Ø¹ÙÙ Ø§ÙÙØ¯Ø±Ø¬</span></div>
-        <div class="hud-box"><small>Ø§ÙØ¨Ø§ÙÙ</small><div class="clock" id="clock">25:00</div><small class="hud-next" id="hudNext" style="display:none"></small></div>
-      </div>
-      <div class="placetag" id="placeTag"><small>Ø¨ØªØ­ÙÙ ÙÙÙ</small><b></b><span></span></div>
-      <div class="crew" id="crew"></div>
-    </div>
-    <div class="stagecap" id="stageCap"></div>
-    <div class="pathbar">
-      <div class="bubble" id="bubble">ÙÙØ§ Ø¨ÙÙØ§! ÙÙØ°Ø§ÙØ± ÙØ¹ Ø¨Ø¹Ø¶ ÙØ­Ø¯ ÙØ§ ÙÙØµÙ.</div>
-      <div class="path" id="path"></div>
-    </div>
-
-    <div class="controls">
-      <div class="timerbox">
-        <div class="lbl"><b id="sessName">Ø±Ø­ÙØ© 25 Ø¯ÙÙÙØ©</b>Ø§ÙØ·ÙØ§Ø±Ø© Ø¨ØªÙØ´Ù ÙØ¹ Ø§ÙÙÙØª Ø¨Ø³</div>
-        <div class="btnrow" style="margin-inline-start:auto">
-          <button class="btn small" id="startBtn">Ø§Ø¨Ø¯Ø£ Ø§ÙØ±Ø­ÙØ© â¶</button>
-          <button class="btn ghost small" id="pauseBtn" disabled>Ø±Ø§Ø­Ø©</button>
-        </div>
-        <div class="btnrow tb2">
-          <button class="btn ghost small" id="landBtn">ÙØ¨ÙØ·</button>
-          <button class="btn ghost small" id="viewBtn">Ø´ÙÙ Ø§ÙØ±Ø­ÙØ© ÙÙ Ø¨Ø±Ù</button>
-        </div>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:8px">
-        <div class="mini locked" id="micMini"><span class="led"></span><b>Ø§ÙÙØ§ÙÙ</b> ÙØ±ÙØ¨Ø§Ù</div>
-        <div class="mini" id="friendsMini"><span class="led"></span><b>Ø§ÙØµØ­Ø§Ø¨</b> <span id="friendsTxt">3 Ø£ÙØ§ÙÙ</span></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="screen" id="scLanded">
-    <div class="panel">
-      <h2><span class="bar"></span><span id="landHead">ÙØµÙÙØ§</span></h2>
-      <div class="landcard" style="margin-top:9px">
-        <div>
-          <div style="font-size:19px;font-weight:900;margin-bottom:3px" id="landTitle">Ø§ÙÙØ§ÙØ±Ø© â Ø£Ø³ÙØ§Ù</div>
-          <p class="hint" id="landLine">Ø®ÙØµØª Ø±Ø­ÙØ© ÙØ§ÙÙØ©. Ø§ÙØ·ÙØ§Ø±Ø© ÙØ¨Ø·Øª ÙØ§ÙØ±Ø­ÙØ© Ø®ÙØµØª.</p>
-          <div class="row2" style="margin-top:11px">
-            <div class="stat"><span class="n" id="stMins">0</span><span class="t" id="stMinsT">Ø¯ÙÙÙØ© ÙÙ Ø§ÙØ±Ø­ÙØ© Ø¯Ù</span></div>
-            <div class="stat"><span class="n" id="stTrips">1</span><span class="t" id="stTripsT">Ø±Ø­ÙØ§Øª ÙÙ Ø­Ø³Ø§Ø¨Ù</span></div>
-            <div class="stat"><span class="n" id="stStops">0</span><span class="t" id="stStopsT">ÙØ­Ø·Ø§Øª ÙÙ Ø§ÙØ±Ø­ÙØ© Ø¯Ù</span></div>
-            <div class="stat"><span class="n" id="stStreak">1</span><span class="t">Ø¥Ø¬ÙØ§ÙÙ Ø¯ÙØ§ÙÙÙ</span></div>
-          </div>
-          <div class="btnrow" style="margin-top:13px">
-            <button class="btn" id="againBtn">Ø±Ø­ÙØ© ØªØ§ÙÙØ© âï¸</button>
-            <button class="btn ghost" id="homeBtn">Ø§ÙØ´Ø§Ø´Ø© Ø§ÙØ±Ø¦ÙØ³ÙØ©</button>
-          </div>
-        </div>
-        <div class="stampbox" id="landStops"></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="screen on" id="scAuth">
-    <div class="hero">
-      <canvas id="authCanvas" width="480" height="180"></canvas>
-      <div class="vig"></div>
-      <div class="herowm"><b>Ø³ÙØ©</b><span>Sekkah</span><em>STUDY WHILE YOU FLY</em></div>
-    </div>
-    <div class="panel authpanel">
-      <h2><span class="bar"></span> Ø­Ø³Ø§Ø¨Ù ÙÙ Ø³ÙØ©</h2>
-      <p class="hint">ÙÙØ²Ø± ÙØ¨Ø§Ø³ÙØ±Ø¯ ÙØ¨Ø³. ÙÙ ØºÙØ± Ø¥ÙÙÙÙ ÙÙØ§ Ø±ÙÙ ÙÙØ¨Ø§ÙÙØ ÙØ­Ø³Ø§Ø¨Ù Ø¨ÙÙØªØ­ ÙÙ Ø£Ù ÙÙØ¨Ø§ÙÙ.</p>
-      <div class="tabs" id="authTabs">
-        <button class="tab on" data-tab="up">Ø­Ø³Ø§Ø¨ Ø¬Ø¯ÙØ¯</button>
-        <button class="tab" data-tab="in">Ø¹ÙØ¯Ù Ø­Ø³Ø§Ø¨</button>
-      </div>
-      <label class="fld"><span>Ø§Ø³Ù Ø§ÙÙØ³ØªØ®Ø¯Ù</span><input id="fUser" inputmode="latin" autocomplete="username" placeholder="ÙØ«Ø§Ù: mohamed_95" maxlength="20"></label>
-      <label class="fld" id="fNameWrap"><span>Ø§Ø³ÙÙ Ø§ÙÙÙ ÙÙØ¸ÙØ± ÙÙ Ø§ÙØ±Ø­ÙØ©</span><input id="fName" autocomplete="nickname" placeholder="ÙØ«Ø§Ù: ÙØ­ÙØ¯" maxlength="24"></label>
-      <label class="fld"><span>ÙÙÙØ© Ø§ÙØ³Ø±</span><input id="fPass" type="password" autocomplete="current-password" placeholder="8 Ø­Ø±ÙÙ Ø¹ÙÙ Ø§ÙØ£ÙÙ" maxlength="72"></label>
-      <div class="err" id="authErr"></div>
-      <button class="btn" id="authGo" style="width:100%;justify-content:center">Ø§Ø¨Ø¯Ø£ Ø§ÙØ±Ø­ÙØ© âï¸</button>
-      <p class="hint tiny">ÙÙÙØ© Ø§ÙØ³Ø± ÙØªØ®Ø²ÙØ© ÙØ´ÙÙØ±Ø© Ø¹ÙÙ Ø§ÙØ³ÙØ±ÙØ±Ø ÙÙØ­Ø¯Ø´ ÙÙØ¯Ø± ÙØ´ÙÙÙØ§.</p>
-    </div>
-  </section>
-
-  <section class="screen" id="scCrew">
-    <div class="panel" id="crewMine" style="display:none">
-      <h2><span class="bar"></span> Ø´ÙØªÙ</h2>
-      <div class="ridebar joined" id="rideJoined2">
-        <div class="rbm"><div class="rbt"><b>Ø¥ÙØª ÙÙ Ø§ÙØ±Ø­ÙØ©</b><span id="rjLine2">â</span></div>
-          <div class="rbav" id="rjAv2"></div></div>
-        <button class="btn small" id="rideLeaveBtn2">Ø§Ø·ÙØ¹ ÙÙ Ø§ÙØ±Ø­ÙØ©</button>
-      </div>
-      <div class="ridebar" id="rideBanner2">
-        <div class="rbm"><div class="rbt"><b>Ø§ÙØ´ÙØ© ÙÙ Ø±Ø­ÙØ©</b><span id="rbLine2">â</span></div>
-          <div class="rbav" id="rbAv2"></div></div>
-        <button class="btn small" id="rideJoinBtn2">Ø§ÙØ¶Ù ÙÙØ±Ø­ÙØ©</button>
-      </div>
-      <div class="crewhead">
-        <div class="crewname" id="crewName">â</div>
-        <div class="crewbadge" id="crewBadge">Ø¹Ø§ÙØ©</div>
-      </div>
-      <div class="row2" style="margin-top:10px">
-        <div class="stat"><span class="n" id="crewTrips">0</span><span class="t" id="crewTripsT">Ø±Ø­ÙØ§Øª Ø§ÙØ´ÙØ©</span></div>
-        <div class="stat"><span class="n" id="crewMins">0</span><span class="t" id="crewMinsT">Ø¯ÙÙÙØ© ÙÙ Ø§ÙØ¬Ù</span></div>
-      </div>
-      <div id="crewReqWrap"></div>
-      <div class="sechead">Ø§ÙØ£Ø¹Ø¶Ø§Ø¡ <span id="crewCount" style="color:var(--dim);font-size:11px"></span></div>
-      <div id="crewMembers" class="list"></div>
-      <div class="sechead">Ø±Ø­ÙØ§Øª Ø´ØºØ§ÙØ© Ø¯ÙÙÙØªÙ</div>
-      <div id="crewRides" class="list"></div>
-      <div class="sechead">Ø¶ÙÙ ØµØ­Ø§Ø¨Ù</div>
-      <div id="crewAddWrap" class="list"></div>
-      <div class="btnrow" style="margin-top:12px">
-        <div class="pact"><button class="btn ghost small" id="crewLeaveBtn">Ø³ÙØ¨ Ø§ÙØ´ÙØ©</button></div>
-        <button class="btn" id="crewRideBtn" style="width:100%;justify-content:center">Ø§Ø±ÙØ¨ÙØ§ Ø§ÙØ·ÙØ§Ø±Ø© âï¸</button>
-      </div>
-    </div>
-    <div class="panel" id="crewNone">
-      <h2><span class="bar"></span> Ø§ÙØ´ÙØ©</h2>
-      <p class="hint">Ø§ÙØ´ÙØ© ÙÙ ÙØ¬ÙÙØ¹Ø© ØµØ­Ø§Ø¨ Ø¨ÙØ±ÙØ¨ÙØ§ Ø§ÙØ·ÙØ§Ø±Ø© ÙØ¹ Ø¨Ø¹Ø¶. ÙÙ ÙØ§Ø­Ø¯ Ø¨ÙÙÙÙ ÙÙ Ø´ÙØ© ÙØ§Ø­Ø¯Ø© Ø¨Ø³ ÙÙ Ø§ÙÙÙØª Ø§ÙÙØ§Ø­Ø¯.</p>
-      <div id="crewMineReq"></div>
-      <label class="fld" style="margin-top:11px"><span>Ø§Ø³Ù Ø´ÙØ© Ø¬Ø¯ÙØ¯Ø©</span><input id="crewNewName" maxlength="24" placeholder="ÙØ«Ø§Ù: Ø´ÙØ© Ø§ÙÙØ°Ø§ÙØ±Ø©" autocomplete="off"></label>
-      <label class="chk"><input type="checkbox" id="crewPrivate"> <span>Ø´ÙØ© Ø®Ø§ØµØ© (ÙØ´ ÙØªØ¸ÙØ± ÙÙ Ø§ÙØ¨Ø­Ø«)</span></label>
-      <button class="btn" id="crewCreateBtn" style="margin-top:10px;width:100%;justify-content:center">Ø§Ø¹ÙÙ Ø´ÙØ©</button>
-      <div class="sechead">Ø´ÙÙ Ø¹Ø§ÙØ©</div>
-      <div id="crewListWrap" class="list"></div>
-      <label class="fld" style="margin-top:12px"><span>Ø£Ù Ø§Ø¯Ø®Ù Ø´ÙØ© Ø®Ø§ØµØ© Ø¨Ø§Ø³ÙÙØ§</span><input id="crewJoinName" maxlength="24" placeholder="Ø§Ø³Ù Ø§ÙØ´ÙØ©" autocomplete="off"></label>
-      <button class="btn ghost small" id="crewJoinBtn">Ø¯Ø®ÙÙ</button>
-    </div>
-  </section>
-
-  <section class="screen" id="scFriends">
-    <div class="panel">
-      <h2><span class="bar"></span> Ø§ÙØµØ­Ø§Ø¨</h2>
-      <label class="fld" style="margin-top:11px"><span>Ø¯ÙÙØ± Ø¹ÙÙ Ø­Ø¯ Ø¨ÙÙØ²Ø±Ù</span><input id="fSearch" placeholder="ÙØ«Ø§Ù: mohamed_95" maxlength="20" autocomplete="off"></label>
-      <div id="fSearchWrap"></div>
-      <div id="fReqWrap"></div>
-      <div class="sechead">ØµØ­Ø§Ø¨Ù</div>
-      <div id="fListWrap"></div>
-    </div>
-  </section>
-
-  <section class="screen" id="scMessages">
-    <div class="panel">
-      <h2><span class="bar"></span> Ø§ÙØ±Ø³Ø§Ø¦Ù</h2>
-      <div id="notifBar" class="notifbar" style="display:none">
-        <div class="nbtext" id="notifText"></div>
-        <button class="btn small" id="notifBtn">ÙØ¹ÙÙÙØ§</button>
-        <div class="nbreason" id="notifReason"></div>
-      </div>
-      <div id="msgReqWrap"></div>
-      <div id="msgFriendWrap"></div>
-      <div id="msgCrewWrap"></div>
-      <div id="msgReadWrap"></div>
-      <div id="msgEmpty" class="empty" style="display:none">ÙÙÙØ´ Ø±Ø³Ø§Ø¦Ù Ø¯ÙÙÙØªÙ. ÙÙØ§ Ø­Ø¯ ÙØ¨Ø¹ØªÙÙ Ø·ÙØ¨ ØµØ¯Ø§ÙØ© Ø£Ù ÙØ¨Ø¯Ø£ Ø±Ø­ÙØ©Ø ÙØªÙØ§ÙÙÙ ÙÙØ§.</div>
-    </div>
-  </section>
-
-  <section class="screen" id="scProfile">
-    <div class="panel">
-      <h2><span class="bar"></span> Ø­Ø³Ø§Ø¨Ù</h2>
-      <div class="pcard">
-        <canvas class="pavc" id="pAvCv" width="56" height="56"></canvas>
-        <div>
-          <div class="pname" id="pName">â</div>
-          <div class="puser" id="pUser">@â</div>
-        </div>
-      </div>
-      <div class="row2">
-        <div class="stat"><span class="n" id="pTrips">0</span><span class="t" id="pTripsT">Ø±Ø­ÙØ§Øª ÙÙ Ø­Ø³Ø§Ø¨Ù</span></div>
-        <div class="stat"><span class="n" id="pMins">0</span><span class="t" id="pMinsT">Ø¯ÙÙÙØ© ÙÙ Ø§ÙØ¬Ù</span></div>
-      </div>
-      <label class="fld" style="margin-top:12px"><span>Ø§ÙØ´Ø®ØµÙØ© Ø¨ØªØ§Ø¹ØªÙ</span></label>
-      <div class="avgrid" id="avGrid"></div>
-      <label class="fld" style="margin-top:12px"><span>Ø§ÙØ§Ø³Ù Ø§ÙÙÙ ÙÙØ¸ÙØ±</span><input id="pNameInput" maxlength="24" placeholder="Ø§Ø³ÙÙ"></label>
-      <div class="btnrow" style="flex-direction:column;align-items:stretch">
-        <button class="btn small" id="pSave" style="width:100%;justify-content:center">Ø­ÙØ¸ Ø§ÙØ§Ø³Ù</button>
-        <div class="btnrow" style="margin-top:0">
-          <button class="btn ghost small" id="pBack">Ø±Ø¬ÙØ¹ ÙÙØ±Ø­ÙØ©</button>
-          <button class="btn ghost small" id="pOut" style="opacity:.82">ØªØ³Ø¬ÙÙ Ø®Ø±ÙØ¬</button>
-        </div>
-        <button class="btn ghost small" id="pAdmin" style="display:none;width:100%;justify-content:center">ÙÙØ­Ø© Ø§ÙØªØ­ÙÙ ð </button>
-      </div>
-    </div>
-  </section>
-
-  <section class="screen" id="scAdmin">
-    <div class="panel">
-      <h2><span class="bar"></span> ÙÙØ­Ø© Ø§ÙØªØ­ÙÙ <span class="tag2 own">Ø£Ø¯ÙÙ</span></h2>
-      <p class="hint">ÙÙ Ø§ÙØ£Ø±ÙØ§Ù Ø¬Ø§ÙØ© ÙÙ Ø§ÙØ³ÙØ±ÙØ±. Ø§Ø¶ØºØ· Ø¹ÙÙ Ø£Ù Ø´ÙØ© Ø£Ù Ø±Ø­ÙØ© ØªØ´ÙÙ ØªÙØ§ØµÙÙÙØ§.</p>
-      <div class="admtabs" id="admTabs">
-        <button class="tab on" data-tab="users">Ø§ÙÙØ³ØªØ®Ø¯ÙÙÙ</button>
-        <button class="tab" data-tab="crews">Ø§ÙØ´ÙØ§Øª</button>
-        <button class="tab" data-tab="rides">Ø§ÙØ±Ø­ÙØ§Øª</button>
-      </div>
-      <div class="row2" style="margin-top:10px">
-        <div class="stat"><span class="n" id="admUsersN">0</span><span class="t" id="admUsersT">ÙØ³ØªØ®Ø¯Ù</span></div>
-        <div class="stat"><span class="n" id="admCrewsN">0</span><span class="t" id="admCrewsT">Ø´ÙØ©</span></div>
-        <div class="stat"><span class="n" id="admTripsN">0</span><span class="t" id="admTripsT">Ø±Ø­ÙØ© ÙÙØªÙÙØ©</span></div>
-        <div class="stat"><span class="n" id="admMinsN">0</span><span class="t" id="admMinsT">Ø¯ÙÙÙØ© ÙÙ Ø§ÙØ¬Ù</span></div>
-      </div>
-      <div id="admUsersPane">
-        <label class="fld" style="margin-top:12px"><span>Ø¯ÙÙØ± Ø¹ÙÙ ÙØ³ØªØ®Ø¯Ù Ø£Ù Ø´ÙØ©</span><input id="admQ" placeholder="ÙØ«Ø§Ù: sk84272" autocomplete="off"></label>
-        <div class="sechead">Ø§ÙÙØ³ØªØ®Ø¯ÙÙÙ <span id="admUsersCount" style="color:var(--dim);font-size:11px"></span></div>
-        <div id="admUsersList" class="list"></div>
-      </div>
-      <div id="admCrewsPane" style="display:none">
-        <div class="sechead">ÙÙ Ø§ÙØ´ÙØ§Øª <span id="admCrewsCount" style="color:var(--dim);font-size:11px"></span></div>
-        <div id="admCrewsList" class="list"></div>
-      </div>
-      <div id="admRidesPane" style="display:none">
-        <div class="sechead">Ø§ÙØ±Ø­ÙØ§Øª <span id="admRidesCount" style="color:var(--dim);font-size:11px"></span></div>
-        <div id="admRidesList" class="list"></div>
-      </div>
-      <div class="btnrow" style="margin-top:12px">
-        <button class="btn ghost small" id="admBack">Ø±Ø¬ÙØ¹ ÙØ­Ø³Ø§Ø¨Ù</button>
-      </div>
-    </div>
-  </section>
-
-  <section class="screen" id="scAdminCrew">
-    <div class="panel">
-      <div class="crewhead">
-        <div class="crewname" id="acName">â</div>
-        <div class="crewbadge" id="acBadge">Ø¹Ø§ÙØ©</div>
-      </div>
-      <div class="hint" id="acMeta" style="margin-top:6px">â</div>
-      <div class="row2" style="margin-top:10px">
-        <div class="stat"><span class="n" id="acMembersN">0</span><span class="t">Ø¹Ø¶Ù</span></div>
-        <div class="stat"><span class="n" id="acTripsN">0</span><span class="t" id="acTripsT">Ø±Ø­ÙØ© ÙÙØªÙÙØ©</span></div>
-        <div class="stat"><span class="n" id="acMinsN">0</span><span class="t" id="acMinsT">Ø¯ÙÙÙØ© ÙÙ Ø§ÙØ¬Ù</span></div>
-        <div class="stat"><span class="n" id="acLiveN">â</span><span class="t">Ø­Ø¯ ÙÙ Ø±Ø­ÙØ© Ø¯ÙÙÙØªÙØ</span></div>
-      </div>
-      <div class="sechead">Ø§ÙØ£Ø¹Ø¶Ø§Ø¡ <span id="acMembersCount" style="color:var(--dim);font-size:11px"></span></div>
-      <div id="acMembersList" class="list"></div>
-      <div class="sechead">Ø§ÙØ±Ø­ÙØ§Øª <span id="acRidesCount" style="color:var(--dim);font-size:11px"></span></div>
-      <div id="acRidesList" class="list"></div>
-      <div class="btnrow" style="margin-top:12px">
-        <button class="btn ghost small" id="acBack">Ø±Ø¬ÙØ¹ ÙÙØ´ÙØ§Øª</button>
-      </div>
-    </div>
-  </section>
-
-  <section class="screen" id="scAdminRide">
-    <div class="panel">
-      <div class="crewhead">
-        <div class="crewname" id="arName">â</div>
-        <div class="crewbadge" id="arState">â</div>
-      </div>
-      <div class="hint" id="arMeta" style="margin-top:6px">â</div>
-      <div class="row3" style="margin-top:10px">
-        <div class="stat"><span class="n" id="arMins">0</span><span class="t">Ø¯ÙÙÙØ©</span></div>
-        <div class="stat"><span class="n" id="arLeft">â</span><span class="t">Ø§ÙØ¨Ø§ÙÙ</span></div>
-        <div class="stat"><span class="n" id="arRidersN">0</span><span class="t">Ø±Ø§ÙØ¨</span></div>
-      </div>
-      <div class="sechead">Ø§ÙØ±ÙØ§Ø¨</div>
-      <div id="arRidersList" class="list"></div>
-      <div class="btnrow" style="margin-top:12px">
-        <button class="btn ghost small" id="arBack">Ø±Ø¬ÙØ¹ ÙÙØ±Ø­ÙØ§Øª</button>
-      </div>
-    </div>
-  </section>
-
-  <footer>Ø³ÙØ© Â· ÙØ³Ø®Ø© ØªØ¬Ø±ÙØ¨ÙØ© Â· <span id="buildTag" style="opacity:.5"></span></footer>
-</div>
-<div id="cfWrap"><div id="cfBox">
-  <h3><span class="bar"></span><span id="cfTitle">ÙØªØ£ÙØ¯Ø</span></h3>
-  <div id="cfMsg"></div>
-  <div id="cfBtns"><button class="btn small" id="cfOk">ØªÙØ§Ù</button><button class="btn ghost small" id="cfNo">Ø¨ÙØ§Ø´</button></div>
-</div></div>
-<div id="toasts"></div>
-</body>
-</html>
