@@ -1444,7 +1444,7 @@ function renderCabin(x,o){
         x.font='bold 18px "Noto Sans Arabic",sans-serif'; x.textAlign='center';
         x.fillStyle='#f2a93b'; x.fillText('+'+overflow, s.x+38, 173);
         x.font='bold 13px "Noto Sans Arabic",sans-serif'; x.fillStyle='#cfe0f0';
-        x.fillText('راكب كمان', s.x+38, 191); x.textAlign='start';
+        x.fillText('راكب', s.x+38, 191); x.textAlign='start';
       } else {
         // empty seat: reads empty at a glance
         x.fillStyle='#16263d'; x.fillRect(s.x+14,152,50,32);
