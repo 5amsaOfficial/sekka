@@ -2713,6 +2713,13 @@ function openAdminRide(id){
   if(r.started) bits.push('بدأت '+fmtWhen(r.started));
   if(r.ended) bits.push('خلصت '+fmtWhen(r.ended));
   if(r.break_stop) bits.push('راحة عند '+r.break_stop+(r.break_until?' لحد '+fmtWhen(r.break_until):''));
+  /* every rest this ride took, so the minute total can be checked instead of trusted */
+  const rests=(r.rests||[]).map(function(x){
+    const sc=Number(x.secs)||0;
+    return esc(x.stop||'محطة')+' '+(sc<60? sc+' ث' : Math.round(sc/60)+' د');
+  });
+  if(rests.length) bits.push('راحات ('+rests.length+'): '+rests.join(' · '));
+  if(Number(r.break_secs)>0) bits.push('وقت الراحة '+Math.round(Number(r.break_secs)/60)+' د');
   const meta=$('#arMeta'); if(meta) meta.textContent=bits.join(' · ');
   admNum('#arMins',minsLab(r.mins,1)); admNum('#arRidersN',(r.riders||[]).length);
   const left=$('#arLeft');
