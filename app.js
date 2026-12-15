@@ -2759,7 +2759,7 @@ async function createCrew(){
 async function joinCrew(id,name){
   try{
     const r=await rpc('sekka_crew_join',{p_token:AUTH.token,p_crew_id:id,p_name:cln(name)||null});
-    if(r&&r.requested){ toast('بعتنا طلب انضمام لـ«'+((r.crew&&r.crew.name)||'الشلة')+'» — مستني موافقة الشلة'); await loadCrew(); return; }
+    if(r&&r.requested){ CREW.crew=null; renderCrew(); toast('بعتنا طلب انضمام لـ«'+((r.crew&&r.crew.name)||'الشلة')+'» — مستني موافقة الشلة'); await loadCrew(); try{ await loadCrewRequests(); }catch(e){} return; }
     if(r.error){ toast({in_crew:'إنت في شلة خلاص',private:'الشلة دي خاصة، محتاج اسمها',no_crew:'مفيش شلة بالاسم ده',crew_full:'الشلة كملت 10'}[r.error]||'مش عارف'); return; }
     CREW.crew=r.crew; renderCrew(); toast('دخلت الشلة 🎈');
     await rideRefresh();
