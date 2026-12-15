@@ -2462,7 +2462,11 @@ function renderCrewRides(){
   const w=$('#crewRides'); if(!w) return;
   const list=(RIDE.crewList||[]);
   w.innerHTML='';
-  if(!list.length){ const d=document.createElement('div'); d.className='empty'; d.textContent='مفيش حد من الشلة في رحلة دلوقتي.'; w.appendChild(d); return; }
+    /* the server hides your own ride from this list, so when you are in one the honest line is
+     «nobody ELSE is flying», never «the crew is idle» */
+  if(!list.length){ const d=document.createElement('div'); d.className='empty';
+    d.textContent=(RIDE.id&&RIDE.joined)?'مفيش حد تاني من الشلة في رحلة دلوقتي.':'مفيش حد من الشلة في رحلة دلوقتي.';
+    w.appendChild(d); return; }
   list.forEach(r=>{
     const row=document.createElement('div'); row.className='prow';
     const t=document.createElement('div');
@@ -2733,9 +2737,13 @@ function renderCrew(){
        the ride he is on, so say that */
     const rb=$('#crewRideBtn');
     if(rb) rb.textContent = (RIDE && RIDE.id && RIDE.joined) ? 'ارجع لرحلتك ✈️' : 'اركبوا الطيارة ✈️';
-    $('#crewTrips').textContent=String(c.trips);
-    { const ct=$('#crewTripsT'); if(ct) ct.textContent=pl(c.trips,'رحلة','رحلتين','رحلات')+' في الشلة'; }
-    $('#crewMins').textContent=String(c.total_mins);
+    /* the crew totals are summed from the same member rows printed right below, so the tile can never
+       say «0 رحلة» under a row that says «1 رحلة»: a member who just landed is credited on both at once */
+    const _ctrips=(c.members||[]).reduce((s,m)=>s+(m.trips||0),0);
+    const _cmins=(c.members||[]).reduce((s,m)=>s+(m.ride_mins||0),0);
+    $('#crewTrips').textContent=String(_ctrips);
+    { const ct=$('#crewTripsT'); if(ct) ct.textContent=pl(_ctrips,'رحلة','رحلتين','رحلات')+' في الشلة'; }
+    $('#crewMins').textContent=String(_cmins);
     $('#crewCount').textContent='('+c.members.length+' من 10)';
     const mw=$('#crewMembers'); mw.innerHTML='';
     c.members.forEach(m=>{
