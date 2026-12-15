@@ -2396,6 +2396,40 @@ async function loadCrew(){
   }
   rideRefresh();
 }
+let CREWREQ={pending:[],mine:[]};
+async function loadCrewRequests(){
+  if(!AUTH.token) return;
+  try{ const r=await rpc('sekka_crew_requests_list',{p_token:AUTH.token});
+    if(r&&!r.error){ CREWREQ={pending:r.pending||[],mine:r.mine||[]}; renderCrewRequests(); }
+  }catch(e){}
+}
+function renderCrewRequests(){
+  const w=$('#crewReqWrap'); if(!w) return;
+  w.innerHTML='';
+  const p=CREWREQ.pending||[];
+  if(!p.length) return;
+  const h=document.createElement('div'); h.className='sechead'; h.textContent='طلبات انضمام ('+ar(p.length)+')'; w.appendChild(h);
+  const list=document.createElement('div'); list.className='list';
+  p.forEach(q=>{
+    const row=prow(q,[]);
+    const act=row.querySelector('.pact');
+    const ok=document.createElement('button'); ok.className='btn small'; ok.textContent='اقبل';
+    ok.onclick=()=>respondCrewRequest(q.username,true);
+    const no=document.createElement('button'); no.className='btn small ghost'; no.textContent='بلاش';
+    no.onclick=()=>respondCrewRequest(q.username,false);
+    act.appendChild(ok); act.appendChild(no);
+    list.appendChild(row);
+  });
+  w.appendChild(list);
+}
+async function respondCrewRequest(username,accept){
+  try{
+    const r=await rpc('sekka_crew_request_respond',{p_token:AUTH.token,p_username:username,p_accept:accept});
+    if(r&&r.error){ toast({no_request:'الطلب مش موجود',crew_full:'الشلة كملت 10',no_crew:'إنت مش في شلة'}[r.error]||'مش عارف'); return; }
+    toast(accept?(r&&r.joined?'دخل الشلة 🎈':'اتقبل'):'اتشال');
+    await loadCrew(); await loadCrewRequests();
+  }catch(e){ toast('النت مش راضي يوصل'); }
+}
 function renderCrew(){
   const mine=$('#crewMine'), none=$('#crewNone');
   if(!mine||!none) return;
@@ -2417,6 +2451,7 @@ function renderCrew(){
       row.querySelector('.pact').appendChild(tag);
       mw.appendChild(row);
     });
+    loadCrewRequests();
     const aw=$('#crewAddWrap'); aw.innerHTML='';
     const inCrew=new Set(c.members.map(m=>m.username));
     const addable=SOC.friends.filter(f=>!inCrew.has(f.username));
@@ -2451,6 +2486,7 @@ async function createCrew(){
 async function joinCrew(id,name){
   try{
     const r=await rpc('sekka_crew_join',{p_token:AUTH.token,p_crew_id:id,p_name:cln(name)||null});
+    if(r&&r.requested){ toast('بعتنا طلب انضمام لـ«'+((r.crew&&r.crew.name)||'الشلة')+'» — مستني موافقة الشلة'); await loadCrew(); return; }
     if(r.error){ toast({in_crew:'إنت في شلة خلاص',private:'الشلة دي خاصة، محتاج اسمها',no_crew:'مفيش شلة بالاسم ده',crew_full:'الشلة كملت 10'}[r.error]||'مش عارف'); return; }
     CREW.crew=r.crew; renderCrew(); toast('دخلت الشلة 🎈');
     await rideRefresh();
