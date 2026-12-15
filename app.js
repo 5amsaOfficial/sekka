@@ -2232,6 +2232,7 @@ function renderFriends(){
       fn:p.rel==='friends'||p.rel==='outgoing'?null:()=>quickAdd(p)}])),'');
   } else if(sq.length>=2 && SOC.searching){ sw.innerHTML='<div class="empty">بندوّر…</div>'; }
   else if(sq.length>=2){ sw.innerHTML='<div class="empty">مفيش حد بالاسم ده — جرّب اليوزر زي ما هو مكتوب.</div>'; }
+    else if(sq.length===1){ sw.innerHTML='<div class="empty">اكتب حرفين على الأقل.</div>'; }
   else sw.innerHTML='';
   const reqs=SOC.incoming.map(p=>prow(p,[
       {label:'موافق',fn:()=>respondFriend(p.username,true)},
