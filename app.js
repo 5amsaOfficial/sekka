@@ -194,11 +194,16 @@ function noteAutoEnded(a){
   try{ const k='sekka.auto.'+a.id; if(localStorage.getItem(k)) return; localStorage.setItem(k,'1'); }catch(e){}
   toast('الرحلة اللي فاتت اتقفلت لوحدها بعد ما وقتها خلص — اتحسبت '+ar(a.mins||0)+' دقيقة');
 }
+function numLab(v){ return (typeof v==='number'&&isFinite(v))?String(v):'—'; }
 function paintLandTotals(){
   const u=AUTH.user; if(!u) return;
-  const t=(u.ride_trips!=null?u.ride_trips:u.trips), m=(u.ride_mins!=null?u.ride_mins:u.total_mins);
-  const a=$('#stTrips'); if(a) a.textContent=String(t==null?0:t);
-  const b=$('#stStreak'); if(b) b.textContent=String(m==null?0:m);
+  /* server truth only: the ride count is the server's count of rides, the minutes are the server's sum.
+     No stored counter, no local fallback - if the server has not answered yet the tile stays as it was. */
+  const t=(typeof u.ride_trips==='number')?u.ride_trips:null;
+  const m=(typeof u.ride_mins==='number')?u.ride_mins:null;
+  if(t!=null) S.trips=t; if(m!=null) S.totalMins=m;
+  const a=$('#stTrips'); if(a&&t!=null) a.textContent=String(t);
+  const b=$('#stStreak'); if(b&&m!=null) b.textContent=String(m);
 }
 function paintStamp(trips){
   const box=document.getElementById('landStops'); if(!box) return;
@@ -752,10 +757,12 @@ const LINES=[
  'أحسن رحلة بتبدأ وإنت ماشي، مش مستني.'
 ];
 const S={route:ROUTES[0],mins:25,running:false,elapsed:0,p:0,landed:false,started:false,
-  trips:0,totalMins:0,lineIdx:0,lineAt:0,t:0};
+  trips:null,totalMins:null,lineIdx:0,lineAt:0,t:0};
 function ls(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
-S.trips=ls('skystudy.trips',0); S.totalMins=ls('skystudy.mins',0);
+/* the ride count and lifetime minutes come from the server only (sekka_out: ride_trips / ride_mins).
+   The old localStorage counters are removed here so no device can paint a number the server disagrees with. */
+try{localStorage.removeItem('skystudy.trips');localStorage.removeItem('skystudy.mins');}catch(e){}
 const $=s=>document.querySelector(s);
 function toast(msg,ms){
   const d=document.createElement('div');d.className='toast';d.textContent=msg;
@@ -1565,7 +1572,6 @@ function land(complete){
   const mins=Math.round(S.elapsed/60);
   const passed=S.route.stops.filter(s=>S.p>=s.f-0.001).length;
   if(complete){
-    S.trips++; S.totalMins+=S.mins;
     pushTrip(S.mins);
     const lh=$('#landHead'); if(lh) lh.textContent='وصلنا';
     $('#landTitle').textContent=S.route.from+' → '+S.route.to;
@@ -1581,16 +1587,16 @@ function land(complete){
     $('#landLine').textContent='نزلت قبل الآخر. الرحلة دي بتتسجل رحلة في عددك وفي الشلة، بس الدقايق اللي بتتحسب هي اللي طارت ('+ar(_flown)+' من '+ar(S.mins)+')، والمحطات اللي عدّيتها ('+ar(_got)+' من '+ar(_stops.length)+'). المذاكرة اللي عملتها محسوبة.';
     // the screen promises the studied minutes are kept: credit them, without counting a trip
     const studied=Math.max(0,Math.round(S.elapsed/60));
-    if(AUTH.token && studied>0){ Promise.resolve().then(()=>rpc('sekka_trip',{p_token:AUTH.token,p_mins:studied,p_trip:false})).then(r=>{ if(r&&r.user){ AUTH.user=r.user; S.totalMins=(r.user.total_mins!=null?r.user.total_mins:S.totalMins); }
+    if(AUTH.token && studied>0){ Promise.resolve().then(()=>rpc('sekka_trip',{p_token:AUTH.token,p_mins:studied,p_trip:false})).then(r=>{ if(r&&r.user){ AUTH.user=r.user; S.totalMins=(typeof r.user.ride_mins==='number')?r.user.ride_mins:S.totalMins; }
       const sc=document.getElementById('stMins'); if(sc) sc.textContent=String(studied);
       /* the lifetime numbers come from the same place the profile reads them, so the two screens never disagree */
       return refreshMe().then(()=>paintLandTotals()); }).catch(()=>{}); }
   }
   $('#stMins').textContent=String(mins);
-  $('#stTrips').textContent=String(S.trips);
   $('#stStops').textContent=String(complete?S.route.stops.length:Math.max(0,passed-1));
-  $('#stStreak').textContent=String(Math.round(S.totalMins));
-  paintStamp(S.trips); paintLogo(); $('#tripsTop').textContent=String(S.trips);
+  /* stMins and stStops describe the ride that just landed; the account totals are painted from the server */
+  paintLandTotals();
+  paintStamp(S.trips); paintLogo(); $('#tripsTop').textContent=numLab(S.trips);
   showScreen('scLanded');
   /* the panel paints before the server answers; re-read so an early landing, which the server still counts,
      does not leave the count one ride behind */
@@ -1600,7 +1606,7 @@ function land(complete){
 function updateHud(){
   const rem=S.mins*60-S.elapsed;
   $('#clock').textContent=fmt(rem);
-  $('#tripsTop').textContent=String(S.trips);
+  $('#tripsTop').textContent=numLab(S.trips);
   const rf=$('#railfill'), pm=$('#planemk');
   if(rf) rf.style.width=(S.p*100).toFixed(1)+'%';
   if(pm) pm.style.left=(S.p*100).toFixed(1)+'%';
@@ -1728,10 +1734,10 @@ function tokenGet(){try{return localStorage.getItem(TKEY)}catch(e){return null}}
 function tokenSet(t){try{t?localStorage.setItem(TKEY,t):localStorage.removeItem(TKEY)}catch(e){}}
 function applyUser(u){
   AUTH.user=u||null;
-  S.trips=u?(u.ride_trips!=null?u.ride_trips:u.trips):0; S.totalMins=u?(u.ride_mins!=null?u.ride_mins:u.total_mins):0;
+  S.trips=(u&&typeof u.ride_trips==='number')?u.ride_trips:null; S.totalMins=(u&&typeof u.ride_mins==='number')?u.ride_mins:null;
   const initial=u?((u.name||u.username||'').trim().charAt(0)||'؟'):'؟';
   const set=(sel,val)=>{const el=$(sel); if(el)el.textContent=val;};
-  set('#tripsTop',String(S.trips));
+  set('#tripsTop',numLab(S.trips));
   set('#pName',u?u.name:'—'); $('#pUser').innerHTML=u?un(u.username):'—';
   set('#pAv',initial); const cav=$('#chipAv');
   if(cav){
@@ -1739,7 +1745,8 @@ function applyUser(u){
     if(u&&u.avatar){ if(!cc){ cc=document.createElement('canvas'); cc.className='chipcv'; cav.textContent=''; cav.appendChild(cc); } drawAvatar(cc,u.avatar,18); }
     else { if(cc) cc.remove(); cav.textContent=initial; }
   } set('#chipName',u?u.name:'حسابي');
-  set('#pTrips',String(u?(u.ride_trips!=null?u.ride_trips:u.trips):0)); set('#pMins',u?minsLab((u.ride_mins!=null?u.ride_mins:u.total_mins),(u.ride_trips!=null?u.ride_trips:u.trips)):'0');
+  const _rt=(u&&typeof u.ride_trips==='number')?u.ride_trips:null, _rm=(u&&typeof u.ride_mins==='number')?u.ride_mins:null;
+  set('#pTrips',_rt==null?'—':String(_rt)); set('#pMins',(_rt==null||_rm==null)?'—':minsLab(_rm,_rt));
   const ni=$('#pNameInput'); if(ni&&document.activeElement!==ni) ni.value=u?u.name:'';
   const avc=$('#pAvCv'); if(avc) drawAvatar(avc,u?u.avatar:'pilot',56);
   const nav=$('#navStrip'); if(nav) nav.classList.toggle('show',!!u);
@@ -3035,7 +3042,7 @@ function boot(){
   const cap=$('#stageCap'), hud=document.querySelector('.stage .hud-top'), pt=$('#placeTag');
   if(cap&&hud){ cap.appendChild(hud); if(pt) cap.appendChild(pt); }
   if(document.fonts&&document.fonts.ready){document.fonts.ready.then(()=>{try{paintStamp(S.trips);drawHero();}catch(e){}});}
-  buildRoutes(); buildLens(); $('#tripsTop').textContent=String(S.trips);
+  buildRoutes(); buildLens(); $('#tripsTop').textContent=numLab(S.trips);
   buildCrew(); resetFlight(); requestAnimationFrame(loop);
   setTimeout(()=>{ if(AUTH.token) loadInbox(false); },1400);
   setInterval(()=>{ if(AUTH.token) loadInbox(false); },60000);
