@@ -2668,6 +2668,10 @@ function renderCrew(){
   if(c){
     $('#crewName').textContent=c.name;
     const b=$('#crewBadge'); b.textContent=c.private?'خاصة':'عامة'; b.classList.toggle('priv',!!c.private);
+    /* if he is already in a ride, the crew button must not invite him to board: it re-attaches to
+       the ride he is on, so say that */
+    const rb=$('#crewRideBtn');
+    if(rb) rb.textContent = (RIDE && RIDE.id && RIDE.joined) ? 'ارجع لرحلتك ✈️' : 'اركبوا الطيارة ✈️';
     $('#crewTrips').textContent=String(c.trips);
     $('#crewMins').textContent=String(c.total_mins);
     $('#crewCount').textContent='('+c.members.length+' من 10)';
