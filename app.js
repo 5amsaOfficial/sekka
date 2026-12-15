@@ -983,7 +983,7 @@ function paintRouteCard(cv,r,sel){
     x.fillStyle='#8a5a2c'; x.beginPath(); x.moveTo(0,67); x.quadraticCurveTo(60,63,110,66); x.quadraticCurveTo(140,68,160,65); x.lineTo(160,H); x.lineTo(0,H); x.closePath(); x.fill();
   }
   // landmark silhouette: recognisable, two tone, sitting on the ground line
-  const lm = theme==='sea' ? 'sea' : (theme==='coast' ? 'coast' : 'pyramids');
+  const lm = theme==='sea' ? 'reef' : (theme==='coast' ? 'coast' : 'pyramids');
   drawSceneLandmark(x, lm, 104, 57, 1);
   if(theme==='coast'){ /* the corniche looks out on the sea: water sits in front */
     x.fillStyle='#0b2b3d'; x.fillRect(0,63,W,H-63);
@@ -1032,6 +1032,14 @@ function drawSceneLandmark(x,kind,cx,base,k){
     pyr(-30,26,17,'#e8b877','#a97a44');
     pyr(6,20,13,'#dcaa6b','#9d7140');
     pyr(-6,14,9,'#c99a60','#8c6338');
+  } else if(kind==='reef'){
+    /* شرم الشيخ: coral heads sitting on the sand and a dhow under its lateen sail */
+    const coral=(px,w,h,col)=>{ x.fillStyle=col; x.beginPath(); x.moveTo(px-w/2,0); x.quadraticCurveTo(px-w/2,-h,px,-h); x.quadraticCurveTo(px+w/2,-h,px+w/2,0); x.closePath(); x.fill(); };
+    coral(-19,17,11,'#2f8f7a'); coral(-3,13,7,'#3fa98f'); coral(9,10,5,'#2f8f7a');
+    x.fillStyle='#0f3a4f'; x.fillRect(-26,-1,52,1);
+    x.fillStyle='#c9a866'; x.beginPath(); x.moveTo(18,0); x.lineTo(34,0); x.lineTo(32,-3); x.lineTo(20,-3); x.closePath(); x.fill();
+    x.fillStyle='#f5efe3'; x.beginPath(); x.moveTo(27,-3); x.lineTo(27,-19); x.lineTo(35,-6); x.closePath(); x.fill();
+    x.fillStyle='#c9a866'; x.fillRect(26,-19,1.4,16);
   } else if(kind==='sea'){
     // lighthouse with a beam
     x.fillStyle='#dfe7ee'; x.beginPath(); x.moveTo(-6,0); x.lineTo(-3.4,-26); x.lineTo(3.4,-26); x.lineTo(6,0); x.closePath(); x.fill();
