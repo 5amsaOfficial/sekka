@@ -2,9 +2,9 @@
 if(!self.__sekkaSW){
 self.__sekkaSW=1;
 /* sekka service worker: push notifications + app shell cache */
-const CACHE='sekka-v285595';
+const CACHE='sekka-v285596';
 
-const SHELL=['./','./app.css?v=285595','./app.js?v=285595','./index.html','./manifest.webmanifest'];
+const SHELL=['./','./app.css?v=285596','./app.js?v=285596','./index.html','./manifest.webmanifest'];
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const c = await caches.open(CACHE);
