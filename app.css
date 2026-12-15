@@ -66,7 +66,7 @@ body{
 .btn:active{transform:translateY(4px);box-shadow:0 1px 0 #8a5a12,0 1px 0 2px #02060c}
 .btn.ghost{background:var(--panel2);color:var(--cream);box-shadow:0 5px 0 #081420,0 5px 0 2px #02060c}
 .btn.small{font-size:13px;padding:8px 13px}
-.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn[disabled]{opacity:.5;cursor:not-allowed;filter:grayscale(.55);box-shadow:none}
 .btnrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .stage{position:relative;border:2px solid var(--edge);overflow:hidden;box-shadow:6px 6px 0 #02060c;background:#0c1626}
 .stage canvas#scene,.stage canvas#cabin{display:block;width:100%;height:auto;image-rendering:pixelated}
