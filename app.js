@@ -850,7 +850,7 @@ function buildRoutes(){
     const cv=document.createElement('canvas'); cv.width=160; cv.height=72;
     b.appendChild(cv);
     const meta=document.createElement('div'); meta.className='meta';
-    meta.innerHTML='<div class="r1">'+r.from+' → '+r.to+'</div><div class="r2">'+r.tag+' · '+ar(r.stops.length)+' محطات</div>';
+    meta.innerHTML='<div class="r1">'+r.from+' → '+r.to+'</div><div class="r2">'+r.tag+' · <span class="keep">'+ar(r.stops.length)+' محطات</span></div>';
     b.appendChild(meta);
     const len=document.createElement('div'); len.className='len'; len.textContent=r.code; b.appendChild(len);
     b.onclick=()=>{S.route=r;[...wrap.children].forEach(c=>c.classList.remove('sel'));b.classList.add('sel');
