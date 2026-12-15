@@ -2013,7 +2013,7 @@ async function loadInbox(markSeen,force){
     MSG.at=Date.now();
     renderMessages(); paintMsgBadge();
     msgStoreSet({read:read,items:MSG.items.map(it=>({key:it.key,kind:it.kind,data:it.data,at:it.at,read:it.read,left:it.left,fetched:it.fetched,gone:it.gone}))});
-    if(markSeen && MSG.unseen>0){ rpc('sekka_inbox_seen',{p_token:AUTH.token}).then(()=>{MSG.unseen=0;paintMsgBadge();}).catch(()=>{}); }
+    if(markSeen && MSG.unseen>0){ rpc('sekka_inbox_seen',{p_token:AUTH.token}).then(async()=>{ try{ const rr=await rpc('sekka_inbox',{p_token:AUTH.token}); MSG.unseen=(rr&&rr.unseen!=null)?rr.unseen:0; }catch(e){ MSG.unseen=0; } paintMsgBadge(); }).catch(()=>{}); }
   }catch(e){}
 }
 function paintMsgBadge(){
