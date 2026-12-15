@@ -748,7 +748,6 @@ function drawLandmark(x,kind,cx,by,s){
 
 const LINES=[
  'يلا بينا! الرحلة أحلى مع بعض.',
- '__NEXTSTOP__',
  'إنت شغال حلو، كمّل كده.',
  'فاضل شوية ونهبط. خلّيك معانا لحد الآخر!',
  'كل دقيقة بتقرّب الطيارة من الأرض.',
@@ -757,7 +756,7 @@ const LINES=[
  'أحسن رحلة بتبدأ وإنت ماشي، مش مستني.'
 ];
 function nextStopLine(){ const nx=(S.route.stops||[]).find(x=>x.f>S.p); if(!nx) return 'قربنا نوصل.'; const m=Math.max(1,Math.round((nx.f-S.p)*(S.mins||25))); return MINS(m)+' كمان ونعدّي «'+nx.n+'».'; }
-function lineText(i){ const l=LINES[i]; return l==='__NEXTSTOP__'?nextStopLine():l; }
+function lineText(i){ return LINES[i]; }
 const S={route:ROUTES[0],mins:25,running:false,elapsed:0,p:0,landed:false,started:false,
   trips:null,totalMins:null,lineIdx:0,lineAt:0,t:0};
 function ls(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}}
@@ -1622,6 +1621,10 @@ function land(complete){
 function updateHud(){
   const rem=S.mins*60-S.elapsed;
   $('#clock').textContent=fmt(rem);
+  const hn=$('#hudNext');
+  if(hn){ const nx=(S.route.stops||[]).find(x=>x.f>S.p+1e-6);
+    if(nx&&S.started){ hn.style.display='block'; hn.textContent='«'+nx.n+'» بعد '+MINS(Math.max(1,Math.round((nx.f-S.p)*(S.mins||25)))); }
+    else if(hn.style.display!=='none'){ hn.style.display='none'; hn.textContent=''; } }
   $('#tripsTop').textContent=numLab(S.trips);
   const rf=$('#railfill'), pm=$('#planemk');
   if(rf) rf.style.width=(S.p*100).toFixed(1)+'%';
@@ -1763,6 +1766,8 @@ function applyUser(u){
   } set('#chipName',u?u.name:'حسابي');
   const _rt=(u&&typeof u.ride_trips==='number')?u.ride_trips:null, _rm=(u&&typeof u.ride_mins==='number')?u.ride_mins:null;
   set('#pTrips',_rt==null?'—':String(_rt)); set('#pMins',(_rt==null||_rm==null)?'—':minsLab(_rm,_rt));
+  { const t1=$('#pTripsT'); if(t1&&_rt!=null) t1.textContent=pl(_rt,'رحلة','رحلتين','رحلات')+' في حسابك';
+    const t2=$('#pMinsT'); if(t2&&_rm!=null) t2.textContent=pl(Math.round(_rm),'دقيقة','دقيقتين','دقايق')+' في الجو'; }
   const ni=$('#pNameInput'); if(ni&&document.activeElement!==ni) ni.value=u?u.name:'';
   const avc=$('#pAvCv'); if(avc) drawAvatar(avc,u?u.avatar:'pilot',56);
   const nav=$('#navStrip'); if(nav) nav.classList.toggle('show',!!u);
@@ -2727,6 +2732,7 @@ function renderCrew(){
     const rb=$('#crewRideBtn');
     if(rb) rb.textContent = (RIDE && RIDE.id && RIDE.joined) ? 'ارجع لرحلتك ✈️' : 'اركبوا الطيارة ✈️';
     $('#crewTrips').textContent=String(c.trips);
+    { const ct=$('#crewTripsT'); if(ct) ct.textContent=pl(c.trips,'رحلة','رحلتين','رحلات')+' في الشلة'; }
     $('#crewMins').textContent=String(c.total_mins);
     $('#crewCount').textContent='('+c.members.length+' من 10)';
     const mw=$('#crewMembers'); mw.innerHTML='';
@@ -2853,6 +2859,8 @@ function admFail(err){
 function renderAdmin(){
   admNum('#admUsersN',ADM.tot.users); admNum('#admCrewsN',ADM.tot.crews);
   admNum('#admTripsN',ADM.tot.trips); admNum('#admMinsN',minsLab(ADM.tot.mins,ADM.tot.trips));
+  { const at=$('#admTripsT'); if(at) at.textContent=pl(ADM.tot.trips,'رحلة مكتملة','رحلتين مكتملة','رحلات مكتملة');
+    const am=$('#admMinsT'); if(am) am.textContent=pl(Math.round(ADM.tot.mins),'دقيقة','دقيقتين','دقايق')+' في الجو'; }
   document.querySelectorAll('#admTabs .tab').forEach(function(t){ t.classList.toggle('on',t.dataset.tab===ADM.tab); });
   const up=$('#admUsersPane'), cp=$('#admCrewsPane'), rp=$('#admRidesPane');
   if(up) up.style.display=ADM.tab==='users'?'':'none';
@@ -3013,6 +3021,8 @@ function renderAdminCrew(){
     meta.textContent=bits.join(' · ');
   }
   admNum('#acMembersN',ms.length); admNum('#acTripsN',c.trips); admNum('#acMinsN',minsLab(c.mins,c.trips));
+  { const at=$('#acTripsT'); if(at) at.textContent=pl(c.trips,'رحلة مكتملة','رحلتين مكتملة','رحلات مكتملة');
+    const am=$('#acMinsT'); if(am) am.textContent=pl(Math.round(c.mins),'دقيقة','دقيقتين','دقايق')+' في الجو'; }
   const live=$('#acLiveN'); if(live){ live.textContent=c.riding?'أيوه':'مفيش'; live.classList.add('txt'); }
   const mc=$('#acMembersCount'); if(mc) mc.textContent='('+ms.length+' من 10)';
   const mw=$('#acMembersList'); mw.innerHTML='';
