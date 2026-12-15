@@ -751,7 +751,19 @@ S.trips=ls('skystudy.trips',0); S.totalMins=ls('skystudy.mins',0);
 const $=s=>document.querySelector(s);
 function toast(msg,ms){
   const d=document.createElement('div');d.className='toast';d.textContent=msg;
-  $('#toasts').appendChild(d);setTimeout(()=>d.remove(),ms||2600);
+  const box=$('#toasts');
+  /* a toast must never sit on top of something the user can tap: lift the stack above the
+     lowest visible control on the screen, so a bottom action bar always stays reachable */
+  try{
+    let lowTop=0;
+    document.querySelectorAll('button,.btn,[role=button],input').forEach(el=>{
+      if(el.offsetParent===null) return;
+      const r=el.getBoundingClientRect();
+      if(r.height>0 && r.bottom<=window.innerHeight && r.top>lowTop) lowTop=r.top;
+    });
+    box.style.bottom = lowTop>0 ? Math.max(10,window.innerHeight-lowTop+8)+'px' : '';
+  }catch(e){}
+  box.appendChild(d);setTimeout(()=>d.remove(),ms||2600);
 }
 let OFFLINE=false;
 function netPill(on){
@@ -2553,6 +2565,8 @@ function syncToRide(){
   if(onBr){ S.onBreak=true; S.breakStop=RIDE.breakStop||S.breakStop||''; S.breakUntil=RIDE.breakUntil; S.running=false; S.clockBase=S.elapsed; S.resumedAt=0; saveRide(); }
   else if(S.onBreak && !(S.breakUntil>Date.now())){ S.onBreak=false; }
   $('#startBtn').disabled=(onBr?false:S.running); $('#pauseBtn').disabled=(onBr?true:!S.running);
+  /* the ride is already running: the button must say what it does, never offer to start it again */
+  $('#startBtn').textContent = onBr ? 'كمّل المذاكرة ▶' : (S.running ? 'الرحلة شغالة' : 'ابدأ المذاكرة ▶');
   $('#bubble').textContent=breakLine()||(((RIDE&&RIDE.crew_id&&CREW.crew&&((CREW.crew.members||[]).length>1)))?'إنت مع الشلة في نفس الرحلة — الطيارة ماشية بوقت الرحلة.':'الطيارة ماشية بوقت الرحلة.');
 }
 
