@@ -580,7 +580,7 @@ function drawLandmark(x,kind,cx,by,s){
     // Beni Hassan: a steep banded cliff with rock-cut tomb porches
     const R={lit:'#e2c68f',mid:'#bd9a5c',sh:'#9a7a44',dk:'#75592d',dk2:'#54401f'};
     P(-75,0,150,3,R.dk2);
-    const top=[[-75,28],[-67,39],[-59,43],[-52,40],[-45,47],[-37,44],[-29,51],[-21,48],[-13,53],[-5,50],[3,54],[11,49],[19,52],[27,46],[35,49],[43,42],[51,45],[59,36],[67,39],[75,31]];
+    const top=[[-75,3],[-71,14],[-67,30],[-59,43],[-52,40],[-45,47],[-37,44],[-29,51],[-21,48],[-13,53],[-5,50],[3,54],[11,49],[19,52],[27,46],[35,49],[43,42],[51,45],[59,36],[67,32],[71,14],[75,3]];
     for(let i=0;i<top.length-1;i++){ const c=top[i], n=top[i+1];
       for(let gx=c[0];gx<n[0];gx++){ const h=Math.round(c[1]+(n[1]-c[1])*(gx-c[0])/Math.max(1,(n[0]-c[0])));
         P(gx,-h,1,h,R.mid); P(gx,-h,1,2,R.lit);
@@ -624,8 +624,7 @@ function drawLandmark(x,kind,cx,by,s){
     // steps in front of the door
     P(-10,-9,20,3,SN.d); P(-12,-6,24,3,SN.m); P(-14,-3,28,3,SN.d);
     // two flagpoles with pennants
-    P(-46,-56,2,42,SN.d); P(-48,-58,6,3,'#f2a93b'); P(-46,-55,1,4,'#f2a93b');
-    P(44,-54,2,40,SN.d); P(42,-56,6,3,'#f2a93b'); P(45,-53,1,4,'#f2a93b');
+    P(-46,-58,2,58,SN.d); P(-48,-60,6,3,'#f2a93b'); P(-46,-57,1,4,'#f2a93b'); P(44,-56,2,56,SN.d); P(42,-58,6,3,'#f2a93b'); P(45,-55,1,4,'#f2a93b');
     // sand drifts at the base
     for(let i=0;i<9;i++){ const ox=-70+i*17; P(ox,-3,14,3,SD.d); P(ox+2,-5,10,2,'#b8975a'); }
   } else if(kind==='karnak'){
@@ -635,8 +634,7 @@ function drawLandmark(x,kind,cx,by,s){
     pylon(-34); pylon(34);
     P(-34,-52,5,3,'#f2a93b'); P(30,-52,5,3,'#f2a93b');
     P(-12,-40,24,40,'#6b4a2a'); P(-9,-38,18,38,'#17110b'); P(-12,-40,24,2,'#e8d3a8');
-    P(-52,-62,5,16,'#f2e3b6'); P(-51,-60,3,13,'#fff6d8'); P(-53,-64,7,2,'#f2a93b');
-    P(47,-58,4,14,'#f2e3b6'); P(48,-56,2,11,'#fff6d8'); P(46,-60,6,2,'#f2a93b');
+    const ob=(ox,h)=>{for(let r=0;r<h;r++){const w=Math.round(4+3*r/h),x0=ox-Math.round(w/2);P(x0,-h+r,w,1,'#f2e3b6');P(x0,-h+r,Math.max(1,Math.round(w*0.5)),1,'#fff6d8');}P(ox-4,-h-3,9,2,'#f2a93b');P(ox-3,-h-1,7,2,'#e0a060');};ob(-58,46);ob(58,42);
     for(let i=0;i<6;i++){ const ox=-30+i*12; P(ox,-13,7,13,'#b98f57'); P(ox,-13,1,13,'#8f6836'); P(ox,-15,7,2,'#e8d3a8'); }
   } else if(kind==='abusimbel'){
     P(-75,0,150,2,SD.s);
