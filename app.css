@@ -64,7 +64,7 @@ body{
   box-shadow:0 5px 0 #8a5a12,0 5px 0 2px #02060c}
 .btn:hover{filter:brightness(1.07)}
 .btn:active{transform:translateY(4px);box-shadow:0 1px 0 #8a5a12,0 1px 0 2px #02060c}
-.btn.ghost{background:var(--panel2);color:var(--cream);box-shadow:inset 0 0 0 2px var(--edge2),0 5px 0 #081420,0 5px 0 2px #02060c}
+.btn.ghost{background:#2c4869;color:var(--cream);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 5px 0 #081420,0 5px 0 2px #02060c}
 .btn.small{font-size:13px;padding:8px 13px}
 .btn[disabled]{opacity:.5;cursor:not-allowed;filter:grayscale(.55);box-shadow:none}
 .btnrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -263,7 +263,7 @@ footer{font-size:12px;line-height:1.9}
 .mini .led{background:#2a4258}
 .btn{box-shadow:0 5px 0 #8a5a12,0 5px 0 2px #02060c}
 .btn:active{box-shadow:0 1px 0 #8a5a12,0 1px 0 2px #02060c}
-.btn.ghost{box-shadow:0 5px 0 #061019,0 5px 0 2px #02060c}
+.btn.ghost{box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 5px 0 #061019,0 5px 0 2px #02060c}
 .hud-box{background:rgba(14,26,43,.84)}
 .hero-tag{background:rgba(14,26,43,.78)}
 /* ---- accounts ---- */
@@ -326,7 +326,7 @@ footer{font-size:12px;line-height:1.9}
 .pact .btn{font-size:11.5px;padding:5px 9px;box-shadow:0 3px 0 #8a5a12,0 3px 0 2px #02060c}
 .pact .minibtn{font:inherit;font-size:10.5px;font-weight:800;color:var(--gold);background:transparent;border:2px solid var(--gold);padding:2px 8px;cursor:pointer;white-space:nowrap}
 .pact .minibtn:hover{background:rgba(242,169,59,.12)}
-.pact .btn.ghost{box-shadow:inset 0 0 0 2px var(--edge2),0 3px 0 #061019,0 3px 0 2px #02060c}
+.pact .btn.ghost{box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 3px 0 #061019,0 3px 0 2px #02060c}
 .avgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:9px}
 .avopt{background:var(--ink2);border:2px solid var(--edge);padding:5px 3px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
 .avopt canvas{width:38px;height:38px;image-rendering:pixelated}
