@@ -1441,10 +1441,9 @@ function renderCabin(x,o){
         x.fillStyle='#0d1824'; x.fillRect(s.x+14,156,50,40);
         x.fillStyle='#1b2e45'; x.fillRect(s.x+18,160,42,32);
         x.fillStyle='#16263d'; x.fillRect(s.x+14,152,42,30);
-        x.font='bold 18px "Noto Sans Arabic",sans-serif'; x.textAlign='center';
-        x.fillStyle='#f2a93b'; x.fillText('+'+overflow, s.x+38, 173);
-        x.font='bold 13px "Noto Sans Arabic",sans-serif'; x.fillStyle='#cfe0f0';
-        x.fillText('راكب كمان', s.x+38, 191); x.textAlign='start';
+        drawText(x,'+'+overflow,s.x+22,160,2,'#f2a93b');
+        x.fillStyle='#a8bfd6'; x.font='9px "Noto Sans Arabic",sans-serif'; x.textAlign='center';
+        x.fillText('في الرحلة',s.x+39,198); x.textAlign='start';
       } else {
         // empty seat: reads empty at a glance
         x.fillStyle='#16263d'; x.fillRect(s.x+14,152,50,32);
@@ -1821,7 +1820,7 @@ function loop(now){
 $('#goBtn').onclick=()=>startFlight();
 $('#startBtn').onclick=()=>beginStudy();
 $('#pauseBtn').onclick=()=>pauseStudy();
-$('#landBtn').onclick=async()=>{ if(!S.started&&!S.running){ toast('ابدأ الرحلة الأول'); return; } const n=(RIDE.id&&RIDE.members)?RIDE.members.length:1; if(n<=1){ land(false); return; } const ok=await askConfirm('هبوط','هنزّل الطيارة دلوقتي، والرحلة هتنتهي لـ'+ar(n)+' راكب. متأكد؟','هبوط','كمّل'); if(ok) land(false); };
+$('#landBtn').onclick=async()=>{ if(!S.started&&!S.running){ toast('ابدأ الرحلة الأول'); return; } const ok=await askConfirm('هبوط','هنزّل الطيارة دلوقتي ونسجّل اللي ذاكرته. متأكد؟','هبوط','كمّل'); if(ok) land(false); };
 $('#viewBtn').onclick=()=>setView(S.view==='cabin'?'out':'cabin');
 $('#againBtn').onclick=()=>startFlight();
 $('#homeBtn').onclick=()=>{clearRide();rideEndServer();resetFlight();showScreen('scHome');rideRefresh();};
@@ -2714,7 +2713,6 @@ function renderCrewRides(){
        instead of hiding the ones you cannot join */
     const badge=document.createElement('span'); badge.className='crewbadge';
     if(r.mine){ badge.textContent='إنت في الرحلة'; row.appendChild(badge); }
-    else if(r.landed){ badge.className='crewbadge'; badge.textContent='نزلت من الرحلة دي'; row.appendChild(badge); }
     else if(r.joinable===false){ badge.className='crewbadge'; badge.textContent=(cnt>=10?'مليانة':'مقفولة للانضمام'); row.appendChild(badge); }
     else { const b=document.createElement('button'); b.className='btn small'; b.textContent='انضم ليه'; b.onclick=()=>joinRideById(r.id); row.appendChild(b); }
     w.appendChild(row);
