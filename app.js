@@ -2525,7 +2525,7 @@ async function rideRefresh(){
       try{ await rpc('sekka_ride_end',{p_token:AUTH.token}); }catch(e){}
       return;
     }
-    if(!r.ride && !RIDE.id && window.__rideRestored && S.started){   /* the server has no ride: the local copy is a ghost */
+    if(!r.ride && !RIDE.id && window.__rideRestored && S.started && !$('#scLanded').classList.contains('on')){   /* the server has no ride: the local copy is a ghost. The landing summary is the exception: right after a landing the server has already closed the ride, so this guard yanked the rider off the summary about a second after it painted. Keep the summary up until the rider taps the buttons on it. */
       clearRide(); resetFlight(); showScreen('scHome'); setNav('scHome'); return;
     }
     if(!r.ride && RIDE.id && RIDE.joined){                    /* the ride ended without me: close the flight here too */
