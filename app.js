@@ -765,10 +765,39 @@ function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
    The old localStorage counters are removed here so no device can paint a number the server disagrees with. */
 try{localStorage.removeItem('skystudy.trips');localStorage.removeItem('skystudy.mins');}catch(e){}
 const $=s=>document.querySelector(s);
-function toast(msg,ms){
+function toast(msg,ms,protectedHome=false){
   const d=document.createElement('div');d.className='toast';d.textContent=msg;
   const box=$('#toasts');
+  for(const old of box.querySelectorAll('[data-welcome]')) old.remove();
   box.appendChild(d);
+  if(protectedHome){
+    d.dataset.welcome='1';
+    d.style.width='max-content'; d.style.maxWidth='calc(100vw - 36px)';
+    // Measure the visible home, not the sign-in form. Only use a genuine low gap.
+    const place=()=>{
+      if(!d.isConnected || !$('#scHome').classList.contains('on')){ finish(); return; }
+      const vh=window.visualViewport?.height||innerHeight;
+      const h=d.getBoundingClientRect().height+12; // shadow and entry animation
+      const blocked=[...document.querySelectorAll('.topbar,.navstrip,#scHome > .hero,#scHome > .panel,footer')]
+        .map(el=>el.getBoundingClientRect()).filter(r=>r.height>0&&r.bottom>0&&r.top<vh)
+        .sort((a,b)=>b.bottom-a.bottom);
+      let end=vh-8;
+      for(const r of blocked){
+        if(end-Math.max(r.bottom+6,vh*.5)>=h) break;
+        end=Math.min(end,r.top-6);
+      }
+      if(end-h<vh*.5){ finish(); return; }
+      box.style.bottom=Math.ceil(innerHeight-end+10)+'px';
+    };
+    const finish=()=>{ d.remove(); removeEventListener('scroll',place); removeEventListener('resize',place); window.visualViewport?.removeEventListener('resize',place); };
+    place();
+    if(d.isConnected){
+      addEventListener('scroll',place,{passive:true}); addEventListener('resize',place);
+      window.visualViewport?.addEventListener('resize',place);
+      setTimeout(finish,ms||1500);
+    }
+    return;
+  }
   /* a toast must never cover something tappable: sit it in the tallest band of the screen that no
      control occupies. If the message is too tall for any free band, fall back to just above the
      lowest control. */
@@ -1879,8 +1908,9 @@ async function doAuth(){
     resetAccountState();
     AUTH.token=res.token; tokenSet(res.token); applyUser(res.user); authBusy(false); startAccountPoll();
     $('#fPass').value=''; authErr('');
-    toast('أهلاً '+res.user.name+' 👋');
     showScreen('scHome'); setNav('scHome'); drawHero(); loadInbox(false); loadCrew();
+    const epoch=AUTH.epoch;
+    requestAnimationFrame(()=>{ if(sessionActive(epoch) && $('#scHome').classList.contains('on')) toast('أهلاً '+res.user.name+' 👋',1500,true); });
   }catch(e){ authErr('النت مش راضي يوصل، جرّب تاني'); authBusy(false); }
 }
 async function refreshMe(){
