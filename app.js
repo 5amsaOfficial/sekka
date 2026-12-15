@@ -1493,11 +1493,13 @@ function restoreRide(){
   return true;
 }
 async function startFlight(fromRide){
+  const epoch=AUTH.epoch;
   resetFlight(); buildCrew(); setView('cabin'); showScreen('scFlight');
-  setTimeout(()=>{drawSceneNow();},30);
+  setTimeout(()=>{if(AUTH.epoch===epoch) drawSceneNow();},30);
   if(fromRide) return;
   // never start a new crew ride before we know whether one is already running
   try{ await rideRefresh(); }catch(e){}
+  if(!sessionActive(epoch)) return;
   if(RIDE.id && RIDE.joined){ syncToRide(); return; }
   if(RIDE.id && !RIDE.joined){ rideJoinServer(); return; }
   rideStartServer();
@@ -1505,7 +1507,7 @@ async function startFlight(fromRide){
 function beginStudy(){
   if(S.running)return;
   if(S.onBreak){ S.onBreak=false; S.breakUntil=0; RIDE.breakUntil=0; RIDE.breakStop='';
-    if(AUTH.token){ Promise.resolve().then(()=>rpc('sekka_ride_resume',{p_token:AUTH.token})).then(r=>{ if(r&&r.ride){ rideApply(r.ride); } else if(r&&r.error){ toast('الراحة متسجلتش على السيرفر — جرّب تاني'); } }).catch(()=>toast('مش عارف ألغي الراحة على السيرفر')); } }
+    if(AUTH.token){ rpc('sekka_ride_resume',{p_token:AUTH.token}).then(r=>{ if(r&&r.ride){ rideApply(r.ride); } else if(r&&r.error){ toast('الراحة متسجلتش على السيرفر — جرّب تاني'); } }).catch(e=>{if(e!==SESSION_CHANGED) toast('مش عارف ألغي الراحة على السيرفر');}); } }
   S.running=true; S.started=true;
   S.clockBase=S.elapsed; S.resumedAt=Date.now();
   saveRide();
@@ -1557,7 +1559,7 @@ function pauseStudy(){
           toast($('#bubble').textContent);
         }
       })
-      .catch(()=>toast('الراحة متسجلتش على السيرفر — جرّب تاني')); }
+      .catch(e=>{if(e!==SESSION_CHANGED) toast('الراحة متسجلتش على السيرفر — جرّب تاني');}); }
     S.running=false; { const _se=serverElapsed(); if(_se!=null) S.elapsed=_se; else if(S.resumedAt){ S.elapsed=Math.min(S.mins*60,(S.clockBase||0)+(Date.now()-S.resumedAt)/1000); } }
     S.resumedAt=0; S.clockBase=S.elapsed;
     saveRide(); broadcastRide(); $('#startBtn').disabled=false; $('#pauseBtn').disabled=true;
@@ -1576,12 +1578,14 @@ function land(complete){
   /* the server sends mine=true for anyone sitting in the ride, so decide by who started it:
      a member leaving must call leave (his seat frees, the ride keeps flying), never end */
   const _mine=!!(RIDE.by && AUTH.user && RIDE.by===AUTH.user.username);
+  const epoch=AUTH.epoch, token=AUTH.token;
   (async function(){
     let ok=false;
-    for(let i=0;i<2 && !ok;i++){
-      try{ await rpc(_mine?'sekka_ride_end':'sekka_ride_leave',{p_token:AUTH.token}); ok=true; }
-      catch(e){ await new Promise(r=>setTimeout(r,1500)); }
+    for(let i=0;i<2 && !ok && sessionActive(epoch);i++){
+      try{ await rpc(_mine?'sekka_ride_end':'sekka_ride_leave',{p_token:token}); ok=true; }
+      catch(e){ if(e===SESSION_CHANGED) return; await new Promise(r=>setTimeout(r,1500)); }
     }
+    if(!sessionActive(epoch)) return;
     if(!ok) toast('الرحلة لسه مسجّلة على السيرفر — اضغط هبوط تاني');
     try{ rideApply(null); }catch(e){}
     broadcastRide(); S.landing=false;
@@ -1604,10 +1608,10 @@ function land(complete){
     $('#landLine').textContent='نزلت قبل الآخر. الرحلة دي بتتسجل رحلة في عددك وفي الشلة، بس الدقايق اللي بتتحسب هي اللي طارت ('+ar(_flown)+' من '+ar(S.mins)+')، والمحطات اللي عدّيتها ('+ar(_got)+' من '+ar(_stops.length)+'). المذاكرة اللي عملتها محسوبة.';
     // the screen promises the studied minutes are kept: credit them, without counting a trip
     const studied=Math.max(0,Math.round(S.elapsed/60));
-    if(AUTH.token && studied>0){ Promise.resolve().then(()=>rpc('sekka_trip',{p_token:AUTH.token,p_mins:studied,p_trip:false})).then(r=>{ if(r&&r.user){ AUTH.user=r.user; S.totalMins=(typeof r.user.ride_mins==='number')?r.user.ride_mins:S.totalMins; }
+    if(token && studied>0){ rpc('sekka_trip',{p_token:token,p_mins:studied,p_trip:false}).then(r=>{ if(r&&r.user){ AUTH.user=r.user; S.totalMins=(typeof r.user.ride_mins==='number')?r.user.ride_mins:S.totalMins; }
       const sc=document.getElementById('stMins'); if(sc) sc.textContent=String(studied);
       /* the lifetime numbers come from the same place the profile reads them, so the two screens never disagree */
-      return refreshMe().then(()=>paintLandTotals()); }).catch(()=>{}); }
+      return refreshMe().then(()=>{if(sessionActive(epoch)) paintLandTotals();}); }).catch(()=>{}); }
   }
   $('#stMins').textContent=String(mins);
   $('#stStops').textContent=String(complete?S.route.stops.length:Math.max(0,passed-1));
@@ -1619,7 +1623,7 @@ function land(complete){
   showScreen('scLanded');
   /* the panel paints before the server answers; re-read so an early landing, which the server still counts,
      does not leave the count one ride behind */
-  Promise.resolve().then(()=>refreshMe()).then(()=>paintLandTotals()).catch(()=>{});
+  Promise.resolve().then(()=>sessionActive(epoch)&&refreshMe()).then(()=>{if(sessionActive(epoch)) paintLandTotals();}).catch(()=>{});
 }
 /* ---- hud ---- */
 function updateHud(){
@@ -1648,7 +1652,8 @@ function updateHud(){
   if(S.running && S.t-S.lineAt>13){
     S.lineAt=S.t; S.lineIdx=(S.lineIdx+1)%LINES.length;
     const b=$('#bubble'); b.style.opacity=0;
-    setTimeout(()=>{b.textContent=breakLine()||lineText(S.lineIdx);b.style.opacity=1;},180);
+    const epoch=AUTH.epoch;
+    setTimeout(()=>{if(sessionActive(epoch)){ b.textContent=breakLine()||lineText(S.lineIdx);b.style.opacity=1; }},180);
   }
 }
 const sceneCv=$('#scene'), scx=sceneCv.getContext('2d');
@@ -1689,9 +1694,9 @@ function loop(now){
   if(S.onBreak){
     const left=Math.round((S.breakUntil-Date.now())/1000);
     if(left<=0){ S.onBreak=false; S.breakUntil=0;
-      if(AUTH.token){ Promise.resolve().then(()=>rpc('sekka_ride_resume',{p_token:AUTH.token}))
+      if(AUTH.token){ rpc('sekka_ride_resume',{p_token:AUTH.token})
         .then(r=>{ if(r&&r.ride){ rideApply(r.ride); } else { RIDE.breakStop=''; RIDE.breakUntil=0; broadcastRide(); if(r&&r.error) toast('الراحة متسجلتش على السيرفر — جرّب تاني'); } })
-        .catch(()=>toast('النت قطع — الراحة لسه على السيرفر')); }
+        .catch(e=>{if(e!==SESSION_CHANGED) toast('النت قطع — الراحة لسه على السيرفر');}); }
       beginStudy(); toast('خلصت الراحة — يلا نكمّل'); }
     else if(left%5===0){ const b=$('#bubble'); if(b&&b.textContent.indexOf('راحة')===0) b.textContent='راحة عند '+(S.breakStop||'المحطة')+' — فاضل '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0'); }
     if(!S._rbb||S.t-S._rbb>1){ S._rbb=S.t; renderRideBanner(); }
@@ -1747,11 +1752,79 @@ const API='https://tlonjsputkfyeybuwlbo.supabase.co/rest/v1/rpc';
 const AKEY='sb_publishable_VlbI1gaxYG0H1Tmoh8LyhQ_3WR0q7rr';
 const TKEY='sekka.token';
 const BUILD=(function(){try{for(var i=0;i<document.childNodes.length;i++){var n=document.childNodes[i];if(n.nodeType===8){var m=/sekka build:\s*(\d+)/.exec(n.nodeValue||'');if(m)return m[1];}}}catch(e){}return 'dev';})();
-const AUTH={token:null,user:null,busy:false,mode:'up'};
+const AUTH={token:null,user:null,busy:false,mode:'up',epoch:0,abort:new AbortController()};
+const SESSION_CHANGED=Symbol('session changed');
+let accountPoll=null, accountMarkup=null, cancelConfirm=null, pushReset=Promise.resolve();
+function sessionActive(epoch){ return AUTH.epoch===epoch && !!AUTH.token; }
 async function rpc(fn,body){
-  const r=await fetch(API+'/'+fn,{method:'POST',headers:{'apikey':AKEY,'Authorization':'Bearer '+AKEY,'Content-Type':'application/json'},body:JSON.stringify(body||{})});
-  if(!r.ok) throw new Error('net');
-  return r.json();
+  const epoch=AUTH.epoch, token=body&&body.p_token;
+  const detached=fn==='sekka_logout';
+  const entry=detached || fn==='sekka_login' || fn==='sekka_signup';
+  if(!entry && (!token || token!==(AUTH.token||tokenGet()))) throw SESSION_CHANGED;
+  try {
+    const r=await fetch(API+'/'+fn,{method:'POST',headers:{'apikey':AKEY,'Authorization':'Bearer '+AKEY,'Content-Type':'application/json'},body:JSON.stringify(body||{}),...(detached?{}:{signal:AUTH.abort.signal})});
+    if(!r.ok) throw new Error('net');
+    const result=await r.json();
+    if(!detached && epoch!==AUTH.epoch) throw SESSION_CHANGED;
+    return result;
+  } catch(e){ if(!detached && epoch!==AUTH.epoch) throw SESSION_CHANGED; throw e; }
+}
+const ACCOUNT_CONTENT=[
+  'rbLine','rbAv','rjLine','rjAv','rbLine2','rbAv2','rjLine2','rjAv2','friendsHint','crew','stMins','stMinsT','stTrips','stTripsT','stStops','stStopsT','stStreak','landHead','landTitle','landLine','landStops',
+  'crewName','crewBadge','crewTrips','crewTripsT','crewMins','crewMinsT','crewCount','crewReqWrap','crewMineReq','crewMembers','crewRides','crewAddWrap','crewListWrap',
+  'fSearchWrap','fReqWrap','fListWrap','msgReqWrap','msgFriendWrap','msgCrewWrap','msgReadWrap','msgEmpty','notifText','notifReason','avGrid',
+  'admUsersN','admUsersT','admCrewsN','admCrewsT','admTripsN','admTripsT','admMinsN','admMinsT','admUsersCount','admUsersList','admCrewsCount','admCrewsList','admRidesCount','admRidesList',
+  'acName','acBadge','acMeta','acMembersN','acTripsN','acTripsT','acMinsN','acMinsT','acLiveN','acMembersCount','acMembersList','acRidesCount','acRidesList',
+  'arName','arState','arMeta','arMins','arLeft','arRidersList','cfTitle','cfMsg','toasts'
+];
+function captureAccountMarkup(){
+  if(!accountMarkup) accountMarkup=ACCOUNT_CONTENT.map(id=>document.getElementById(id)).filter(Boolean).map(el=>[el,el.innerHTML,el.className,el.getAttribute('style')]);
+}
+function removeAccountStorage(){
+  try{
+    // Pages shares an origin with other projects. Remove Sekka data, not another site's data.
+    const keys=Array.from({length:localStorage.length},(_,i)=>localStorage.key(i));
+    for(const k of keys) if(k && /^(sekka|skystudy)\./.test(k) && !/^(sekka\.build$|sekka\.pref\.)/.test(k)) localStorage.removeItem(k);
+  }catch(e){}
+}
+function resetAccountState(){
+  AUTH.epoch++; AUTH.abort.abort(); AUTH.abort=new AbortController(); AUTH.token=null;
+  clearInterval(accountPoll); accountPoll=null;
+  clearTimeout(searchTimer); searchTimer=null;
+  if(cancelConfirm) cancelConfirm(false);
+  if(SB && SBCH){ try{ Promise.resolve(SB.removeChannel(SBCH)).catch(()=>{}); }catch(e){} }
+  SBCH=null; SBWAIT=[];
+  removeAccountStorage(); window.__rideRestored=false;
+  Object.assign(SOC,{friends:[],incoming:[],outgoing:[],search:[],searching:false,q:'',at:0});
+  Object.assign(MSG,{reqs:[],friend:[],crew:[],unseen:0,items:[],at:0,gone:[],goneIds:[]});
+  Object.assign(CREW,{crew:null,list:[]}); CREWREQ={pending:[],mine:[]};
+  Object.assign(ADM,{tab:'users',users:[],crews:[],rides:[],tot:{},q:'',detail:null});
+  Object.keys(RIDE).forEach(k=>delete RIDE[k]);
+  Object.assign(RIDE,{id:null,members:[],count:0,joined:false,from:'',to:'',mins:0,startedAt:0,by:'',crewList:[],crewFlying:[]});
+  Object.keys(S).forEach(k=>delete S[k]);
+  Object.assign(S,{route:ROUTES[0],mins:routeMins(ROUTES[0]),running:false,elapsed:0,p:0,landed:false,started:false,trips:null,totalMins:null,lineIdx:0,lineAt:0,t:0,view:'cabin'});
+  PUSH_BUSY=false; PUSH_FAIL=null; PUSH_SUBS=null;
+  for(const [el,html,cls,style] of accountMarkup||[]){ el.innerHTML=html; el.className=cls; if(style===null) el.removeAttribute('style'); else el.setAttribute('style',style); }
+  for(const id of ['fUser','fPass','fName','pNameInput','fSearch','admQ','crewNewName','crewJoinName']) document.getElementById(id).value='';
+  $('#crewPrivate').checked=false; $('#joinableChk').checked=true;
+  $('#crewMine').hidden=true; $('#crewMine').style.display='none'; $('#crewNone').hidden=false; $('#crewNone').style.display='';
+  $('#notifBar').style.display='none'; $('#startBtn').textContent='ابدأ الرحلة ▶'; $('#crewRideBtn').textContent='اركبوا الطيارة ✈️';
+  applyUser(null); setNav('scHome'); renderRideBanner(); paintMsgBadge(); resetFlight();
+  __ptLast=''; $('#bubble').style.opacity=1; setView('cabin'); buildRoutes();
+}
+function startAccountPoll(){
+  clearInterval(accountPoll);
+  const epoch=AUTH.epoch;
+  accountPoll=setInterval(()=>{ if(sessionActive(epoch)) loadInbox(false); },60000);
+}
+async function detachAccountPush(){
+  try{
+    if(!navigator.serviceWorker) return;
+    const reg=await navigator.serviceWorker.getRegistration('./');
+    if(!reg || !reg.scope.startsWith(new URL('./',location.href).href)) return;
+    if(reg.getNotifications) for(const note of await reg.getNotifications()) note.close();
+    const sub=await reg.pushManager.getSubscription(); if(sub) await sub.unsubscribe();
+  }catch(e){}
 }
 function tokenGet(){try{return localStorage.getItem(TKEY)}catch(e){return null}}
 function tokenSet(t){try{t?localStorage.setItem(TKEY,t):localStorage.removeItem(TKEY)}catch(e){}}
@@ -1779,7 +1852,7 @@ function applyUser(u){
   const pab=$('#pAdmin'); if(pab) pab.style.display=adm?'':'none';
   const nab=$('#navAdmin'); if(nab) nab.style.display=adm?'':'none';
   if(u) lsSet('sekka.user',u);
-  if(u && !window.__rideRestored){ window.__rideRestored=true; setTimeout(()=>{ try{ restoreRide(); }catch(e){} },60); }
+  if(u && !window.__rideRestored){ window.__rideRestored=true; const epoch=AUTH.epoch; setTimeout(()=>{ if(sessionActive(epoch)) try{ restoreRide(); }catch(e){} },60); }
 }
 function authErr(msg){const e=$('#authErr'); if(!e)return; e.textContent=msg||''; e.classList.toggle('on',!!msg);}
 function authBusy(b){
@@ -1803,19 +1876,21 @@ async function doAuth(){
       const f=(res.error==='taken'||res.error==='bad_username')?$('#fUser'):$('#fPass');
       if(f) f.focus();
       return;}
-    AUTH.token=res.token; tokenSet(res.token); applyUser(res.user); authBusy(false);
+    resetAccountState();
+    AUTH.token=res.token; tokenSet(res.token); applyUser(res.user); authBusy(false); startAccountPoll();
     $('#fPass').value=''; authErr('');
     toast('أهلاً '+res.user.name+' 👋');
-    showScreen('scHome'); setNav('scHome'); drawHero(); loadInbox(false);
+    showScreen('scHome'); setNav('scHome'); drawHero(); loadInbox(false); loadCrew();
   }catch(e){ authErr('النت مش راضي يوصل، جرّب تاني'); authBusy(false); }
 }
 async function refreshMe(){
   const t=tokenGet(); if(!t){AUTH.token=null;return false;}
   try{
     const r=await rpc('sekka_me',{p_token:t});
-    if(r.error){tokenSet(null);AUTH.token=null;return false;}
+    if(r.error){resetAccountState();return false;}
     AUTH.token=t; applyUser(r.user); pushStatus(); return true;
   }catch(e){
+    if(e===SESSION_CHANGED || tokenGet()!==t) return false;
     const cached=ls('sekka.user',null);
     if(cached){AUTH.token=t;applyUser(cached);return true;}
     return false;
@@ -1826,9 +1901,9 @@ async function doLogout(){
   const sure=await askConfirm('تسجيل خروج','هتخرج من حسابك على الجهاز ده. لو في رحلة ماشية بتفضل محفوظة على السيرفر، وتلاقيها أول ما تدخل تاني.','تسجيل خروج','بلاش');
   if(!sure) return;
   const t=AUTH.token||tokenGet();
-  try{ if(t) await rpc('sekka_logout',{p_token:t}); }catch(e){}
-  tokenSet(null); AUTH.token=null; AUTH.user=null; applyUser(null);
-  $('#pNameInput').value=''; $('#fPass').value='';
+  resetAccountState();
+  pushReset=pushReset.then(detachAccountPush);
+  if(t) rpc('sekka_logout',{p_token:t}).catch(()=>{});
   showScreen('scAuth'); authErr('');
   toast('خرجت من الحساب');
 }
@@ -1839,7 +1914,7 @@ async function saveName(){
     const r=await rpc('sekka_rename',{p_token:AUTH.token,p_name:cln(v)});
     if(r.error){toast(AUTH_ERR[r.error]||'مش عارف أحفظ الاسم');return;}
     applyUser(r.user); toast('تم حفظ الاسم');
-  }catch(e){ toast('النت مش راضي يوصل'); }
+  }catch(e){ if(e!==SESSION_CHANGED) toast('النت مش راضي يوصل'); }
 }
 async function pushTrip(mins){
   if(!AUTH.token) return;
@@ -1892,11 +1967,11 @@ function wireAuth(){
   const aq=$('#admQ'); if(aq) aq.addEventListener('input',function(){ ADM.q=aq.value; renderAdmUsers(); });
 }
 async function initAuth(){
-  wireAuth();
+  captureAccountMarkup(); wireAuth();
   const ok=await refreshMe();
-  if(!ok) applyUser(null);
+  if(!ok) resetAccountState();
   showScreen(ok?'scHome':'scAuth');
-  if(ok){ setNav('scHome'); drawHero(); await loadCrew(); }
+  if(ok){ setNav('scHome'); drawHero(); startAccountPoll(); loadInbox(false); await loadCrew(); }
   drawAuthHero();
   setTimeout(drawAuthHero,320); setTimeout(drawAuthHero,1050);
   addEventListener('resize',()=>{ if($('#scAuth').classList.contains('on')) drawAuthHero(); });
@@ -2083,6 +2158,7 @@ async function loadFriends(force){
     SOC.at=Date.now();
     renderFriends();
   }catch(e){
+    if(e===SESSION_CHANGED) return;
     const w=$('#fListWrap');
     if(w&&!w.children.length){ w.innerHTML=''; const n=document.createElement('div'); n.className='empty';
       n.textContent='مش قادر أوصل بالسيرفر — اتأكد من النت وجرب تاني.'; w.appendChild(n); }
@@ -2134,7 +2210,7 @@ async function loadInbox(markSeen,force){
   try{
     const r=await rpc('sekka_inbox',{p_token:AUTH.token});
     if(r&&r.error) return;
-    try{ const gg=await rpc('sekka_gone_list',{p_token:AUTH.token}); MSG.gone=(gg&&gg.gone)||[]; MSG.goneIds=(gg&&gg.gone_ids)||[]; }catch(e){}
+    try{ const gg=await rpc('sekka_gone_list',{p_token:AUTH.token}); MSG.gone=(gg&&gg.gone)||[]; MSG.goneIds=(gg&&gg.gone_ids)||[]; }catch(e){if(e===SESSION_CHANGED) return;}
     const now=Date.now();
     const st=msgStore(); const read=st.read||{}; const old=st.items||[];
     const cur=[];
@@ -2164,7 +2240,14 @@ async function loadInbox(markSeen,force){
     MSG.at=Date.now();
     renderMessages(); paintMsgBadge();
     msgStoreSet({read:read,items:MSG.items.map(it=>({key:it.key,kind:it.kind,data:it.data,at:it.at,read:it.read,left:it.left,fetched:it.fetched,gone:it.gone}))});
-    if(markSeen && MSG.unseen>0){ rpc('sekka_inbox_seen',{p_token:AUTH.token}).then(async()=>{ try{ const rr=await rpc('sekka_inbox',{p_token:AUTH.token}); MSG.unseen=(rr&&rr.unseen!=null)?rr.unseen:0; }catch(e){ MSG.unseen=0; } paintMsgBadge(); }).catch(()=>{}); }
+    if(markSeen && MSG.unseen>0){
+      const epoch=AUTH.epoch, token=AUTH.token;
+      rpc('sekka_inbox_seen',{p_token:token}).then(async()=>{
+        if(!sessionActive(epoch)) return;
+        try{ const rr=await rpc('sekka_inbox',{p_token:token}); if(!sessionActive(epoch)) return; MSG.unseen=(rr&&rr.unseen!=null)?rr.unseen:0; }catch(e){ if(!sessionActive(epoch)) return; MSG.unseen=0; }
+        paintMsgBadge();
+      }).catch(()=>{});
+    }
   }catch(e){}
 }
 function paintMsgBadge(){
@@ -2300,9 +2383,11 @@ async function pushReg(){
   if(!('serviceWorker' in navigator)) throw new Error('no_service_worker');
   return await navigator.serviceWorker.register('sw.js',{scope:'./'});
 }
-async function pushSubscribe(reg){
+async function pushSubscribe(reg,epoch){
   let sub=await reg.pushManager.getSubscription();
+  if(!sessionActive(epoch)) throw SESSION_CHANGED;
   if(!sub) sub=await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:u8(VAPID_PUB)});
+  if(!sessionActive(epoch)){ try{ await sub.unsubscribe(); }catch(e){} throw SESSION_CHANGED; }
   const j=sub.toJSON();
   const res=await rpc('sekka_push_sub',{p_token:AUTH.token,p_endpoint:j.endpoint,p_p256dh:(j.keys||{}).p256dh||'',p_auth:(j.keys||{}).auth||''});
   if(res&&res.error) throw new Error('rpc:'+res.error);
@@ -2324,29 +2409,34 @@ async function pushStatus(){
   }catch(e){ return PUSH_SUBS; }
 }
 async function enablePush(){
-  if(PUSH_BUSY) return;
+  if(PUSH_BUSY || !AUTH.token) return;
+  const epoch=AUTH.epoch;
   const st=pushState();
   if(st!=='ask'&&st!=='no_sub'){ renderNotifBar(); return; }
   PUSH_BUSY=true;
   try{
-    if(await looksPrivate()){ setPushFail('private','quota'); return; }
+    await pushReset; if(!sessionActive(epoch)) return;
+    const privateMode=await looksPrivate(); if(!sessionActive(epoch)) return;
+    if(privateMode){ setPushFail('private','quota'); return; }
     if(st==='ask'){
       let p;
       try{ p=await Notification.requestPermission(); }
-      catch(err){ setPushFail('perm',(err&&err.name)||'request_failed'); return; }
+      catch(err){ if(!sessionActive(epoch)) return; setPushFail('perm',(err&&err.name)||'request_failed'); return; }
+      if(!sessionActive(epoch)) return;
       if(p!=='granted'){ setPushFail('perm','permission:'+p); renderNotifBar(); return; }
     }
     let reg;
     try{ reg=await pushReg(); }
-    catch(err){ setPushFail('sw',(err&&err.name)||'register_failed'); return; }
-    try{ await pushSubscribe(reg); }
-    catch(err){ setPushFail('sub',((err&&err.name)||'subscribe_failed')+(err&&err.message?(' · '+err.message.slice(0,70)):'')); return; }
-    await pushStatus();
+    catch(err){ if(!sessionActive(epoch)) return; setPushFail('sw',(err&&err.name)||'register_failed'); return; }
+    if(!sessionActive(epoch)) return;
+    try{ await pushSubscribe(reg,epoch); }
+    catch(err){ if(!sessionActive(epoch)) return; setPushFail('sub',((err&&err.name)||'subscribe_failed')+(err&&err.message?(' · '+err.message.slice(0,70)):'')); return; }
+    await pushStatus(); if(!sessionActive(epoch)) return;
     if(PUSH_SUBS===0){ setPushFail('sub','stored:0'); return; }
     PUSH_FAIL=null;
     renderNotifBar();
     toast('الإشعارات اتفعّلت 🔔');
-  } finally { PUSH_BUSY=false; }
+  } finally { if(sessionActive(epoch)) PUSH_BUSY=false; }
 }
 async function pushNotify(kind, rideId){
   try{
@@ -2356,7 +2446,7 @@ async function pushNotify(kind, rideId){
   }catch(e){}
 }
 async function joinFriendRide(rideId,key){
-  const snap=msgOptimisticRead(key);
+  const epoch=AUTH.epoch, snap=msgOptimisticRead(key);
   try{
     const r=await rpc('sekka_ride_join_friend',{p_token:AUTH.token,p_ride:rideId});
     if(r&&r.error){ msgRestore(snap); toast(r.error==='not_joinable'?'الرحلة دي مش متاحة':(r.error==='no_ride'?'الرحلة خلصت':'مش عارف')); await loadInbox(false); return; }
@@ -2364,11 +2454,12 @@ async function joinFriendRide(rideId,key){
     broadcastRide();
     toast('دخلت الرحلة ✈️');
     await loadInbox(false);
-    goScreen('scHome');
-  }catch(e){ msgRestore(snap); toast('النت مش راضي يوصل — الرحلة زي ما هي'); }
+    if(sessionActive(epoch)) goScreen('scHome');
+  }catch(e){ if(e===SESSION_CHANGED) return; msgRestore(snap); toast('النت مش راضي يوصل — الرحلة زي ما هي'); }
 }
 let searchTimer=null;
 function onSearchInput(){
+  if(!AUTH.token) return; const epoch=AUTH.epoch;
   const q=($('#fSearch').value||'').trim();
   clearTimeout(searchTimer);
   SOC.q=q;
@@ -2377,6 +2468,7 @@ function onSearchInput(){
   searchTimer=setTimeout(async()=>{
     let list=[];
     try{ const r=await rpc('sekka_friend_search',{p_token:AUTH.token,p_q:q}); list=r.users||[]; }catch(e){ list=[]; }
+    if(!sessionActive(epoch)) return;
     SOC.searching=false;
     if((SOC.q||'')!==q) return;            /* a newer keystroke already owns the box */
     SOC.search=list; renderFriends();
@@ -2389,7 +2481,7 @@ async function quickAdd(p){
     pushNotify('friend_request');
     SOC.search=[]; SOC.q=''; $('#fSearch').value='';
     await loadFriends(true);
-  }catch(e){ toast('النت مش راضي يوصل'); }
+  }catch(e){ if(e!==SESSION_CHANGED) toast('النت مش راضي يوصل'); }
 }
 function msgSnap(){ return {items:MSG.items.slice(), unseen:MSG.unseen}; }
 function msgRestore(snap){ MSG.items=snap.items; MSG.unseen=snap.unseen; renderMessages(); paintMsgBadge(); }
@@ -2405,7 +2497,7 @@ async function respondFriend(username,accept,key){
   try{ const r=await rpc('sekka_friend_respond',{p_token:AUTH.token,p_username:username,p_accept:accept});
     if(r&&r.error){ msgRestore(snap); toast('السيرفر رفض الطلب — جرب تاني'); return; }
     toast(accept?'بقيتوا صحاب 🎉':'اتشال'); await loadFriends(true); await loadInbox(true,true);
-  }catch(e){ msgRestore(snap); toast('النت مش راضي يوصل — الطلب زي ما هو'); }
+  }catch(e){ if(e===SESSION_CHANGED) return; msgRestore(snap); toast('النت مش راضي يوصل — الطلب زي ما هو'); }
 }
 async function removeFriend(username,name){
   const label=String(name||username||'').trim();
@@ -2428,7 +2520,7 @@ function renderAvatarGrid(){
 async function setAvatar(id){
   try{ const r=await rpc('sekka_avatar_set',{p_token:AUTH.token,p_avatar:id});
     if(r.user){ applyUser(r.user); renderAvatarGrid(); toast('الشخصية اتغيرت'); }
-  }catch(e){ toast('النت مش راضي يوصل'); }
+  }catch(e){ if(e!==SESSION_CHANGED) toast('النت مش راضي يوصل'); }
 }
 function setNav(id){
   document.querySelectorAll('#navStrip .nv').forEach(b=>b.classList.toggle('on',b.dataset.go===id));
@@ -2491,7 +2583,7 @@ async function joinRideById(id){
     if(r&&r.error){ toast(r.error==='not_joinable'?'الرحلة دي مش متاحة للشلة':(r.error==='no_ride'?'الرحلة خلصت':'مش عارف')); await rideRefresh(); return; }
     if(r&&r.ride) rideApply(r.ride);
     broadcastRide(); await rideRefresh(); toast('دخلت الرحلة ✈️');
-  }catch(e){ toast('النت مش راضي يوصل'); }
+  }catch(e){ if(e!==SESSION_CHANGED) toast('النت مش راضي يوصل'); }
 }
 function renderRideBanner(){
   const inRide = !!(RIDE.id && RIDE.joined);
@@ -2558,8 +2650,9 @@ function rideChannel(){
   try{
     if(!SB) SB=window.supabase.createClient('https://tlonjsputkfyeybuwlbo.supabase.co',AKEY);
     if(!SB) return null;
+    const epoch=AUTH.epoch;
     SBCH=SB.channel('sekka-ride-'+CREW.crew.id,{config:{broadcast:{self:false}}})
-      .on('broadcast',{event:'ride'},()=>{ rideRefresh(); })
+      .on('broadcast',{event:'ride'},()=>{ if(sessionActive(epoch)) rideRefresh(); })
       .subscribe();
   }catch(e){}
   return SBCH;
@@ -2602,8 +2695,9 @@ async function rideRefresh(){
   }catch(e){}
 }
 async function rideStartServer(){
-  if(!AUTH.token) return;
+  if(!AUTH.token) return; const epoch=AUTH.epoch;
   if(!CREW.crew){ try{ await loadCrew(); }catch(e){} }
+  if(!sessionActive(epoch)) return;
   // a ride does not need a crew: riding alone is fine, and no crew is created for you
   try{
     const jn=document.getElementById('joinableChk'); const jv=jn?!!jn.checked:true; updateFriendsHint();
@@ -2611,6 +2705,7 @@ async function rideStartServer(){
     if(r&&r.error){ toast(r.error==='no_session'?'الجلسة خلصت، سجّل دخول تاني':'مش عارف أبدأ الرحلة'); return; }
     if(r&&r.ride) rideApply(r.ride);
     broadcastRide(); await rideRefresh();
+    if(!sessionActive(epoch)) return;
     // tell the friends (and the crew) about the new ride; the server picks who gets it
     if(RIDE.id && RIDE.joined && jv){
       pushNotify('ride_start', RIDE.id);
@@ -2618,26 +2713,26 @@ async function rideStartServer(){
     }
     // if another member's start won the race, the ride exists but we are not on it yet: join it
     if(RIDE.id && !RIDE.joined){ await rideJoinServer(); }
-  }catch(e){ toast('النت مش راضي يوصل'); }
+  }catch(e){ if(e!==SESSION_CHANGED) toast('النت مش راضي يوصل'); }
 }
 async function rideJoinServer(){
-  if(!AUTH.token||!RIDE.id) return;
+  if(!AUTH.token||!RIDE.id) return; const epoch=AUTH.epoch;
   try{
     const r=await rpc('sekka_ride_join',{p_token:AUTH.token,p_ride:RIDE.id});
     if(r.error){ toast(r.error==='full'?'الرحلة كملت 10 ركاب':'مش عارف أنضم للرحلة'); return; }
     rideApply(r.ride); broadcastRide(); await rideRefresh();
-    startFlight(true); syncToRide(); toast('انضميت للرحلة ✈️');
+    if(sessionActive(epoch)){ startFlight(true); syncToRide(); toast('انضميت للرحلة ✈️'); }
   }catch(e){ toast('مش عارف أنضم للرحلة دلوقتي، جرّب تاني'); }
 }
 async function rideLeaveServer(){
   if(!AUTH.token) return;
-  try{ await rpc('sekka_ride_leave',{p_token:AUTH.token}); }catch(e){ toast('مش عارف أخرج من الرحلة على السيرفر — جرّب تاني'); }
+  try{ await rpc('sekka_ride_leave',{p_token:AUTH.token}); }catch(e){ if(e===SESSION_CHANGED) return; toast('مش عارف أخرج من الرحلة على السيرفر — جرّب تاني'); }
   rideApply(null); broadcastRide();
   toast('خرجت من الرحلة');
 }
 async function rideEndServer(){
   if(!AUTH.token) return;
-  try{ await rpc('sekka_ride_end',{p_token:AUTH.token}); }catch(e){ toast('الرحلة لسه مسجّلة على السيرفر — اضغط هبوط تاني'); }
+  try{ await rpc('sekka_ride_end',{p_token:AUTH.token}); }catch(e){ if(e===SESSION_CHANGED) return; toast('الرحلة لسه مسجّلة على السيرفر — اضغط هبوط تاني'); }
   rideApply(null); broadcastRide();
 }
 function breakLine(){
@@ -2673,6 +2768,7 @@ async function loadCrew(){
     }
     renderCrew();
   }catch(e){
+    if(e===SESSION_CHANGED) return;
     const w=$('#crewListWrap');
     if(w&&!w.children.length){ w.innerHTML=''; const n=document.createElement('div'); n.className='empty';
       n.textContent='مش قادر أوصل بالسيرفر — اتأكد من النت وجرب تاني.'; w.appendChild(n); }
@@ -2733,7 +2829,7 @@ async function respondCrewRequest(username,accept){
     if(r&&r.error){ toast({no_request:'الطلب مش موجود',crew_full:'الشلة كملت 10',no_crew:'إنت مش في شلة'}[r.error]||'مش عارف'); return; }
     toast(accept?(r&&r.joined?'دخل الشلة 🎈':'اتقبل'):'اتشال');
     await loadCrew(); await loadCrewRequests();
-  }catch(e){ toast('النت مش راضي يوصل'); }
+  }catch(e){ if(e!==SESSION_CHANGED) toast('النت مش راضي يوصل'); }
 }
 function crewMinutesUnit(n){return Number(n)===0?'دقايق':pl(n,'دقيقة','دقيقتين','دقايق');}
 function renderCrewMembers(){
@@ -2809,7 +2905,7 @@ async function createCrew(){
     const r=await rpc('sekka_crew_create',{p_token:AUTH.token,p_name:cln(nm),p_private:$('#crewPrivate').checked});
     if(r.error){ toast({in_crew:'إنت في شلة خلاص',name_taken:'الاسم محجوز، جرّب اسم تاني',bad_name:'الاسم قصير'}[r.error]||'مش عارف'); return; }
     CREW.crew=r.crew; $('#crewNewName').value=''; renderCrew(); toast('الشلة اتعملت 🎈');
-  }catch(e){ toast('النت مش راضي يوصل'); }
+  }catch(e){ if(e!==SESSION_CHANGED) toast('النت مش راضي يوصل'); }
 }
 async function joinCrew(id,name){
   try{
@@ -2818,10 +2914,10 @@ async function joinCrew(id,name){
     if(r.error){ toast({in_crew:'إنت في شلة خلاص',private:'الشلة دي خاصة، محتاج اسمها',no_crew:'مفيش شلة بالاسم ده',crew_full:'الشلة كملت 10'}[r.error]||'مش عارف'); return; }
     CREW.crew=r.crew; renderCrew(); toast('دخلت الشلة 🎈');
     await rideRefresh();
-  }catch(e){ toast('النت مش راضي يوصل'); }
+  }catch(e){ if(e!==SESSION_CHANGED) toast('النت مش راضي يوصل'); }
 }
 async function leaveCrew(){
-  try{ try{ await rpc('sekka_ride_soloize',{p_token:AUTH.token}); }catch(e){}
+  try{ try{ await rpc('sekka_ride_soloize',{p_token:AUTH.token}); }catch(e){if(e===SESSION_CHANGED) return;}
        const r=await rpc('sekka_crew_leave',{p_token:AUTH.token}); CREW.crew=r.crew||null; await loadCrew();
        if(RIDE.id && RIDE.joined && RIDE.startedAt && !$('#scFlight').classList.contains('on')){ startFlight(true); syncToRide(); }
        toast('سيبت الشلة'); }catch(e){}
@@ -2831,7 +2927,7 @@ async function addToCrew(username){
     const r=await rpc('sekka_crew_add_friend',{p_token:AUTH.token,p_username:username});
     if(r.error){ toast({they_have_crew:'عنده شلة خلاص',crew_full:'الشلة كملت 10',not_friends:'ده مش من صحابك'}[r.error]||'مش عارف'); return; }
     CREW.crew=r.crew; renderCrew(); toast('اتضاف للشلة');
-  }catch(e){ toast('النت مش راضي يوصل'); }
+  }catch(e){ if(e!==SESSION_CHANGED) toast('النت مش راضي يوصل'); }
 }
 
 /* ---- pixel confirm dialog ---- */
@@ -2847,7 +2943,7 @@ function askConfirm(title,msg,okLabel,noLabel){
     function done(v){
       w.classList.remove('on');
       $('#cfOk').onclick=null; $('#cfNo').onclick=null; w.onclick=null;
-      document.removeEventListener('keydown',onKey);
+      document.removeEventListener('keydown',onKey); cancelConfirm=null;
       res(v);
     }
     function onKey(e){ if(e.key==='Escape'){ e.preventDefault(); done(false); } }
@@ -2855,7 +2951,8 @@ function askConfirm(title,msg,okLabel,noLabel){
     $('#cfNo').onclick=function(){ done(false); };
     w.onclick=function(e){ if(e.target===w) done(false); };
     document.addEventListener('keydown',onKey);
-    setTimeout(function(){ const b=$('#cfNo'); if(b&&b.focus) b.focus(); },40);
+    cancelConfirm=done;
+    setTimeout(function(){ const b=$('#cfNo'); if(cancelConfirm===done&&b&&b.focus) b.focus(); },40);
   });
 }
 
@@ -2881,7 +2978,7 @@ async function loadAdmin(){
     const rd=await rpc('sekka_admin_rides',{p_token:AUTH.token});
     ADM.users=u.users||[]; ADM.tot=u.totals||{}; ADM.crews=c.crews||[]; ADM.rides=(rd&&!rd.error&&rd.rides)||[];
     renderAdmin();
-  }catch(e){ toast('النت مش راضي يوصل'); }
+  }catch(e){ if(e!==SESSION_CHANGED) toast('النت مش راضي يوصل'); }
 }
 function admFail(err){
   if(err==='no_session'){ toast('الجلسة خلصت، سجّل دخول تاني'); return; }
@@ -3041,7 +3138,7 @@ async function openAdminCrew(id){
     ADM.detail=r;
     renderAdminCrew();
     showScreen('scAdminCrew'); setNav('scAdmin');
-  }catch(e){ toast('النت مش راضي يوصل'); }
+  }catch(e){ if(e!==SESSION_CHANGED) toast('النت مش راضي يوصل'); }
 }
 function renderAdminCrew(){
   const d=ADM.detail||{}, c=d.crew||{}, ms=d.members||[], rs=d.rides||[];
@@ -3104,8 +3201,6 @@ function boot(){
   if(document.fonts&&document.fonts.ready){document.fonts.ready.then(()=>{try{paintStamp(S.trips);drawHero();}catch(e){}});}
   buildRoutes(); buildLens(); $('#tripsTop').textContent=numLab(S.trips);
   buildCrew(); resetFlight(); requestAnimationFrame(loop);
-  setTimeout(()=>{ if(AUTH.token) loadInbox(false); },1400);
-  setInterval(()=>{ if(AUTH.token) loadInbox(false); },60000);
   if(Q.get('screen')==='flight'){
     startFlight();
     if(Q.get('p')){S.p=+Q.get('p'); S.elapsed=S.p*S.mins*60; S.started=true;
