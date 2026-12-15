@@ -2161,7 +2161,7 @@ function renderMessages(){
   if(!rw||!fw||!cw) return;
   const gone=MSG.gone||[]; const isGone=(u)=>!!u&&gone.indexOf(u)>=0;
   const dead=(sub,t)=>({name:'حساب محذوف',avatar:'pilot',sub:sub,time:t,dim:true,tag:'حساب محذوف',tagExp:true});
-  section(rw,'طلبات الصداقة',MSG.reqs.map(q=>isGone(q.username)
+  section(rw,'طلبات الصداقة',(MSG.reqs||[]).filter(q=>!isGone(q.username)).map(q=>
     ? msgRow(dead('الحساب ده اتشال، الطلب ملغي',relTime(q._at)),[])
     : msgRow(
     {name:q.name,avatar:q.avatar,sub:un(q.username)+' بعتلك طلب صداقة',time:relTime(q._at)},
@@ -2183,7 +2183,7 @@ function renderMessages(){
   const readItems=MSG.items.filter(it=>it.read).sort((a,b)=>(b.at||0)-(a.at||0));
   if(rdw) section(rdw,'مقروء',readItems.map(it=>{
     const q=it.data||{}; const exp=itemExpired(it);
-    const who=(isGone(q.username))?{name:'حساب محذوف',avatar:'pilot',sub:(it.kind==='req')?'طلب صداقة من حساب اتشال':'رحلة من حساب اتشال'}
+    const who=(isGone(q.username))?{name:'حساب محذوف',avatar:'pilot',sub:(it.kind==='req')?'الحساب اتشال، والطلب اتقفل':'رحلة من حساب اتشال'}
       :(it.kind==='req')?{name:q.name,avatar:q.avatar,sub:un(q.username)+' بعتلك طلب صداقة'}
       :(it.kind==='crew')?{name:q.crew_name||'شلتك',avatar:q.avatar,sub:esc(q.name||'')+' من '+esc(q.from)+' لـ '+esc(q.to)}
       :{name:q.name,avatar:q.avatar,sub:'من '+esc(q.from)+' لـ '+esc(q.to)};
