@@ -373,7 +373,7 @@ function renderScene(x,W,H,o){
         const prog = q<0.5 ? 1-2*q : 2*q-1;
         const cx=300-prog*12;
         const sc=1.24+0.12*prog;
-        const base=hz+8;
+        const base=hz+8; if(o.theme==='sea'){ x.fillStyle='#c9a866'; x.fillRect(Math.round(cx-58*sc),base,Math.round(116*sc),4); x.fillStyle='#9a7a44'; x.fillRect(Math.round(cx-58*sc),base+4,Math.round(116*sc),2); }
         drawStationExtras(x,a.lm,cx,base,sc,hz,t);
         drawLandmark(x,a.lm,cx,base,sc);
       }
@@ -580,7 +580,7 @@ function drawLandmark(x,kind,cx,by,s){
     // Beni Hassan: a steep banded cliff with rock-cut tomb porches
     const R={lit:'#e2c68f',mid:'#bd9a5c',sh:'#9a7a44',dk:'#75592d',dk2:'#54401f'};
     P(-75,0,150,3,R.dk2);
-    const top=[[-75,3],[-71,14],[-67,30],[-59,43],[-52,40],[-45,47],[-37,44],[-29,51],[-21,48],[-13,53],[-5,50],[3,54],[11,49],[19,52],[27,46],[35,49],[43,42],[51,45],[59,36],[67,32],[71,14],[75,3]];
+    const top=[[-75,28],[-67,39],[-59,43],[-52,40],[-45,47],[-37,44],[-29,51],[-21,48],[-13,53],[-5,50],[3,54],[11,49],[19,52],[27,46],[35,49],[43,42],[51,45],[59,36],[67,39],[75,31]];
     for(let i=0;i<top.length-1;i++){ const c=top[i], n=top[i+1];
       for(let gx=c[0];gx<n[0];gx++){ const h=Math.round(c[1]+(n[1]-c[1])*(gx-c[0])/Math.max(1,(n[0]-c[0])));
         P(gx,-h,1,h,R.mid); P(gx,-h,1,2,R.lit);
@@ -624,7 +624,8 @@ function drawLandmark(x,kind,cx,by,s){
     // steps in front of the door
     P(-10,-9,20,3,SN.d); P(-12,-6,24,3,SN.m); P(-14,-3,28,3,SN.d);
     // two flagpoles with pennants
-    P(-46,-58,2,58,SN.d); P(-48,-60,6,3,'#f2a93b'); P(-46,-57,1,4,'#f2a93b'); P(44,-56,2,56,SN.d); P(42,-58,6,3,'#f2a93b'); P(45,-55,1,4,'#f2a93b');
+    P(-46,-56,2,42,SN.d); P(-48,-58,6,3,'#f2a93b'); P(-46,-55,1,4,'#f2a93b');
+    P(44,-54,2,40,SN.d); P(42,-56,6,3,'#f2a93b'); P(45,-53,1,4,'#f2a93b');
     // sand drifts at the base
     for(let i=0;i<9;i++){ const ox=-70+i*17; P(ox,-3,14,3,SD.d); P(ox+2,-5,10,2,'#b8975a'); }
   } else if(kind==='karnak'){
@@ -634,7 +635,8 @@ function drawLandmark(x,kind,cx,by,s){
     pylon(-34); pylon(34);
     P(-34,-52,5,3,'#f2a93b'); P(30,-52,5,3,'#f2a93b');
     P(-12,-40,24,40,'#6b4a2a'); P(-9,-38,18,38,'#17110b'); P(-12,-40,24,2,'#e8d3a8');
-    const ob=(ox,h)=>{for(let r=0;r<h;r++){const w=Math.round(4+3*r/h),x0=ox-Math.round(w/2);P(x0,-h+r,w,1,'#f2e3b6');P(x0,-h+r,Math.max(1,Math.round(w*0.5)),1,'#fff6d8');}P(ox-4,-h-3,9,2,'#f2a93b');P(ox-3,-h-1,7,2,'#e0a060');};ob(-58,46);ob(58,42);
+    P(-52,-62,5,16,'#f2e3b6'); P(-51,-60,3,13,'#fff6d8'); P(-53,-64,7,2,'#f2a93b');
+    P(47,-58,4,14,'#f2e3b6'); P(48,-56,2,11,'#fff6d8'); P(46,-60,6,2,'#f2a93b');
     for(let i=0;i<6;i++){ const ox=-30+i*12; P(ox,-13,7,13,'#b98f57'); P(ox,-13,1,13,'#8f6836'); P(ox,-15,7,2,'#e8d3a8'); }
   } else if(kind==='abusimbel'){
     P(-75,0,150,2,SD.s);
@@ -654,13 +656,10 @@ function drawLandmark(x,kind,cx,by,s){
     });
   } else if(kind==='canal'){
     // Suez Canal: sand banks either side, the channel between them, a container ship sliding through
-    P(-75,0,150,6,SD.s);
-    P(-75,-6,150,4,'#1d4a63');
-    P(-75,-10,150,2,'#2f8fa8');
-    P(-75,-12,150,1,'#63d2ff');
-    // banks
-    P(-75,-3,42,9,SD.m); P(-75,-6,40,4,SD.l); P(-70,-9,16,3,SD.d);
-    P(33,-3,42,9,SD.m); P(35,-6,40,4,SD.l); P(52,-9,14,3,SD.d);
+    for(let gx=-75;gx<75;gx++){ const e=Math.min(1,(gx+75)/18,(75-gx)/18); const hh=Math.max(1,Math.round(6*e)); P(gx,-hh,1,hh,SD.s); }
+    for(let gx=-75;gx<75;gx++){ const e=Math.min(1,(gx+75)/16,(75-gx)/16); const hh=Math.max(1,Math.round(12*e)); P(gx,-hh,1,hh,'#1d4a63'); if(hh>5){ P(gx,-hh,1,2,'#2f8fa8'); P(gx,-hh,1,1,'#63d2ff'); } }
+    for(let gx=-75;gx<-33;gx++){ const e=Math.min(1,(gx+75)/14); const hh=Math.round(3+6*e); P(gx,-hh,1,hh,SD.m); if(e>.55)P(gx,-hh,1,1,SD.l); }
+    for(let gx=33;gx<75;gx++){ const e=Math.min(1,(75-gx)/14); const hh=Math.round(3+6*e); P(gx,-hh,1,hh,SD.m); if(e>.55)P(gx,-hh,1,1,SD.l); }
     for(let i=0;i<5;i++) P(-72+i*16,-13,6,2,SD.d);
     for(let i=0;i<5;i++) P(38+i*8,-13,5,2,SD.d);
     // container ship, side on, in the channel
@@ -676,7 +675,11 @@ function drawLandmark(x,kind,cx,by,s){
   } else if(kind==='reef'){
     // شرم الشيخ: turquoise shallows over deep water, big coral heads, a dhow under sail
     const sea=['#0d3550','#12587a','#1b7f96','#2fa8ad'];
-    for(let k=0;k<4;k++){ P(-75,-62+k*15,150,15,sea[k]); P(-75,-62+k*15,150,1,'#3fc2bd'); }
+    for(let gx=-75;gx<75;gx++){ const e=Math.min(1,(gx+75)/18,(75-gx)/18);
+      const crest=Math.round(5*Math.sin(gx*0.11)+3*Math.sin(gx*0.37+1.2));
+      const top=-Math.round(62*e)+crest;
+      for(let yy=top;yy<0;yy++){ const k=Math.min(3,Math.max(0,3-Math.floor((-yy)/15))); P(gx,yy,1,1,sea[k]); }
+      if(e>0.6) P(gx,top,1,1,'#3fc2bd'); }
     for(let k=0;k<22;k++){ const gx=-72+k*7, gy=-56+((k*9)%34); P(gx,gy,5,1,'rgba(255,255,255,0.16)'); }
     P(-75,-34,150,12,'#3fb7ac'); P(-75,-34,150,2,'#63d2c4');
     for(let k=0;k<18;k++){ const gx=-70+k*9; P(gx,-26+((k*5)%6),6,2,'#2f9a94'); }
