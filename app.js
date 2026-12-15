@@ -2480,8 +2480,8 @@ function renderCrewRides(){
        instead of hiding the ones you cannot join */
     const badge=document.createElement('span'); badge.className='crewbadge';
     if(r.mine){ badge.textContent='إنت في الرحلة'; row.appendChild(badge); }
-    else if(r.landed){ badge.className='crewbadge priv'; badge.textContent='نزلت من الرحلة دي'; row.appendChild(badge); }
-    else if(r.joinable===false){ badge.className='crewbadge priv'; badge.textContent=(cnt>=10?'مليانة':'مقفولة للانضمام'); row.appendChild(badge); }
+    else if(r.landed){ badge.className='crewbadge'; badge.textContent='نزلت من الرحلة دي'; row.appendChild(badge); }
+    else if(r.joinable===false){ badge.className='crewbadge'; badge.textContent=(cnt>=10?'مليانة':'مقفولة للانضمام'); row.appendChild(badge); }
     else { const b=document.createElement('button'); b.className='btn small'; b.textContent='انضم ليه'; b.onclick=()=>joinRideById(r.id); row.appendChild(b); }
     w.appendChild(row);
   });
