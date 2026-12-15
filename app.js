@@ -1945,7 +1945,7 @@ async function loadFriends(force){
   }
 }
 /* ---- messages: friend requests, friends riding, my crew riding ---- */
-const MSG={reqs:[],friend:[],crew:[],unseen:0,items:[],at:0};
+const MSG={reqs:[],friend:[],crew:[],unseen:0,items:[],at:0,gone:[]};
 const MSG_TTL_MS=12000;
 const MSG_KEEP_MS=24*3600*1000;
 function msgKeyName(){ return 'sekka.msgs.'+(((AUTH.user&&AUTH.user.username)||'anon')); }
@@ -2010,6 +2010,7 @@ async function loadInbox(markSeen,force){
     MSG.friend=MSG.items.filter(it=>it.kind==='friend'&&!it.read).map(it=>Object.assign({},it.data,{_key:it.key,_at:it.at}));
     MSG.crew=MSG.items.filter(it=>it.kind==='crew'&&!it.read).map(it=>Object.assign({},it.data,{_key:it.key,_at:it.at}));
     MSG.unseen=(r.unseen||0);
+    try{ const gg=await rpc('sekka_gone_list',{p_token:AUTH.token}); MSG.gone=(gg&&gg.gone)||[]; }catch(e){}
     MSG.at=Date.now();
     renderMessages(); paintMsgBadge();
     msgStoreSet({read:read,items:MSG.items.map(it=>({key:it.key,kind:it.kind,data:it.data,at:it.at,read:it.read,left:it.left,fetched:it.fetched,gone:it.gone}))});
@@ -2048,15 +2049,23 @@ function msgRow(o,actions){
 function renderMessages(){
   const rw=$('#msgReqWrap'), fw=$('#msgFriendWrap'), cw=$('#msgCrewWrap'), rdw=$('#msgReadWrap'), em=$('#msgEmpty');
   if(!rw||!fw||!cw) return;
-  section(rw,'طلبات الصداقة',MSG.reqs.map(q=>msgRow(
+  const gone=MSG.gone||[]; const isGone=(u)=>!!u&&gone.indexOf(u)>=0;
+  const dead=(sub,t)=>({name:'حساب محذوف',avatar:'pilot',sub:sub,time:t,dim:true,tag:'حساب محذوف',tagExp:true});
+  section(rw,'طلبات الصداقة',MSG.reqs.map(q=>isGone(q.username)
+    ? msgRow(dead('الحساب ده اتشال، الطلب ملغي',relTime(q._at)),[])
+    : msgRow(
     {name:q.name,avatar:q.avatar,sub:un(q.username)+' بعتلك طلب صداقة',time:relTime(q._at)},
     [{label:'موافق',fn:()=>respondFriend(q.username,true,q._key)},{label:'بلاش',ghost:true,fn:()=>respondFriend(q.username,false,q._key)}]
   )),'');
-  section(fw,'صحابك في رحلة',MSG.friend.map(q=>msgRow(
+  section(fw,'صحابك في رحلة',MSG.friend.map(q=>isGone(q.username)
+    ? msgRow(dead('من '+esc(q.from)+' لـ '+esc(q.to),relTime(q._at)),[])
+    : msgRow(
     {name:q.name,avatar:q.avatar,sub:'من '+esc(q.from)+' لـ '+esc(q.to)+' · '+mmss(q.left),time:relTime(q._at)},
     [{label:'انضم ليه',fn:()=>joinFriendRide(q.ride_id,q._key)}]
   )),'');
-  section(cw,'شلتك في رحلة',MSG.crew.map(q=>msgRow(
+  section(cw,'شلتك في رحلة',MSG.crew.map(q=>isGone(q.username)
+    ? msgRow(dead('من '+esc(q.from)+' لـ '+esc(q.to),relTime(q._at)),[])
+    : msgRow(
     {name:q.crew_name||'شلتك',avatar:q.avatar,sub:esc(q.name||'')+' من '+esc(q.from)+' لـ '+esc(q.to)+' · '+mmss(q.left),time:relTime(q._at)},
     [{label:'انضم ليه',fn:()=>joinFriendRide(q.ride_id,q._key)}]
   )),'');
@@ -2064,7 +2073,8 @@ function renderMessages(){
   const readItems=MSG.items.filter(it=>it.read).sort((a,b)=>(b.at||0)-(a.at||0));
   if(rdw) section(rdw,'مقروء',readItems.map(it=>{
     const q=it.data||{}; const exp=itemExpired(it);
-    const who=(it.kind==='req')?{name:q.name,avatar:q.avatar,sub:un(q.username)+' بعتلك طلب صداقة'}
+    const who=(isGone(q.username))?{name:'حساب محذوف',avatar:'pilot',sub:(it.kind==='req')?'طلب صداقة من حساب اتشال':'رحلة من حساب اتشال'}
+      :(it.kind==='req')?{name:q.name,avatar:q.avatar,sub:un(q.username)+' بعتلك طلب صداقة'}
       :(it.kind==='crew')?{name:q.crew_name||'شلتك',avatar:q.avatar,sub:esc(q.name||'')+' من '+esc(q.from)+' لـ '+esc(q.to)}
       :{name:q.name,avatar:q.avatar,sub:'من '+esc(q.from)+' لـ '+esc(q.to)};
     return msgRow({name:who.name,avatar:who.avatar,sub:who.sub,time:relTime(it.at),dim:true,
