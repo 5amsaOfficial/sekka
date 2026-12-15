@@ -2530,9 +2530,12 @@ function breakLine(){
 }
 function syncToRide(){
   if(!RIDE.id||!RIDE.startedAt) return;
-  const el=(Date.now()-RIDE.startedAt)/1000;
+  const _se=serverElapsed();
+  const el=(_se!=null?_se:(Date.now()-RIDE.startedAt)/1000);
   S.elapsed=Math.max(0,Math.min(S.mins*60,el)); S.p=S.elapsed/(S.mins*60);
-  S.started=true; S.running=S.p<1;
+  S.started=true;
+  if(S.p>=1 && !S.landing){ S.running=false; land(true); return; }   /* the server clock says the flight is over: land, do not freeze */
+  S.running=S.p<1;
   const onBr=!!((RIDE.breakUntil && RIDE.breakUntil>Date.now()) || (S.onBreak && S.breakUntil>Date.now()));
   if(onBr){ S.onBreak=true; S.breakStop=RIDE.breakStop||S.breakStop||''; S.breakUntil=RIDE.breakUntil; S.running=false; S.clockBase=S.elapsed; S.resumedAt=0; saveRide(); }
   else if(S.onBreak && !(S.breakUntil>Date.now())){ S.onBreak=false; }
