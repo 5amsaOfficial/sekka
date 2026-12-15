@@ -2289,7 +2289,8 @@ function itemExpired(it){
   return l!=null && l<=0;
 }
 /* a tombstone is keyed on the account id. The username list is only a fallback for old rows that
-   carry no id, because signup lets a new person take a name a deleted account used. */
+   carry no id, because signup lets a new person take a name a deleted account used. The server only
+   answers about the ids and names this inbox already holds, never the whole gone list. */
 function goneIs(username,uid){
   const ids=MSG.goneIds||[], names=MSG.gone||[];
   return uid?(ids.indexOf(uid)>=0):(!!username&&names.indexOf(username)>=0);
@@ -2300,7 +2301,15 @@ async function loadInbox(markSeen,force){
   try{
     const r=await rpc('sekka_inbox',{p_token:AUTH.token});
     if(r&&r.error) return;
-    try{ const gg=await rpc('sekka_gone_list',{p_token:AUTH.token}); MSG.gone=(gg&&gg.gone)||[]; MSG.goneIds=(gg&&gg.gone_ids)||[]; }catch(e){if(e===SESSION_CHANGED) return;}
+    try{
+      /* only ask about the senders this inbox already shows, so the server never ships the whole gone list */
+      const gIds=[], gNames=[];
+      const pushG=function(o){ if(!o) return; if(o.uid) gIds.push(o.uid); if(o.username) gNames.push(o.username); };
+      (r.requests||[]).forEach(pushG);
+      ((msgStore().items)||[]).forEach(function(it){ pushG(it.data); });
+      const gg=await rpc('sekka_gone_check',{p_token:AUTH.token,p_ids:gIds,p_names:gNames});
+      MSG.gone=(gg&&gg.gone)||[]; MSG.goneIds=(gg&&gg.gone_ids)||[];
+    }catch(e){if(e===SESSION_CHANGED) return;}
     const now=Date.now();
     const st=msgStore(); const read=st.read||{}; const old=st.items||[];
     const cur=[];
