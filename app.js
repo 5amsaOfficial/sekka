@@ -188,6 +188,12 @@ function buildFriend(i){
 const FRIENDS=[buildFriend(0),buildFriend(1),buildFriend(2)];
 /* ============ logo + stamp ============ */
 function paintLogo(){ /* wordmark is HTML now */ }
+function paintLandTotals(){
+  const u=AUTH.user; if(!u) return;
+  const t=(u.ride_trips!=null?u.ride_trips:u.trips), m=(u.ride_mins!=null?u.ride_mins:u.total_mins);
+  const a=$('#stTrips'); if(a) a.textContent=String(t==null?0:t);
+  const b=$('#stStreak'); if(b) b.textContent=String(m==null?0:m);
+}
 function paintStamp(trips){
   const box=document.getElementById('landStops'); if(!box) return;
   const stops=(S.route&&S.route.stops)||[];
@@ -1519,6 +1525,9 @@ function land(complete){
   $('#stStreak').textContent=String(Math.round(S.totalMins));
   paintStamp(S.trips); paintLogo(); $('#tripsTop').textContent=String(S.trips);
   showScreen('scLanded');
+  /* the panel paints before the server answers; re-read so an early landing, which the server still counts,
+     does not leave the count one ride behind */
+  Promise.resolve().then(()=>refreshMe()).then(()=>paintLandTotals()).catch(()=>{});
 }
 /* ---- hud ---- */
 function updateHud(){
