@@ -2755,12 +2755,18 @@ function renderCrew(){
     $('#crewMins').textContent=String(_cmins);
     $('#crewCount').textContent='('+c.members.length+' من 10)';
     const mw=$('#crewMembers'); mw.innerHTML='';
+    const flying=new Set((RIDE.crewList||[]).map(r=>r.by).filter(Boolean));
     c.members.forEach(m=>{
       const row=prow(m,[]);
       /* the tile above sums these same ride_mins, so the total can be broken down row by row */
       const mmins=(typeof m.ride_mins==='number')?m.ride_mins:0;
       const msub=row.querySelector('.pmeta span');
-      if(msub) msub.textContent=msub.textContent+' · '+ar(mmins)+' '+pl(mmins,'دقيقة','دقيقتين','دقايق');
+      if(msub){
+        msub.textContent=msub.textContent+' · '+ar(mmins)+' '+pl(mmins,'دقيقة','دقيقتين','دقايق');
+        /* the count is landings only, so a member in the air reads 0 until he lands: say he is flying
+           rather than bending the number */
+        if(flying.has(m.username)) msub.textContent+=' · في الجو دلوقتي';
+      }
       const tag=document.createElement('span'); tag.className='crewbadge'+(m.username===c.owner?'':' priv');
       tag.textContent=m.username===c.owner?'مالك':'عضو';
       if(m.username!==c.owner) tag.className='crewbadge';
