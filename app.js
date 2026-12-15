@@ -1435,7 +1435,7 @@ async function startFlight(fromRide){
 function beginStudy(){
   if(S.running)return;
   if(S.onBreak){ S.onBreak=false; S.breakUntil=0; RIDE.breakUntil=0; RIDE.breakStop='';
-    if(AUTH.token){ Promise.resolve().then(()=>rpc('sekka_ride_break_clear',{p_token:AUTH.token})).then(r=>{ if(r&&r.ride){ rideApply(r.ride); } }).catch(()=>toast('مش عارف ألغي الراحة على السيرفر')); } }
+    if(AUTH.token){ Promise.resolve().then(()=>rpc('sekka_ride_resume',{p_token:AUTH.token})).then(r=>{ if(r&&r.ride){ rideApply(r.ride); } else if(r&&r.error){ toast('الراحة متسجلتش على السيرفر — جرّب تاني'); } }).catch(()=>toast('مش عارف ألغي الراحة على السيرفر')); } }
   S.running=true; S.started=true;
   S.clockBase=S.elapsed; S.resumedAt=Date.now();
   saveRide();
@@ -1464,7 +1464,18 @@ function pauseStudy(){
     S.onBreak=true; S.breakUntil=Date.now()+BREAK_MAX_MIN*60000; S.breakStop=st.n;
     // share the break with the crew; if the server function is not there yet, the break stays local (old behaviour)
     if(AUTH.token){ Promise.resolve().then(()=>rpc('sekka_ride_break',{p_token:AUTH.token,p_stop:cln(st.n),p_minutes:BREAK_MAX_MIN}))
-      .then(r=>{ if(r&&r.ride){ RIDE.breakStop=r.ride.break_stop||st.n; RIDE.breakUntil=new Date(r.ride.break_until).getTime()||S.breakUntil; broadcastRide(); } })
+      .then(r=>{
+        if(r&&r.ride){ RIDE.breakStop=r.ride.break_stop||st.n; RIDE.breakUntil=new Date(r.ride.break_until).getTime()||S.breakUntil; broadcastRide(); return; }
+        /* the server refused the rest (a rest already here, or too early in the route): undo it on screen and say why */
+        if(r&&r.error){
+          S.onBreak=false; S.breakUntil=0; S.breakStop=''; S.running=true;
+          if(S.breaksUsed) delete S.breaksUsed[st.n];
+          if(!S.resumedAt){ S.resumedAt=Date.now(); S.clockBase=S.elapsed; }
+          saveRide(); $('#startBtn').disabled=true; $('#pauseBtn').disabled=false;
+          $('#bubble').textContent='مفيش راحة هنا — '+({already_rested:'خدت راحة في «'+st.n+'» خلاص',too_early:'الراحة بعد أول محطة',already_resting:'في راحة شغالة دلوقتي'}[r.error]||'السيرفر رفض الراحة');
+          toast($('#bubble').textContent);
+        }
+      })
       .catch(()=>toast('الراحة متسجلتش على السيرفر — جرّب تاني')); }
     S.running=false; if(S.resumedAt){ S.elapsed=Math.min(S.mins*60,(S.clockBase||0)+(Date.now()-S.resumedAt)/1000); }
     S.resumedAt=0; S.clockBase=S.elapsed;
@@ -1567,7 +1578,8 @@ function loop(now){
     const left=Math.round((S.breakUntil-Date.now())/1000);
     if(left<=0){ S.onBreak=false; S.breakUntil=0;
       if(AUTH.token){ Promise.resolve().then(()=>rpc('sekka_ride_resume',{p_token:AUTH.token}))
-        .then(()=>{ RIDE.breakStop=''; RIDE.breakUntil=0; broadcastRide(); }).catch(()=>{}); }
+        .then(r=>{ if(r&&r.ride){ rideApply(r.ride); } else { RIDE.breakStop=''; RIDE.breakUntil=0; broadcastRide(); if(r&&r.error) toast('الراحة متسجلتش على السيرفر — جرّب تاني'); } })
+        .catch(()=>toast('النت قطع — الراحة لسه على السيرفر')); }
       beginStudy(); toast('خلصت الراحة — يلا نكمّل'); }
     else if(left%5===0){ const b=$('#bubble'); if(b&&b.textContent.indexOf('راحة')===0) b.textContent='راحة عند '+(S.breakStop||'المحطة')+' — فاضل '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0'); }
     if(!S._rbb||S.t-S._rbb>1){ S._rbb=S.t; renderRideBanner(); }
@@ -1587,7 +1599,7 @@ function loop(now){
   if(S.running){
     if(RIDE.id && RIDE.joined && RIDE.startedAt){
       // a crew ride runs on the server's start time for everyone
-      S.elapsed=Math.min(S.mins*60,(Date.now()-RIDE.startedAt)/1000);
+      S.elapsed=Math.min(S.mins*60,(Date.now()-RIDE.startedAt)/1000-(RIDE.breakSecs||0));
     }
     else if(S.resumedAt){ S.elapsed=Math.min(S.mins*60,(S.clockBase||0)+(Date.now()-S.resumedAt)/1000); }
     else { S.elapsed+=dt; }
@@ -2309,6 +2321,7 @@ function rideApply(r){
     RIDE.joined=!!r.joined; RIDE.mine=!!r.mine; RIDE.from=r.from||''; RIDE.to=r.to||''; RIDE.mins=r.mins||0; RIDE.by=r.by||'';
     RIDE.startedAt=r.started_at?new Date(r.started_at).getTime():0;
     RIDE.breakStop=r.break_stop||''; RIDE.breakUntil=r.break_until?new Date(r.break_until).getTime():0;
+    RIDE.breakSecs=r.break_secs||0; RIDE.rests=r.rests||[];
   }
   renderRideBanner(); buildCrew(); rideChannel();
 }
