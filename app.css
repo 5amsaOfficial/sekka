@@ -52,7 +52,12 @@ body{
 .route:hover{transform:translate(-1px,-1px)}
 .route canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
 .route .meta{padding:7px 9px 9px;display:flex;flex-direction:column;gap:2px}
-.route .r1{font-size:13.5px;font-weight:800;display:flex;align-items:center;gap:5px}
+.route .r1{font-size:13.5px;font-weight:800;display:flex;flex-direction:column;align-items:start;gap:0}
+#routeList{grid-template-columns:repeat(3,minmax(0,1fr))}
+.route .route-place{white-space:nowrap}
+.route .route-destination{display:inline-flex;align-items:center;gap:.22em;white-space:nowrap}
+.route .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#crewMembers .crew-flight-status{display:inline-block;margin-inline-start:.45em;font-size:.82em;color:var(--gold);white-space:nowrap}
 .route .r2{font-size:10.5px;color:var(--dim)}
 .route .len{position:absolute;top:7px;left:7px;font-size:9.5px;background:rgba(14,26,43,.82);
   border:1px solid var(--edge2);padding:2px 5px;color:var(--gold)}
