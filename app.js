@@ -1386,7 +1386,7 @@ function showScreen(id){
   if(id==='scHome') setTimeout(function(){ try{ repaintRouteCards(); updateFriendsHint(); }catch(e){} },40);
 }
 function resetFlight(){
-  S.elapsed=0;S.p=0;S.running=false;S.landed=false;S.started=false;S.lineIdx=0;S.lineAt=S.t;
+  S.elapsed=0;S.p=0;S.running=false;S.landed=false;S.started=false;S.lineIdx=0;S.lineAt=S.t;S.breaksUsed={};
   $('#clock').textContent=fmt(S.mins*60);
   $('#hudRoute').textContent=S.route.from+' → '+S.route.to;
   $('#hudStage').textContent='على المدرج';
@@ -1442,6 +1442,11 @@ function beginStudy(){
   $('#startBtn').disabled=true; $('#pauseBtn').disabled=false;
   $('#bubble').textContent='بدأنا! سيب الموبايل واسترخي، وأنا هقود.';
 }
+function serverElapsed(){
+  if(RIDE.id && RIDE.joined && RIDE.startedAt)
+    return Math.max(0,Math.min(S.mins*60,(Date.now()-RIDE.startedAt)/1000-(RIDE.breakSecs||0)));
+  return null;
+}
 function nearestStop(){
   let best=null, bd=9;
   S.route.stops.forEach(st=>{ const d=Math.abs(S.p-st.f); if(d<bd){bd=d;best=st;} });
@@ -1477,7 +1482,7 @@ function pauseStudy(){
         }
       })
       .catch(()=>toast('الراحة متسجلتش على السيرفر — جرّب تاني')); }
-    S.running=false; if(S.resumedAt){ S.elapsed=Math.min(S.mins*60,(S.clockBase||0)+(Date.now()-S.resumedAt)/1000); }
+    S.running=false; { const _se=serverElapsed(); if(_se!=null) S.elapsed=_se; else if(S.resumedAt){ S.elapsed=Math.min(S.mins*60,(S.clockBase||0)+(Date.now()-S.resumedAt)/1000); } }
     S.resumedAt=0; S.clockBase=S.elapsed;
     saveRide(); broadcastRide(); $('#startBtn').disabled=false; $('#pauseBtn').disabled=true;
     $('#bubble').textContent='راحة عند '+st.n+' — 10 دقايق على الأكثر، وبعدها الطيارة تكمّل.';
@@ -1589,7 +1594,7 @@ function loop(now){
     const leftMs=RIDE.breakUntil-Date.now();
     if(leftMs>0 && !S.onBreak){
       S.onBreak=true; S.breakUntil=RIDE.breakUntil; S.breakStop=RIDE.breakStop||'المحطة';
-      S.running=false; if(S.resumedAt){ S.elapsed=Math.min(S.mins*60,(S.clockBase||0)+(Date.now()-S.resumedAt)/1000); }
+      S.running=false; { const _se=serverElapsed(); if(_se!=null) S.elapsed=_se; else if(S.resumedAt){ S.elapsed=Math.min(S.mins*60,(S.clockBase||0)+(Date.now()-S.resumedAt)/1000); } }
       S.resumedAt=0; S.clockBase=S.elapsed;
       const b=$('#bubble'); if(b) b.textContent='راحة في '+S.breakStop+' — الشلة كلها واقفة لحد ما الوقت يخلص.';
     } else if(leftMs<=0 && S.onBreak){
@@ -1599,7 +1604,7 @@ function loop(now){
   if(S.running){
     if(RIDE.id && RIDE.joined && RIDE.startedAt){
       // a crew ride runs on the server's start time for everyone
-      S.elapsed=Math.min(S.mins*60,(Date.now()-RIDE.startedAt)/1000-(RIDE.breakSecs||0));
+      S.elapsed=serverElapsed();
     }
     else if(S.resumedAt){ S.elapsed=Math.min(S.mins*60,(S.clockBase||0)+(Date.now()-S.resumedAt)/1000); }
     else { S.elapsed+=dt; }
