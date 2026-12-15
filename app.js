@@ -2333,7 +2333,6 @@ function msgRow(o,actions){
 function renderMessages(){
   const rw=$('#msgReqWrap'), fw=$('#msgFriendWrap'), cw=$('#msgCrewWrap'), rdw=$('#msgReadWrap'), em=$('#msgEmpty');
   if(!rw||!fw||!cw) return;
-  const gone=MSG.gone||[]; const goneIds=MSG.goneIds||[];
   const isGone=goneIs;
   const dead=(sub,t)=>({name:'حساب محذوف',avatar:'pilot',sub:sub,time:t,dim:true,tag:'حساب محذوف',tagExp:true});
   const acceptedRows=(MSG.accepted||[]).map(q=>isGone(q.username,q.uid)
