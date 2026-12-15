@@ -1435,7 +1435,7 @@ async function startFlight(fromRide){
 function beginStudy(){
   if(S.running)return;
   if(S.onBreak){ S.onBreak=false; S.breakUntil=0; RIDE.breakUntil=0; RIDE.breakStop='';
-    if(AUTH.token){ Promise.resolve().then(()=>rpc('sekka_ride_break_clear',{p_token:AUTH.token})).then(r=>{ if(r&&r.ride){ rideApply(r.ride); } }).catch(()=>{}); } }
+    if(AUTH.token){ Promise.resolve().then(()=>rpc('sekka_ride_break_clear',{p_token:AUTH.token})).then(r=>{ if(r&&r.ride){ rideApply(r.ride); } }).catch(()=>toast('مش عارف ألغي الراحة على السيرفر')); } }
   S.running=true; S.started=true;
   S.clockBase=S.elapsed; S.resumedAt=Date.now();
   saveRide();
@@ -1465,7 +1465,7 @@ function pauseStudy(){
     // share the break with the crew; if the server function is not there yet, the break stays local (old behaviour)
     if(AUTH.token){ Promise.resolve().then(()=>rpc('sekka_ride_break',{p_token:AUTH.token,p_stop:cln(st.n),p_minutes:BREAK_MAX_MIN}))
       .then(r=>{ if(r&&r.ride){ RIDE.breakStop=r.ride.break_stop||st.n; RIDE.breakUntil=new Date(r.ride.break_until).getTime()||S.breakUntil; broadcastRide(); } })
-      .catch(()=>{}); }
+      .catch(()=>toast('الراحة متسجلتش على السيرفر — جرّب تاني')); }
     S.running=false; if(S.resumedAt){ S.elapsed=Math.min(S.mins*60,(S.clockBase||0)+(Date.now()-S.resumedAt)/1000); }
     S.resumedAt=0; S.clockBase=S.elapsed;
     saveRide(); broadcastRide(); $('#startBtn').disabled=false; $('#pauseBtn').disabled=true;
@@ -2426,17 +2426,17 @@ async function rideJoinServer(){
     if(r.error){ toast(r.error==='full'?'الرحلة كملت 10 ركاب':'مش عارف أنضم للرحلة'); return; }
     rideApply(r.ride); broadcastRide(); await rideRefresh();
     startFlight(true); syncToRide(); toast('انضميت للرحلة ✈️');
-  }catch(e){}
+  }catch(e){ toast('مش عارف أنضم للرحلة دلوقتي، جرّب تاني'); }
 }
 async function rideLeaveServer(){
   if(!AUTH.token) return;
-  try{ await rpc('sekka_ride_leave',{p_token:AUTH.token}); }catch(e){}
+  try{ await rpc('sekka_ride_leave',{p_token:AUTH.token}); }catch(e){ toast('مش عارف أخرج من الرحلة على السيرفر — جرّب تاني'); }
   rideApply(null); broadcastRide();
   toast('خرجت من الرحلة');
 }
 async function rideEndServer(){
   if(!AUTH.token) return;
-  try{ await rpc('sekka_ride_end',{p_token:AUTH.token}); }catch(e){}
+  try{ await rpc('sekka_ride_end',{p_token:AUTH.token}); }catch(e){ toast('الرحلة لسه مسجّلة على السيرفر — اضغط هبوط تاني'); }
   rideApply(null); broadcastRide();
 }
 function breakLine(){
