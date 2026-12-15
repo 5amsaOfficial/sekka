@@ -191,7 +191,7 @@ body{font-size:15px;line-height:1.55}
 .timerbox .lbl b{font-size:15px}
 .mini{font-size:13px;padding:5px 9px}
 .mini b{font-size:14px}
-.stat .n{font-family:"Handjet",ui-monospace,monospace;font-size:24.5px;line-height:1.1}
+.stat .n{font-family:"Noto Sans Mono",ui-monospace,monospace;font-size:23px;line-height:1.1;font-variant-numeric:tabular-nums}
 .stat .t{font-size:12.5px}
 .toast{font-size:14px;padding:9px 16px}
 footer{font-size:12px;line-height:1.9}
