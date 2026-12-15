@@ -2499,7 +2499,8 @@ function renderNotifBar(){
   if(st==='granted'){ bar.style.display='none'; return; }
   bar.style.display='flex';
   tx.textContent=PUSH_TEXT[st]||PUSH_TEXT.ask;
-  bt.style.display=(st==='ask'||st==='no_sub')?'':'none';
+  bt.style.display=(st==='ask'||st==='no_sub'||st==='sw_fail'||st==='sub_fail')?'':'none';
+  bt.textContent=(st==='sw_fail'||st==='sub_fail')?'جرّب تاني':'فعّلها';
   if(rs) rs.textContent=(PUSH_FAIL&&PUSH_FAIL.reason)?('السبب: '+PUSH_FAIL.reason):'';
 }
 async function pushReg(){
@@ -2535,8 +2536,9 @@ async function enablePush(){
   if(PUSH_BUSY || !AUTH.token) return;
   const epoch=AUTH.epoch;
   const st=pushState();
-  if(st!=='ask'&&st!=='no_sub'){ renderNotifBar(); return; }
+  if(st!=='ask'&&st!=='no_sub'&&st!=='sw_fail'&&st!=='sub_fail'){ renderNotifBar(); return; }
   PUSH_BUSY=true;
+  PUSH_FAIL=null;
   try{
     await pushReset; if(!sessionActive(epoch)) return;
     const privateMode=await looksPrivate(); if(!sessionActive(epoch)) return;
