@@ -1573,7 +1573,9 @@ function updateHud(){
   if(S.p>0.02&&S.p<0.9) stage='في الجو · '+(S.running?'ماشية':'واقفة');
   else if(S.p>=0.9&&S.p<1) stage='بتهبط في '+S.route.to;
   else if(S.p>=1) stage='وصلنا';
-  if(S.running) stage=S.p<0.02?'بتقلع من '+S.route.from:(S.p>=0.9?'بتهبط في '+S.route.to:'بتطير · <span class="num">'+Math.round(S.p*100)+'%</span> <span class="keep">من الطريق</span>');
+  /* the number is progress, so the words must say progress: he covered X%, and the drop station is
+     named in the route line above (and again as «بتهبط في …» on the way down) */
+  if(S.running) stage=S.p<0.02?'بتقلع من '+S.route.from:(S.p>=0.9?'بتهبط في '+S.route.to:'قطعت <span class="num">'+Math.round(S.p*100)+'%</span> <span class="keep">من الطريق</span>');
   $('#hudStage').innerHTML=stage;
   // encouragement
   if(S.running && S.t-S.lineAt>13){
