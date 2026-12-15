@@ -1888,14 +1888,14 @@ function authBusy(b){
   AUTH.busy=b; const g=$('#authGo'); if(!g)return;
   g.disabled=b; g.textContent=b?'لحظة…':(AUTH.mode==='in'?'دخول':'ابدأ الرحلة ✈️');
 }
-const AUTH_ERR={taken:'الاسم ده محجوز، جرّب اسم تاني',bad_login:'الاسم أو كلمة السر غلط',bad_password:'كلمة السر 6 حروف على الأقل',bad_username:'اسم المستخدم 3-20 حرف إنجليزي أو رقم أو _',no_session:'الجلسة خلصت، سجّل دخول تاني',bad_name:'الاسم قصير أوي'};
+const AUTH_ERR={throttled:'حاول بعد شوية — جرّب تاني بعد 10 دقايق',busy:'مش قادر أعمل حساب دلوقتي، جرّب بعد شوية',taken:'الاسم ده محجوز، جرّب اسم تاني',bad_login:'الاسم أو كلمة السر غلط',bad_password:'كلمة السر 8 حروف على الأقل',bad_username:'اسم المستخدم 3-20 حرف إنجليزي أو رقم أو _',no_session:'الجلسة خلصت، سجّل دخول تاني',bad_name:'الاسم قصير أوي'};
 async function doAuth(){
   if(AUTH.busy) return;
   const u=($('#fUser').value||'').trim(), p=$('#fPass').value||'', n=($('#fName').value||'').trim();
   if(!u){authErr('اكتب اسم المستخدم'); $('#fUser').focus(); return;}
   if(!/^[A-Za-z0-9_]{3,20}$/.test(u)){authErr(AUTH_ERR.bad_username); $('#fUser').focus(); return;}
   if(!p){authErr('اكتب كلمة السر'); $('#fPass').focus(); return;}
-  if(p.length<6){authErr(AUTH_ERR.bad_password); $('#fPass').focus(); return;}
+  if(AUTH.mode!=='in' && p.length<8){authErr(AUTH_ERR.bad_password); $('#fPass').focus(); return;}
   authErr(''); authBusy(true);
   try{
     const res = AUTH.mode==='in'
