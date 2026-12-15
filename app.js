@@ -3111,6 +3111,24 @@ function boot(){
     if(Q.get('view')==='out')setView('out');
   }
   if(Q.get('screen')==='landed'){startFlight();S.p=1;S.elapsed=S.mins*60;land(true);}
+  /* a deploy must be visible on the next load. the service worker keeps the page and the code
+     network-first, but a browser with no worker yet can still be served a cached index.html for
+     minutes after a deploy - so check the served build once and reload past the cache if it is newer */
+  (function(){
+    try{
+      if(!window.fetch||!window.sessionStorage) return;
+      const key='sekka_build_check';
+      const seen=+(sessionStorage.getItem(key)||0);
+      if(seen>=2) return;
+      fetch('index.html?cb='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){
+        const m=/sekka build: (\d+)/.exec(t||''); if(!m) return;
+        if(!(+m[1] > +BUILD)) return;
+        sessionStorage.setItem(key,String(seen+1));
+        location.replace(location.pathname+'?cb='+Date.now());
+      }).catch(function(){});
+    }catch(e){}
+  })();
+  try{ if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){}); } }catch(e){}
   if(Q.get('auto')){
     setTimeout(()=>{document.getElementById('goBtn').click();
       setTimeout(()=>{document.getElementById('startBtn').click();},250);},250);
