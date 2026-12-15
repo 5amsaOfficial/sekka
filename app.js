@@ -803,49 +803,110 @@ function buildRoutes(){
   }catch(e){}
 }
 function paintRouteCard(cv,r,sel){
-  // each route card draws the place it is about: its own sky, its own ground, its own landmark
-  // drawn at the card's real device resolution, so the browser never rescales the art
+  /* one clean illustrated scene per route: sky, horizon haze, landmark silhouette, plane, contrail */
   const dpr=Math.min(3,Math.max(2,window.devicePixelRatio||2));
   const cw=cv.clientWidth||160;
   const BW=Math.round(cw*dpr), BH=Math.round(cw*(72/160)*dpr);
   if(cv.width!==BW||cv.height!==BH){ cv.width=BW; cv.height=BH; }
-  const x=cv.getContext('2d'); x.imageSmoothingEnabled=false;
+  const x=cv.getContext('2d');
   x.setTransform(BW/160,0,0,BW/160,0,0);
-  const W=160, H=72;
-  const theme=r.theme;
-  const sky = theme==='sea'   ? ['#08192b','#103049','#1f5d72','#5fa8b3']
-            : theme==='coast' ? ['#0b1730','#1b3352','#3c6480','#b8895f']
-                              : ['#0c1728','#22395a','#7d5646','#e39a55'];
-  const g=x.createLinearGradient(0,0,0,H*0.9);
+  x.imageSmoothingEnabled=true;
+  const W=160,H=72, theme=r.theme||'desert';
+  const sky = theme==='sea'   ? ['#061424','#0d2a42','#1b5b73','#57a2ae']
+            : theme==='coast' ? ['#081226','#16304e','#3b6480','#c99a6a']
+                              : ['#0a1424','#1f3352','#6b4a41','#e0a061'];
+  const g=x.createLinearGradient(0,0,0,H);
   sky.forEach((c,i)=>g.addColorStop(i/(sky.length-1),c));
   x.fillStyle=g; x.fillRect(0,0,W,H);
-  for(const st of STARS){ if(st.y>26) continue; x.fillStyle='rgba(255,244,220,.40)'; x.fillRect(Math.round(st.x*.33),Math.round(st.y*.40),1,1); }
-  // sun / moon low on the horizon
-  if(theme==='sea'){ circlePx(x,34,50,6,'rgba(255,226,170,.75)'); }
-  else { circlePx(x,126,50,8,'rgba(255,214,130,.85)'); }
-  // ground or water
+  // stars only in the upper sky
+  for(const st of STARS){ if(st.y>20) continue; x.fillStyle='rgba(255,246,226,.55)'; x.fillRect(Math.round(st.x*.33),Math.round(st.y*.36),1,1); }
+  // sun with a soft halo, sitting on the horizon
+  const sunX=theme==='sea'?42:120, sunY=47;
+  const halo=x.createRadialGradient(sunX,sunY,2,sunX,sunY,22);
+  halo.addColorStop(0,'rgba(255,222,160,.55)'); halo.addColorStop(1,'rgba(255,222,160,0)');
+  x.fillStyle=halo; x.beginPath(); x.arc(sunX,sunY,22,0,Math.PI*2); x.fill();
+  x.fillStyle='rgba(255,232,182,.95)'; x.beginPath(); x.arc(sunX,sunY,5.5,0,Math.PI*2); x.fill();
+  // horizon haze so the ground meets the sky instead of cutting it
+  const haze=x.createLinearGradient(0,50,0,60);
+  haze.addColorStop(0,'rgba(255,214,160,.28)'); haze.addColorStop(1,'rgba(255,214,160,0)');
+  x.fillStyle=haze; x.fillRect(0,50,W,10);
+  // ground
   if(theme==='sea'){
-    x.fillStyle='#123a52'; x.fillRect(0,56,W,H-56);
-    x.fillStyle='#2f8fa8'; x.fillRect(0,56,W,1);
-    for(let i=0;i<8;i++){ x.fillStyle='rgba(159,240,244,.5)'; x.fillRect(i*21+4,59,6,1); }
+    x.fillStyle='#0e3247'; x.fillRect(0,56,W,H-56);
+    for(let i=0;i<12;i++){ const y=58+((i*3)%12); x.fillStyle='rgba(150,232,238,'+(0.10+((i%3)*0.06))+')'; x.fillRect((i*17)%W,y,9,1); }
   } else if(theme==='coast'){
-    x.fillStyle='#0d2036'; x.fillRect(0,58,W,H-58);
-    for(let px=0;px<W;px++){ const v=Math.sin(px*.085)*3+3; x.fillStyle='#1b3552'; x.fillRect(px,58-v,1,16); }
-    x.fillStyle='#0a1826'; x.fillRect(0,66,W,H-66);
+    x.fillStyle='#0d2438'; x.fillRect(0,57,W,H-57);
+    x.fillStyle='#123049'; x.fillRect(0,57,W,3);
+    x.fillStyle='#0a1a2a'; x.fillRect(0,64,W,H-64);
   } else {
-    x.fillStyle='#c08a52'; x.fillRect(0,58,W,H-58);
-    x.fillStyle='#8f5f28'; x.fillRect(0,67,W,H-67);
-    for(let px=0;px<W;px++){ const v=Math.sin(px*.05)*3+2; x.fillStyle='#b07a58'; x.fillRect(px,58-v,1,9); }
+    x.fillStyle='#c08a52'; x.fillRect(0,57,W,H-57);
+    x.fillStyle='#a06d3c'; x.beginPath(); x.moveTo(0,62); x.quadraticCurveTo(52,57,96,61); x.quadraticCurveTo(130,64,160,60); x.lineTo(160,H); x.lineTo(0,H); x.closePath(); x.fill();
+    x.fillStyle='#8a5a2c'; x.beginPath(); x.moveTo(0,67); x.quadraticCurveTo(60,63,110,66); x.quadraticCurveTo(140,68,160,65); x.lineTo(160,H); x.lineTo(0,H); x.closePath(); x.fill();
   }
-  // the landmark this route is about (origin for the coast run, destination otherwise)
-  const stop = r.id==='alx' ? r.stops[0].n : r.stops[r.stops.length-1].n;
-  const a = STATION_ART[stop] || {lm:'pyramids'};
-  try{ drawLandmark(x, a.lm, 106, 58, 0.58); }catch(e){}
-  // the plane and its trail
-  if(PLANE && PLANE.width) x.drawImage(PLANE, 22, 16, 42, 24);
-  x.fillStyle=sel?'rgba(255,196,92,.9)':'rgba(255,233,199,.45)';
-  for(let i=0;i<5;i++) x.fillRect(64+i*7,34,3,1);
-  if(sel){ x.strokeStyle='rgba(255,196,92,.9)'; x.lineWidth=2; x.strokeRect(1,1,W-2,H-2); }
+  // landmark silhouette: recognisable, two tone, sitting on the ground line
+  const lm = theme==='sea' ? 'sea' : (theme==='coast' ? 'coast' : 'pyramids');
+  drawSceneLandmark(x, lm, 104, 57, 1);
+  // plane: clean vector silhouette with a contrail that follows a shallow arc
+  drawScenePlane(x, 30, 22, 0.95);
+  const arc=x.createLinearGradient(52,30,104,24);
+  arc.addColorStop(0, sel?'rgba(255,196,92,.75)':'rgba(255,236,206,.35)');
+  arc.addColorStop(1,'rgba(255,236,206,0)');
+  x.strokeStyle=arc; x.lineWidth=1.4; x.setLineDash([4,4]);
+  x.beginPath(); x.moveTo(52,30); x.quadraticCurveTo(78,20,104,24); x.stroke(); x.setLineDash([]);
+  // vignette keeps the card from looking flat
+  const vg=x.createRadialGradient(W*0.5,H*0.45,H*0.25,W*0.5,H*0.5,H*0.95);
+  vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(2,6,12,.45)');
+  x.fillStyle=vg; x.fillRect(0,0,W,H);
+  if(sel){ x.strokeStyle='rgba(255,196,92,.95)'; x.lineWidth=2; x.strokeRect(1,1,W-2,H-2); }
+}
+function drawScenePlane(x,cx,cy,k){
+  x.save(); x.translate(cx,cy); x.scale(k,k);
+  x.fillStyle='#eef3f7';
+  // fuselage
+  x.beginPath(); x.moveTo(0,0); x.quadraticCurveTo(10,-3.2,26,-1.6); x.quadraticCurveTo(30,-1.2,30,0.4); x.quadraticCurveTo(30,2.2,24,2.6); x.lineTo(6,2.6); x.quadraticCurveTo(1,2.4,0,0); x.closePath(); x.fill();
+  // swept wing
+  x.fillStyle='#d9e4ee';
+  x.beginPath(); x.moveTo(12,1.2); x.lineTo(20,-7.5); x.lineTo(23.5,-7.5); x.lineTo(18,1.6); x.closePath(); x.fill();
+  x.beginPath(); x.moveTo(12,2.4); x.lineTo(17,9); x.lineTo(20.5,9); x.lineTo(16.5,2.6); x.closePath(); x.fill();
+  // tail
+  x.fillStyle='#c9d6e2';
+  x.beginPath(); x.moveTo(1.5,0); x.lineTo(3.2,-5.4); x.lineTo(6,-5.4); x.lineTo(5,0.6); x.closePath(); x.fill();
+  // windows and a warm nose light
+  x.fillStyle='rgba(90,120,150,.75)';
+  for(let i=0;i<5;i++) x.fillRect(9+i*3.4,0.2,1.6,1.1);
+  x.fillStyle='rgba(255,214,150,.95)'; x.fillRect(28.4,-0.6,1.6,1.4);
+  x.restore();
+}
+function drawSceneLandmark(x,kind,cx,base,k){
+  x.save(); x.translate(cx,base); x.scale(k,k);
+  if(kind==='pyramids'){
+    const pyr=(px,pw,ph,lit,shade)=>{
+      x.fillStyle=lit; x.beginPath(); x.moveTo(px,0); x.lineTo(px+pw*0.5,-ph); x.lineTo(px+pw,0); x.closePath(); x.fill();
+      x.fillStyle=shade; x.beginPath(); x.moveTo(px+pw*0.5,-ph); x.lineTo(px+pw,0); x.lineTo(px+pw*0.62,0); x.closePath(); x.fill();
+    };
+    pyr(-30,26,17,'#e8b877','#a97a44');
+    pyr(6,20,13,'#dcaa6b','#9d7140');
+    pyr(-6,14,9,'#c99a60','#8c6338');
+    // the sphinx, small, in front
+    x.fillStyle='#8f6636'; x.fillRect(20,2,16,3);
+    x.beginPath(); x.moveTo(33,5); x.lineTo(35,-3); x.lineTo(38,-3); x.lineTo(39,5); x.closePath(); x.fill();
+    x.fillRect(34,-1,7,4);
+  } else if(kind==='sea'){
+    // lighthouse with a beam
+    x.fillStyle='#dfe7ee'; x.beginPath(); x.moveTo(-6,0); x.lineTo(-3.4,-26); x.lineTo(3.4,-26); x.lineTo(6,0); x.closePath(); x.fill();
+    x.fillStyle='#b9c6d2'; x.fillRect(-4.4,-18,8.8,2); x.fillRect(-4.9,-11,9.8,2); x.fillRect(-5.4,-5,10.8,2);
+    x.fillStyle='#f4d9a0'; x.fillRect(-3.2,-30,6.4,4);
+    x.fillStyle='#c8d4df'; x.beginPath(); x.moveTo(-4.6,-30); x.lineTo(0,-35); x.lineTo(4.6,-30); x.closePath(); x.fill();
+    x.fillStyle='rgba(255,236,180,.35)'; x.beginPath(); x.moveTo(0,-29); x.lineTo(-24,-24); x.lineTo(-24,-34); x.closePath(); x.fill();
+  } else {
+    // corniche: two towers and a palm
+    x.fillStyle='#123049'; x.fillRect(-26,-18,12,18);
+    x.fillStyle='#0d2438'; x.fillRect(-12,-26,10,26);
+    x.fillStyle='#e9c98a'; for(let i=0;i<4;i++){ x.fillRect(-24,-15+i*4,2,1.6); x.fillRect(-10,-23+i*5,2,1.6); }
+    x.strokeStyle='#1d4a63'; x.lineWidth=1.4; x.beginPath(); x.moveTo(12,0); x.quadraticCurveTo(14,-10,18,-14); x.stroke();
+    x.fillStyle='#1d5a55'; x.beginPath(); x.ellipse(18,-15,7,3.4,0,0,Math.PI*2); x.fill();
+  }
+  x.restore();
 }
 /* ---- lengths ---- */
 function buildLens(){
