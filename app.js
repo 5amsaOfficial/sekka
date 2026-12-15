@@ -2121,6 +2121,7 @@ async function loadInbox(markSeen,force){
     MSG.crew=MSG.items.filter(it=>it.kind==='crew'&&!it.read).map(it=>Object.assign({},it.data,{_key:it.key,_at:it.at}));
     MSG.unseen=(r.unseen||0);
     try{ const gg=await rpc('sekka_gone_list',{p_token:AUTH.token}); MSG.gone=(gg&&gg.gone)||[]; }catch(e){}
+    MSG.reqs=(MSG.reqs||[]).filter(q=>(MSG.gone||[]).indexOf(q.username)<0);
     MSG.at=Date.now();
     renderMessages(); paintMsgBadge();
     msgStoreSet({read:read,items:MSG.items.map(it=>({key:it.key,kind:it.kind,data:it.data,at:it.at,read:it.read,left:it.left,fetched:it.fetched,gone:it.gone}))});
@@ -2161,7 +2162,7 @@ function renderMessages(){
   if(!rw||!fw||!cw) return;
   const gone=MSG.gone||[]; const isGone=(u)=>!!u&&gone.indexOf(u)>=0;
   const dead=(sub,t)=>({name:'حساب محذوف',avatar:'pilot',sub:sub,time:t,dim:true,tag:'حساب محذوف',tagExp:true});
-  section(rw,'طلبات الصداقة',(MSG.reqs||[]).filter(q=>!isGone(q.username)).map(q=>
+  section(rw,'طلبات الصداقة',MSG.reqs.map(q=>isGone(q.username)
     ? msgRow(dead('الحساب ده اتشال، الطلب ملغي',relTime(q._at)),[])
     : msgRow(
     {name:q.name,avatar:q.avatar,sub:un(q.username)+' بعتلك طلب صداقة',time:relTime(q._at)},
