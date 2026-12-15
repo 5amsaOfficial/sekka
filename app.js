@@ -1924,10 +1924,10 @@ function renderFriends(){
   const reqs=SOC.incoming.map(p=>prow(p,[
       {label:'موافق',fn:()=>respondFriend(p.username,true)},
       {label:'بلاش',ghost:true,fn:()=>respondFriend(p.username,false)}]))
-    .concat(SOC.outgoing.map(p=>prow(p,[{label:'مستني',ghost:true,fn:()=>removeFriend(p.username)}])));
+    .concat(SOC.outgoing.map(p=>prow(p,[{label:'مستني',ghost:true,fn:()=>removeFriend(p.username,p.name)}])));
   if(reqs.length) section($('#fReqWrap'),'طلبات الصداقة',reqs,'');
   else $('#fReqWrap').innerHTML='';
-  section($('#fListWrap'),'',SOC.friends.map(p=>prow(p,[{label:'شيل',ghost:true,fn:()=>removeFriend(p.username)}])),
+  section($('#fListWrap'),'',SOC.friends.map(p=>prow(p,[{label:'شيل',ghost:true,fn:()=>removeFriend(p.username,p.name)}])),
     'لسه مفيش صحاب. دوّر على يوزر فوق وابعتله طلب.');
 }
 async function loadFriends(force){
@@ -2221,7 +2221,7 @@ async function quickAdd(p){
     toast('الطلب اتبعت — مستني موافقته');
     pushNotify('friend_request');
     SOC.search=[]; $('#fSearch').value='';
-    await loadFriends();
+    await loadFriends(true);
   }catch(e){ toast('النت مش راضي يوصل'); }
 }
 function msgSnap(){ return {items:MSG.items.slice(), unseen:MSG.unseen}; }
@@ -2237,11 +2237,15 @@ async function respondFriend(username,accept,key){
   const snap=msgOptimisticRead(key);
   try{ const r=await rpc('sekka_friend_respond',{p_token:AUTH.token,p_username:username,p_accept:accept});
     if(r&&r.error){ msgRestore(snap); toast('السيرفر رفض الطلب — جرب تاني'); return; }
-    toast(accept?'بقيتوا صحاب 🎉':'اتشال'); await loadFriends(); await loadInbox(false);
+    toast(accept?'بقيتوا صحاب 🎉':'اتشال'); await loadFriends(true); await loadInbox(false);
   }catch(e){ msgRestore(snap); toast('النت مش راضي يوصل — الطلب زي ما هو'); }
 }
-async function removeFriend(username){
-  try{ await rpc('sekka_friend_remove',{p_token:AUTH.token,p_username:username}); await loadFriends(); }catch(e){}
+async function removeFriend(username,name){
+  const label=String(name||username||'').trim();
+  const ok=await askConfirm('شيل من الصحاب','هتشيل «'+label+'» من صحابك؟','تمام','بلاش');
+  if(!ok) return;
+  try{ await rpc('sekka_friend_remove',{p_token:AUTH.token,p_username:username}); await loadFriends(true); }
+  catch(e){ toast('مش عارف أشيله دلوقتي، جرّب تاني'); }
 }
 function renderAvatarGrid(){
   const g=$('#avGrid'); if(!g) return; g.innerHTML='';
