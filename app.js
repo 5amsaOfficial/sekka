@@ -2460,7 +2460,13 @@ async function enablePush(){
     catch(err){ if(!sessionActive(epoch)) return; setPushFail('sw',(err&&err.name)||'register_failed'); return; }
     if(!sessionActive(epoch)) return;
     try{ await pushSubscribe(reg,epoch); }
-    catch(err){ if(!sessionActive(epoch)) return; setPushFail('sub',((err&&err.name)||'subscribe_failed')+(err&&err.message?(' · '+err.message.slice(0,70)):'')); return; }
+    catch(err){
+      if(!sessionActive(epoch)) return;
+      const pm=String((err&&err.message)||'');
+      /* the endpoint already belongs to another account on this device: say so, never fake success */
+      if(pm.indexOf('taken')>=0){ setPushFail('sub','الجهاز ده متسجل على حساب تاني'); return; }
+      setPushFail('sub',((err&&err.name)||'subscribe_failed')+(err&&err.message?(' · '+err.message.slice(0,70)):'')); return;
+    }
     await pushStatus(); if(!sessionActive(epoch)) return;
     if(PUSH_SUBS===0){ setPushFail('sub','stored:0'); return; }
     PUSH_FAIL=null;
