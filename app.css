@@ -83,10 +83,10 @@ body{
 .rbav canvas{width:20px;height:20px;image-rendering:pixelated;border:1px solid #2f4d70;background:#0e1a2b}
 .ridebar .btn.small{white-space:nowrap}
 .placetag{position:absolute;right:9px;bottom:9px;z-index:6;text-align:right;
-  background:rgba(14,26,43,.88);border:2px solid var(--edge2);box-shadow:3px 3px 0 #02060c;padding:5px 9px;line-height:1.15;display:none}
-.placetag small{display:block;font-size:9.5px;color:var(--dim);letter-spacing:.4px;margin-bottom:1px}
+  background:rgba(14,26,43,.88);border:2px solid var(--edge2);box-shadow:3px 3px 0 #02060c;padding:5px 9px;line-height:1.15;display:none;min-width:112px;max-width:168px}
+.placetag small{display:block;font-size:10.5px;color:var(--dim);letter-spacing:.4px;margin-bottom:1px}
 .placetag b{display:block;font-size:13px;color:var(--cream);letter-spacing:.2px}
-.placetag span{display:block;font-size:10px;color:#F2A93B;font-weight:700;margin-top:2px}
+.placetag span{display:block;font-size:11px;color:#F2A93B;font-weight:700;margin-top:2px;line-height:1.25}
 .viewbtn{
   position:absolute;bottom:10px;left:10px;z-index:6;font:inherit;font-size:11.5px;font-weight:800;
   color:var(--cream);background:rgba(14,26,43,.82);border:2px solid var(--edge2);padding:6px 10px;cursor:pointer;
