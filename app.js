@@ -2895,6 +2895,10 @@ function adoptRideRoute(){
   if(RIDE.mins && S.mins!==RIDE.mins){ S.mins=RIDE.mins; changed=true; }
   if(changed){
     try{ buildRoutes(); buildLens(); paintStamp(); }catch(e){}
+    /* buildRoutes() re-selects a route and puts its default duration back, so the ride's own
+       minutes have to be re-applied after the rebuild or the progress fraction runs at the
+       wrong rate: the rest window, the station count and the clock all follow it */
+    if(RIDE.mins){ S.mins=RIDE.mins; }
     /* the flight screen paints its own copy of the route: repaint it too, or the header keeps the
        route you picked before you joined and disagrees with the banner */
     try{
