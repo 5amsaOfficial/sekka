@@ -1328,6 +1328,7 @@ function renderCabin(x,o){
     x.fillRect(rx,ry,2,1);
   }
   // ---- seats + passengers ----
+  x.save(); x.translate(0,-20);   // lift the row so a floor band shows under the seats
   const seats=[{x:14},{x:102},{x:190},{x:278}];
   const allRiders = (RIDE.id && RIDE.members.length) ? RIDE.members
     : ((typeof CREW!=='undefined' && CREW && CREW.crew) ? CREW.crew.members : []);
@@ -1389,6 +1390,7 @@ function renderCabin(x,o){
       }
     });
   }
+  x.restore();
   // ---- cockpit door ----
   rrect(x,382,112,90,100,8,'#112030');
   rrect(x,386,116,82,96,7,'#203449');
@@ -2858,6 +2860,8 @@ function admFail(err){
 }
 function renderAdmin(){
   admNum('#admUsersN',ADM.tot.users); admNum('#admCrewsN',ADM.tot.crews);
+  { const ut=$('#admUsersT'); if(ut) ut.textContent=pl(ADM.tot.users,'مستخدم','مستخدمين','مستخدمين');
+    const ct=$('#admCrewsT'); if(ct) ct.textContent=pl(ADM.tot.crews,'شلة','شلتين','شلل'); }
   admNum('#admTripsN',ADM.tot.trips); admNum('#admMinsN',minsLab(ADM.tot.mins,ADM.tot.trips));
   { const at=$('#admTripsT'); if(at) at.textContent=pl(ADM.tot.trips,'رحلة مكتملة','رحلتين مكتملة','رحلات مكتملة');
     const am=$('#admMinsT'); if(am) am.textContent=pl(Math.round(ADM.tot.mins),'دقيقة','دقيقتين','دقايق')+' في الجو'; }
