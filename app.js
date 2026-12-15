@@ -989,7 +989,7 @@ function buildLens(){
   const wrap=$('#lenRow'); wrap.innerHTML='';
   S.mins=routeMins(S.route);
   const box=document.createElement('div'); box.className='lenbox';
-  box.innerHTML='<b>'+ar(S.mins)+' دقيقة</b><span>وقت الطيران الحقيقي · '+
+  box.innerHTML='<b><span class="num">'+ar(S.mins)+'</span> دقيقة</b><span>وقت الطيران الحقيقي · '+
     S.route.from+' → '+S.route.to+' ('+ar(S.route.realMin)+' دقيقة طيران)</span>'+
     '<em>الراحة عند المحطات بس · 10 دقايق على الأكثر للمحطة</em>';
   wrap.appendChild(box);
