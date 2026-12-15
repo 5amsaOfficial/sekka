@@ -852,13 +852,13 @@ function paintRouteCard(cv,r,sel){
     for(let i=0;i<9;i++){ const y=66+((i*3)%6); x.fillStyle='rgba(150,232,238,'+(0.08+((i%3)*0.05))+')'; x.fillRect((i*19)%W,y,8,1); }
   }
   // plane flies right, so the contrail trails behind it to the left and fades out
-  drawScenePlane(x, 96, 19, 0.85);
-  const arc=x.createLinearGradient(16,31,96,21);
+  drawScenePlane(x, 84, 15, 0.82);
+  const arc=x.createLinearGradient(16,29,84,17);
   arc.addColorStop(0,'rgba(255,236,206,0)');
   arc.addColorStop(.55, sel?'rgba(255,214,150,.35)':'rgba(255,236,206,.22)');
   arc.addColorStop(1, sel?'rgba(255,208,140,.8)':'rgba(255,236,206,.5)');
   x.strokeStyle=arc; x.lineWidth=1.3; x.setLineDash([4,4]);
-  x.beginPath(); x.moveTo(18,30); x.quadraticCurveTo(62,27,94,21); x.stroke(); x.setLineDash([]);
+  x.beginPath(); x.moveTo(18,25); x.quadraticCurveTo(54,22,82,17.5); x.stroke(); x.setLineDash([]);
   // vignette keeps the card from looking flat
   const vg=x.createRadialGradient(W*0.5,H*0.45,H*0.25,W*0.5,H*0.5,H*0.95);
   vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(2,6,12,.45)');
@@ -899,7 +899,9 @@ function drawSceneLandmark(x,kind,cx,base,k){
     x.fillStyle='#b9c6d2'; x.fillRect(-4.4,-18,8.8,2); x.fillRect(-4.9,-11,9.8,2); x.fillRect(-5.4,-5,10.8,2);
     x.fillStyle='#f4d9a0'; x.fillRect(-3.2,-30,6.4,4);
     x.fillStyle='#c8d4df'; x.beginPath(); x.moveTo(-4.6,-30); x.lineTo(0,-35); x.lineTo(4.6,-30); x.closePath(); x.fill();
-    x.fillStyle='rgba(255,236,180,.20)'; x.beginPath(); x.moveTo(0,-29); x.lineTo(20,-25); x.lineTo(20,-33); x.closePath(); x.fill();
+    const bg=x.createLinearGradient(0,-29,22,-29);
+    bg.addColorStop(0,'rgba(255,240,200,.6)'); bg.addColorStop(1,'rgba(255,240,200,0)');
+    x.fillStyle=bg; x.beginPath(); x.moveTo(0,-29); x.lineTo(22,-25.5); x.lineTo(22,-32.5); x.closePath(); x.fill();
   } else {
     // corniche: two towers and a palm
     x.fillStyle='#123049'; x.fillRect(-26,-18,12,18);
