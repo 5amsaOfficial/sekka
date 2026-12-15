@@ -2735,6 +2735,7 @@ async function respondCrewRequest(username,accept){
     await loadCrew(); await loadCrewRequests();
   }catch(e){ toast('النت مش راضي يوصل'); }
 }
+function crewMinutesUnit(n){return Number(n)===0?'دقايق':pl(n,'دقيقة','دقيقتين','دقايق');}
 function renderCrewMembers(){
   const w=$('#crewMembers'), crew=CREW.crew;
   if(!w||!crew) return;
@@ -2743,10 +2744,10 @@ function renderCrewMembers(){
     const row=prow(m,[]);
     const minutes=typeof m.ride_mins==='number'?m.ride_mins:0;
     const sub=row.querySelector('.pmeta > span');
-    if(sub) sub.append(' · ', ar(minutes)+' '+pl(minutes,'دقيقة','دقيقتين','دقايق'));
+    if(sub) sub.append(' · ', ar(minutes)+' '+crewMinutesUnit(minutes));
     if(flying.has(m.username)){
       const status=document.createElement('span'); status.className='crew-flight-status'; status.textContent='في الجو دلوقتي';
-      row.querySelector('.pmeta > b').append(status);
+      row.querySelector('.pmeta > b').append(' ',status);
     }
     const role=document.createElement('span'); role.className='crewbadge';
     role.textContent=m.username===crew.owner?'مالك':'عضو'; row.querySelector('.pact').append(role);
@@ -2773,6 +2774,7 @@ function renderCrew(){
     $('#crewTrips').textContent=String(_ctrips);
     { const ct=$('#crewTripsT'); if(ct) ct.textContent=pl(_ctrips,'رحلة','رحلتين','رحلات')+' في الشلة'; }
     $('#crewMins').textContent=String(_cmins);
+    const minsLabel=$('#crewMinsT'); if(minsLabel) minsLabel.textContent=crewMinutesUnit(_cmins)+' في الجو';
     $('#crewCount').textContent='('+c.members.length+' من 10)';
     renderCrewMembers();
     loadCrewRequests();
