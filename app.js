@@ -188,6 +188,10 @@ function buildFriend(i){
 const FRIENDS=[buildFriend(0),buildFriend(1),buildFriend(2)];
 /* ============ logo + stamp ============ */
 function paintLogo(){ /* wordmark is HTML now */ }
+function noteAutoEnded(a){
+  try{ const k='sekka.auto.'+a.id; if(localStorage.getItem(k)) return; localStorage.setItem(k,'1'); }catch(e){}
+  toast('الرحلة اللي فاتت اتقفلت لوحدها بعد ما وقتها خلص — اتحسبت '+ar(a.mins||0)+' دقيقة');
+}
 function paintLandTotals(){
   const u=AUTH.user; if(!u) return;
   const t=(u.ride_trips!=null?u.ride_trips:u.trips), m=(u.ride_mins!=null?u.ride_mins:u.total_mins);
@@ -1499,8 +1503,20 @@ function pauseStudy(){
   toast('الراحة عند المحطات بس — أقرب محطة «'+nx.n+'»');
 }
 function land(complete){
+  if(S.landing) return;
+  S.landing=true; S.landedId=RIDE.id||null;
   S.running=false; clearRide(); S.resumedAt=0;
-  if(RIDE.mine) rideEndServer(); else rideLeaveServer();
+  const _mine=!!RIDE.mine;
+  (async function(){
+    let ok=false;
+    for(let i=0;i<2 && !ok;i++){
+      try{ await rpc(_mine?'sekka_ride_end':'sekka_ride_leave',{p_token:AUTH.token}); ok=true; }
+      catch(e){ await new Promise(r=>setTimeout(r,1500)); }
+    }
+    if(!ok) toast('الرحلة لسه مسجّلة على السيرفر — اضغط هبوط تاني');
+    try{ rideApply(null); }catch(e){}
+    broadcastRide(); S.landing=false;
+  })();
   const mins=Math.round(S.elapsed/60);
   const passed=S.route.stops.filter(s=>S.p>=s.f-0.001).length;
   if(complete){
@@ -2440,6 +2456,22 @@ async function rideRefresh(){
   if(!AUTH.token) return;
   try{
     const r=await rpc('sekka_ride_me',{p_token:AUTH.token}); if(r.error) return;
+    if(r.auto && r.auto.id) noteAutoEnded(r.auto);
+    if(S.landing) return;                                     /* a landing is in flight: do not revive the ride */
+    if(S.landedId && r.ride && r.ride.id===S.landedId){       /* the server still has the ride I landed open: close it, do not re-attach */
+      try{ await rpc('sekka_ride_end',{p_token:AUTH.token}); }catch(e){}
+      return;
+    }
+    if(!r.ride && !RIDE.id && window.__rideRestored && S.started){   /* the server has no ride: the local copy is a ghost */
+      clearRide(); resetFlight(); showScreen('scHome'); setNav('scHome'); return;
+    }
+    if(!r.ride && RIDE.id && RIDE.joined){                    /* the ride ended without me: close the flight here too */
+      const _el=serverElapsed();
+      RIDE.id=null; RIDE.joined=false;
+      if(_el!=null){ S.elapsed=_el; S.p=Math.min(1,_el/(S.mins*60)); }
+      land(_el!=null && _el>=S.mins*60-1);
+      return;
+    }
     const wasJoined=!!RIDE.joined;
     rideApply(r.ride);
     RIDE.crewList=r.crew_rides||[];
