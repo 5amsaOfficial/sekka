@@ -2757,6 +2757,10 @@ function renderCrew(){
     const mw=$('#crewMembers'); mw.innerHTML='';
     c.members.forEach(m=>{
       const row=prow(m,[]);
+      /* the tile above sums these same ride_mins, so the total can be broken down row by row */
+      const mmins=(typeof m.ride_mins==='number')?m.ride_mins:0;
+      const msub=row.querySelector('.pmeta span');
+      if(msub) msub.textContent=msub.textContent+' · '+ar(mmins)+' '+pl(mmins,'دقيقة','دقيقتين','دقايق');
       const tag=document.createElement('span'); tag.className='crewbadge'+(m.username===c.owner?'':' priv');
       tag.textContent=m.username===c.owner?'مالك':'عضو';
       if(m.username!==c.owner) tag.className='crewbadge';
