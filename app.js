@@ -866,7 +866,7 @@ function cl(n,one,two,few){ return ar(n)+' '+pl(n,one,two,few); }
 function MINS(n){ return cl(n,'دقيقة','دقيقتين','دقايق'); }
 function STOPS(n){ return cl(n,'محطة','محطتين','محطات'); }
 function RIDES(n){ return cl(n,'رحلة','رحلتين','رحلات'); }
-function minsLab(m,trips){ m=Number(m)||0; if(m>0) return ar(m); return (Number(trips)>0)?'<1':'0'; }
+function minsLab(m,trips){ m=Number(m)||0; if(m>0) return ar(m); /* "<1" must be one isolated LTR run, or RTL renders it as "1<" */ return (Number(trips)>0)?'\u2066<1\u2069':'0'; }
 
 /* ---- route cards ---- */
 function repaintRouteCards(){
@@ -2578,15 +2578,25 @@ const CREW={crew:null,list:[]};
 /* ---- crew rides: server-backed, survive refresh, visible to the whole crew ---- */
 const RIDE={id:null,members:[],count:0,joined:false,from:'',to:'',mins:0,startedAt:0,by:''};
 function rideApply(r){
-  if(!r){ RIDE.id=null; RIDE.members=[]; RIDE.count=0; RIDE.joined=false; RIDE.from=''; RIDE.to=''; RIDE.mins=0; RIDE.startedAt=0; RIDE.by=''; }
+  if(!r){ RIDE.id=null; RIDE.members=[]; RIDE.count=0; RIDE.joined=false; RIDE.from=''; RIDE.to=''; RIDE.mins=0; RIDE.startedAt=0; RIDE.by=''; RIDE.joinable=true; }
   else {
     RIDE.id=r.id; RIDE.members=r.members||[]; RIDE.count=(r.count!=null?r.count:RIDE.members.length);
     RIDE.joined=!!r.joined; RIDE.mine=!!r.mine; RIDE.from=r.from||''; RIDE.to=r.to||''; RIDE.mins=r.mins||0; RIDE.by=r.by||'';
     RIDE.startedAt=r.started_at?new Date(r.started_at).getTime():0;
     RIDE.breakStop=r.break_stop||''; RIDE.breakUntil=r.break_until?new Date(r.break_until).getTime():0;
     RIDE.breakSecs=r.break_secs||0; RIDE.rests=r.rests||[];
+    RIDE.joinable=(r.joinable!==false);
   }
+  syncJoinableUI();
   renderRideBanner(); buildCrew(); rideChannel();
+}
+/* the joinable switch is only read when a ride starts, so while a ride is live it shows the
+   server's own value and is not editable - a toggle that promises nothing is worse than none */
+function syncJoinableUI(){
+  const c=$('#joinableChk'); if(!c) return;
+  c.checked=!!RIDE.joinable;
+  c.disabled=!!(RIDE&&RIDE.id);
+  updateFriendsHint();
 }
 function renderCrewRides(){
   const w=$('#crewRides'); if(!w) return;
