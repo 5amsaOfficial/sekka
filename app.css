@@ -449,3 +449,5 @@ footer{font-size:12px;line-height:1.9}
    narrower than a phone, and the old 210px sidebar squeezed «شوف الرحلة من بره» onto two lines */
 @container (max-width: 560px){ .controls{grid-template-columns:1fr} }
 .lm-origin{opacity:.7;border-bottom:1px dashed var(--edge);padding-bottom:4px;margin-bottom:4px}
+
+.herowm em{letter-spacing:0}
