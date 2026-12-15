@@ -1,1 +1,352 @@
+<!DOCTYPE html>
+<!-- sekka build: 285592 -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="سكة">
+<meta name="theme-color" content="#0e1a2b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23150d24%22/%3E%3Ctext%20x%3D%2232%22%20y%3D%2245%22%20font-family%3D%22Tahoma%2Csans-serif%22%20font-size%3D%2234%22%20font-weight%3D%22700%22%20fill%3D%22%23ffc45c%22%20text-anchor%3D%22middle%22%3E%D8%B3%D9%90%D9%83%D9%8E%D9%91%D8%A9%3C/text%3E%3C/svg%3E">
+<title>سكة Sekkah — ذَاكر في السِكة</title>
+<meta name="description" content="سكة Sekkah — طيارة بتطير كل ما تذاكر.">
+<meta property="og:title" content="سكة Sekkah">
+<meta property="og:description" content="Sekkah — study while you fly.">
+<meta name="theme-color" content="#0a1220">
+<link rel="manifest" href="manifest.webmanifest">
 
+<link rel="stylesheet" href="app.css?v=285592">
+<script src="app.js?v=285592" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">
+      <div class="wm" aria-label="سكة"><span class="wm-a">سكة</span><span class="wm-l">Sekkah</span></div>
+      <div class="sub">ذَاكر في السِكة</div>
+    </div>
+    <div class="modes" id="modes">
+      <button class="mode on" data-mode="plane">✈️ طيارة</button>
+      <button class="mode" disabled>🚂 قطر <span class="tag">بعدين</span></button>
+      <button class="mode" disabled>🚌 باص <span class="tag">بعدين</span></button>
+    </div>
+    <button class="chip chipbtn" id="chipMsg" title="الرسائل" aria-label="الرسائل">
+      <span class="mico"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="3" width="14" height="10" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1 4l7 5 7-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><b class="mbadge" id="msgBadge" style="display:none">0</b>
+    </button>
+    <button class="chip chipbtn" id="chipProfile" title="حسابي">
+      <span class="pdot" id="chipAv">؟</span>
+      <span id="chipName">حسابي</span>
+      <span class="trp">✈ <b id="tripsTop">0</b></span>
+    </button>
+  </div>
+
+  <nav class="navstrip" id="navStrip">
+    <button class="nv on" data-go="scHome">✈️ الرحلة</button>
+    <button class="nv" data-go="scCrew">🎈 الشلة</button>
+    <button class="nv" data-go="scFriends">👥 الصحاب</button>
+    <button class="nv" data-go="scAdmin" id="navAdmin" style="display:none">🛠 الإدارة</button>
+  </nav>
+
+  <section class="screen" id="scHome">
+    <div class="hero">
+      <canvas id="heroCanvas" width="480" height="240"></canvas>
+      <div class="herowm"><b>سكة</b><span>Sekkah</span><em>STUDY WHILE YOU FLY</em></div>
+      <div class="vig"></div>
+      <div class="hero-tag">✈️ وضع الطيران · النسخة الأولى</div>
+    </div>
+
+    <div class="panel" style="margin-top:11px">
+      <h2><span class="bar"></span> اختار خط الطيران</h2>
+      <div class="grid3" id="routeList" style="margin-top:9px"></div>
+    </div>
+
+    <div class="panel" style="margin-top:11px">
+      <h2><span class="bar"></span> مدة الرحلة</h2>
+      <p class="hint">المؤقت هو اللي بيحرّك الطيارة. كل دقيقة في الجو = مسافة حقيقية في الرحلة، والمحطة الجاية أقرب.</p>
+      <div class="btnrow" id="lenRow" style="margin-top:9px"></div>
+      <div class="ridebar" id="rideBanner">
+        <div class="rbm"><div class="rbt"><b>الشلة في رحلة</b><span id="rbLine">—</span></div>
+          <div class="rbav" id="rbAv"></div></div>
+        <button class="btn small" id="rideJoinBtn">انضم للرحلة</button>
+      </div>
+      <div class="ridebar joined" id="rideJoined">
+        <div class="rbm"><div class="rbt"><b>إنت في الرحلة</b><span id="rjLine">—</span></div>
+          <div class="rbav" id="rjAv"></div></div>
+        <button class="btn small" id="rideLeaveBtn">اطلع من الرحلة</button>
+      </div>
+
+      <div class="btnrow" style="margin-top:13px">
+        <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim)"><input type="checkbox" id="joinableChk" checked> الشلة تقدر تنضم لرحلتي</label>
+        <button class="btn" id="goBtn">اركب الطيارة ✈️</button>
+        <span class="hint" id="friendsHint">مفتوحة لصحابك · إنت المضيف</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="scFlight">
+    <div class="stage">
+      <canvas id="scene" width="480" height="320"></canvas>
+      <canvas id="cabin" width="480" height="270"></canvas>
+      <div class="hud-top">
+        <div class="hud-box"><b id="hudRoute">القاهرة → أسوان</b><span id="hudStage">على المدرج</span></div>
+        <div class="hud-box"><small>الباقي</small><div class="clock" id="clock">25:00</div></div>
+      </div>
+      <div class="placetag" id="placeTag"><b></b><span></span></div>
+      <div class="crew" id="crew"></div>
+    </div>
+    <div class="stagecap" id="stageCap"></div>
+    <div class="pathbar">
+      <div class="bubble" id="bubble">يلا بينا! هنذاكر مع بعض لحد ما نوصل.</div>
+      <div class="path" id="path"></div>
+    </div>
+
+    <div class="controls">
+      <div class="timerbox">
+        <div class="lbl"><b id="sessName">رحلة 25 دقيقة</b>الطيارة بتمشي مع الوقت بس</div>
+        <div class="btnrow" style="margin-inline-start:auto">
+          <button class="btn small" id="startBtn">ابدأ الرحلة ▶</button>
+          <button class="btn ghost small" id="pauseBtn" disabled>راحة</button>
+        </div>
+        <div class="btnrow tb2">
+          <button class="btn ghost small" id="landBtn">هبوط</button>
+          <button class="btn ghost small" id="viewBtn">شوف الرحلة من بره</button>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="mini locked" id="micMini"><span class="led"></span><b>المايك</b> قريباً</div>
+        <div class="mini" id="friendsMini"><span class="led"></span><b>الصحاب</b> <span id="friendsTxt">3 أماكن</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="scLanded">
+    <div class="panel">
+      <h2><span class="bar"></span><span id="landHead">وصلنا</span></h2>
+      <div class="landcard" style="margin-top:9px">
+        <div>
+          <div style="font-size:19px;font-weight:900;margin-bottom:3px" id="landTitle">القاهرة → أسوان</div>
+          <p class="hint" id="landLine">خلصت رحلة كاملة. الطيارة هبطت والرحلة خلصت.</p>
+          <div class="row2" style="margin-top:11px">
+            <div class="stat"><span class="n" id="stMins">0</span><span class="t">دقيقة في الجو</span></div>
+            <div class="stat"><span class="n" id="stTrips">1</span><span class="t">رحلات مكتملة</span></div>
+            <div class="stat"><span class="n" id="stStops">0</span><span class="t">محطات عديتها</span></div>
+            <div class="stat"><span class="n" id="stStreak">1</span><span class="t">إجمالي دقايقك</span></div>
+          </div>
+          <div class="btnrow" style="margin-top:13px">
+            <button class="btn" id="againBtn">رحلة تانية ✈️</button>
+            <button class="btn ghost" id="homeBtn">الشاشة الرئيسية</button>
+          </div>
+        </div>
+        <div class="stampbox" id="landStops"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen on" id="scAuth">
+    <div class="hero">
+      <canvas id="authCanvas" width="480" height="180"></canvas>
+      <div class="vig"></div>
+      <div class="herowm"><b>سكة</b><span>Sekkah</span><em>STUDY WHILE YOU FLY</em></div>
+    </div>
+    <div class="panel authpanel">
+      <h2><span class="bar"></span> حسابك في سكة</h2>
+      <p class="hint">يوزر وباسورد وبس. من غير إيميل ولا رقم موبايل، وحسابك بيفتح من أي موبايل.</p>
+      <div class="tabs" id="authTabs">
+        <button class="tab on" data-tab="up">حساب جديد</button>
+        <button class="tab" data-tab="in">عندي حساب</button>
+      </div>
+      <label class="fld"><span>اسم المستخدم</span><input id="fUser" inputmode="latin" autocomplete="username" placeholder="مثال: mohamed_95" maxlength="20"></label>
+      <label class="fld" id="fNameWrap"><span>اسمك اللي هيظهر في الرحلة</span><input id="fName" autocomplete="nickname" placeholder="مثال: محمد" maxlength="24"></label>
+      <label class="fld"><span>كلمة السر</span><input id="fPass" type="password" autocomplete="current-password" placeholder="6 حروف على الأقل" maxlength="72"></label>
+      <div class="err" id="authErr"></div>
+      <button class="btn" id="authGo" style="width:100%;justify-content:center">ابدأ الرحلة ✈️</button>
+      <p class="hint tiny">كلمة السر متخزنة مشفّرة على السيرفر، ومحدش يقدر يشوفها.</p>
+    </div>
+  </section>
+
+  <section class="screen" id="scCrew">
+    <div class="panel" id="crewMine" style="display:none">
+      <h2><span class="bar"></span> شلتك</h2>
+      <div class="ridebar joined" id="rideJoined2">
+        <div class="rbm"><div class="rbt"><b>إنت في الرحلة</b><span id="rjLine2">—</span></div>
+          <div class="rbav" id="rjAv2"></div></div>
+        <button class="btn small" id="rideLeaveBtn2">اطلع من الرحلة</button>
+      </div>
+      <div class="ridebar" id="rideBanner2">
+        <div class="rbm"><div class="rbt"><b>الشلة في رحلة</b><span id="rbLine2">—</span></div>
+          <div class="rbav" id="rbAv2"></div></div>
+        <button class="btn small" id="rideJoinBtn2">انضم للرحلة</button>
+      </div>
+      <div class="crewhead">
+        <div class="crewname" id="crewName">—</div>
+        <div class="crewbadge" id="crewBadge">عامة</div>
+      </div>
+      <div class="row2" style="margin-top:10px">
+        <div class="stat"><span class="n" id="crewTrips">0</span><span class="t">رحلات الشلة</span></div>
+        <div class="stat"><span class="n" id="crewMins">0</span><span class="t">دقيقة في الجو</span></div>
+      </div>
+      <div id="crewReqWrap"></div>
+      <div class="sechead">الأعضاء <span id="crewCount" style="color:var(--dim);font-size:11px"></span></div>
+      <div id="crewMembers" class="list"></div>
+      <div class="sechead">رحلات شغالة دلوقتي</div>
+      <div id="crewRides" class="list"></div>
+      <div class="sechead">ضيف صحابك</div>
+      <div id="crewAddWrap" class="list"></div>
+      <div class="btnrow" style="margin-top:12px">
+        <button class="btn ghost small" id="crewLeaveBtn">سيب الشلة</button>
+        <button class="btn small" id="crewRideBtn">اركبوا الطيارة ✈️</button>
+      </div>
+    </div>
+    <div class="panel" id="crewNone">
+      <h2><span class="bar"></span> الشلة</h2>
+      <p class="hint">الشلة هي مجموعة صحاب بيركبوا الطيارة مع بعض. كل واحد بيكون في شلة واحدة بس في الوقت الواحد.</p>
+      <label class="fld" style="margin-top:11px"><span>اسم شلة جديدة</span><input id="crewNewName" maxlength="24" placeholder="مثال: شلة المذاكرة" autocomplete="off"></label>
+      <label class="chk"><input type="checkbox" id="crewPrivate"> <span>شلة خاصة (مش هتظهر في البحث)</span></label>
+      <button class="btn small" id="crewCreateBtn" style="margin-top:10px">اعمل شلة</button>
+      <div class="sechead">شلل عامة</div>
+      <div id="crewListWrap" class="list"></div>
+      <label class="fld" style="margin-top:12px"><span>أو ادخل شلة خاصة باسمها</span><input id="crewJoinName" maxlength="24" placeholder="اسم الشلة" autocomplete="off"></label>
+      <button class="btn ghost small" id="crewJoinBtn">دخول</button>
+    </div>
+  </section>
+
+  <section class="screen" id="scFriends">
+    <div class="panel">
+      <h2><span class="bar"></span> الصحاب</h2>
+      <label class="fld" style="margin-top:11px"><span>دوّر على حد بيوزره</span><input id="fSearch" placeholder="اكتب يوزر أو اسم" maxlength="20" autocomplete="off"></label>
+      <div id="fSearchWrap"></div>
+      <div id="fReqWrap"></div>
+      <div class="sechead">صحابك</div>
+      <div id="fListWrap"></div>
+    </div>
+  </section>
+
+  <section class="screen" id="scMessages">
+    <div class="panel">
+      <h2><span class="bar"></span> الرسائل</h2>
+      <div id="notifBar" class="notifbar" style="display:none">
+        <div class="nbtext" id="notifText"></div>
+        <button class="btn small" id="notifBtn">فعّلها</button>
+        <div class="nbreason" id="notifReason"></div>
+      </div>
+      <div id="msgReqWrap"></div>
+      <div id="msgFriendWrap"></div>
+      <div id="msgCrewWrap"></div>
+      <div id="msgReadWrap"></div>
+      <div id="msgEmpty" class="empty" style="display:none">مفيش رسائل دلوقتي. لما حد يبعتلك طلب صداقة أو يبدأ رحلة، هتلاقيه هنا.</div>
+    </div>
+  </section>
+
+  <section class="screen" id="scProfile">
+    <div class="panel">
+      <h2><span class="bar"></span> حسابي</h2>
+      <div class="pcard">
+        <canvas class="pavc" id="pAvCv" width="56" height="56"></canvas>
+        <div>
+          <div class="pname" id="pName">—</div>
+          <div class="puser" id="pUser">@—</div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="stat"><span class="n" id="pTrips">0</span><span class="t">رحلات مكتملة</span></div>
+        <div class="stat"><span class="n" id="pMins">0</span><span class="t">دقيقة في الجو</span></div>
+      </div>
+      <label class="fld" style="margin-top:12px"><span>الشخصية بتاعتك</span></label>
+      <div class="avgrid" id="avGrid"></div>
+      <label class="fld" style="margin-top:12px"><span>الاسم اللي هيظهر</span><input id="pNameInput" maxlength="24" placeholder="اسمك"></label>
+      <div class="btnrow">
+        <button class="btn small" id="pSave">حفظ الاسم</button>
+        <button class="btn ghost small" id="pBack">رجوع للرحلة</button>
+        <button class="btn ghost small" id="pOut">تسجيل خروج</button>
+        <button class="btn ghost small" id="pAdmin" style="display:none">لوحة التحكم 🛠</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="scAdmin">
+    <div class="panel">
+      <h2><span class="bar"></span> لوحة التحكم <span class="tag2 own">أدمن</span></h2>
+      <p class="hint">كل الأرقام جاية من السيرفر. اضغط على أي شلة تشوف أعضائها ورحلاتها.</p>
+      <div class="admtabs" id="admTabs">
+        <button class="tab on" data-tab="users">المستخدمين</button>
+        <button class="tab" data-tab="crews">الشلات</button>
+        <button class="tab" data-tab="rides">الرحلات</button>
+      </div>
+      <div class="row2" style="margin-top:10px">
+        <div class="stat"><span class="n" id="admUsersN">0</span><span class="t">مستخدم</span></div>
+        <div class="stat"><span class="n" id="admCrewsN">0</span><span class="t">شلة</span></div>
+        <div class="stat"><span class="n" id="admTripsN">0</span><span class="t">رحلة مكتملة</span></div>
+        <div class="stat"><span class="n" id="admMinsN">0</span><span class="t">دقيقة في الجو</span></div>
+      </div>
+      <div id="admUsersPane">
+        <label class="fld" style="margin-top:12px"><span>دوّر على مستخدم أو شلة</span><input id="admQ" placeholder="اسم، يوزر، أو شلة" autocomplete="off"></label>
+        <div class="sechead">المستخدمين <span id="admUsersCount" style="color:var(--dim);font-size:11px"></span></div>
+        <div id="admUsersList" class="list"></div>
+      </div>
+      <div id="admCrewsPane" style="display:none">
+        <div class="sechead">كل الشلات <span id="admCrewsCount" style="color:var(--dim);font-size:11px"></span></div>
+        <div id="admCrewsList" class="list"></div>
+      </div>
+      <div id="admRidesPane" style="display:none">
+        <div class="sechead">الرحلات <span id="admRidesCount" style="color:var(--dim);font-size:11px"></span></div>
+        <div id="admRidesList" class="list"></div>
+      </div>
+      <div class="btnrow" style="margin-top:12px">
+        <button class="btn ghost small" id="admBack">رجوع لحسابي</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="scAdminCrew">
+    <div class="panel">
+      <div class="crewhead">
+        <div class="crewname" id="acName">—</div>
+        <div class="crewbadge" id="acBadge">عامة</div>
+      </div>
+      <div class="hint" id="acMeta" style="margin-top:6px">—</div>
+      <div class="row2" style="margin-top:10px">
+        <div class="stat"><span class="n" id="acMembersN">0</span><span class="t">عضو</span></div>
+        <div class="stat"><span class="n" id="acTripsN">0</span><span class="t">رحلة مكتملة</span></div>
+        <div class="stat"><span class="n" id="acMinsN">0</span><span class="t">دقيقة في الجو</span></div>
+        <div class="stat"><span class="n" id="acLiveN">—</span><span class="t">في رحلة دلوقتي</span></div>
+      </div>
+      <div class="sechead">الأعضاء <span id="acMembersCount" style="color:var(--dim);font-size:11px"></span></div>
+      <div id="acMembersList" class="list"></div>
+      <div class="sechead">الرحلات <span id="acRidesCount" style="color:var(--dim);font-size:11px"></span></div>
+      <div id="acRidesList" class="list"></div>
+      <div class="btnrow" style="margin-top:12px">
+        <button class="btn ghost small" id="acBack">رجوع للشلات</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="scAdminRide">
+    <div class="panel">
+      <div class="crewhead">
+        <div class="crewname" id="arName">—</div>
+        <div class="crewbadge" id="arState">—</div>
+      </div>
+      <div class="hint" id="arMeta" style="margin-top:6px">—</div>
+      <div class="row2" style="margin-top:10px">
+        <div class="stat"><span class="n" id="arMins">0</span><span class="t">دقيقة</span></div>
+        <div class="stat"><span class="n" id="arLeft">—</span><span class="t">الباقي</span></div>
+        <div class="stat"><span class="n" id="arRidersN">0</span><span class="t">راكب</span></div>
+      </div>
+      <div class="sechead">الركاب</div>
+      <div id="arRidersList" class="list"></div>
+      <div class="btnrow" style="margin-top:12px">
+        <button class="btn ghost small" id="arBack">رجوع للرحلات</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>سكة · نسخة تجريبية · <span id="buildTag" style="opacity:.5"></span></footer>
+</div>
+<div id="cfWrap"><div id="cfBox">
+  <h3><span class="bar"></span><span id="cfTitle">متأكد؟</span></h3>
+  <div id="cfMsg"></div>
+  <div id="cfBtns"><button class="btn small" id="cfOk">تمام</button><button class="btn ghost small" id="cfNo">بلاش</button></div>
+</div></div>
+<div id="toasts"></div>
+</body>
+</html>
