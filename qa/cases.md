@@ -76,4 +76,5 @@ Every item below was walked on the live build at 411x844 with the footer build i
 - UP17 desktop pass at 1280: ride, crew, friends and inbox all lay out with no overflow and no stranded column. Pass (285682).
 - Note: the shadda on «دوّر» stays. It is the correct imperative; dropping it turns the word into «دور». محمد's call, text unchanged.
 Still open: a long-name and long-route stress state at 411, the offline stale-service-worker state, and the error path when a ride RPC fails.
-
+- UP18 long-name stress at 411 (build 285682): a throwaway with a 24-character Arabic display name (محمد عبدالرحمن الصغير طه) on the longest route (القاهرة → أسوان, 80 min). Header name fits its 150px slot inside a 232px bar with no clipping, the home «إنت في الرحلة» line wraps cleanly, and the ride screen shows no horizontal overflow (body scrollWidth 411 = viewport 411). Pass.
+- Note (not a bug, watch only): cabin seats draw the avatar but no name, so who is sitting where is only readable from the avatar. The seat name element exists at 8px but is not laid out. Empty seats say «فاضي». Same on a two-rider cabin, so the long name did not cause it.
