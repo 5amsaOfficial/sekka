@@ -3130,7 +3130,7 @@ function renderCrew(){
     const bb2=document.createElement('button'); bb2.className='btn'; bb2.style.marginTop='10px'; bb2.style.width='100%'; bb2.style.justifyContent='center'; bb2.textContent='انضم';
     bb2.onclick=()=>joinCrewByCode();
     cw.appendChild(bb2);
-    lw.parentNode.insertBefore(cw, lw);
+    const host0=document.getElementById('crewNewName'); if(host0&&host0.parentNode&&host0.parentNode.parentNode) host0.parentNode.parentNode.insertBefore(cw, host0.parentNode); else lw.parentNode.insertBefore(cw, lw);
   }
   if(!CREW.list.length){ const e=document.createElement('div'); e.className='empty'; e.textContent='مفيش شلل عامة لسه. اعمل واحدة وابعت لصحابك.'; lw.appendChild(e); return; }
   CREW.list.forEach(cr=>{
