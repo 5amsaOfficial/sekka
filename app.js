@@ -1637,8 +1637,21 @@ function renderCabin(x,o){
       if(ART.seat&&ART.seat.ok){
         x.drawImage(ART.seat, px, y+14, 56, 64);
         if(m){
-          const av=(typeof avatarCanvas==='function')?avatarCanvas(m.avatar||'pilot',24):null;
-          if(av) x.drawImage(av, px+16, y+22, 24, 24);
+          const AB=26, ax=px+Math.round((56-AB)/2), ay=y+25;
+          const av=(typeof avatarCanvas==='function')?avatarCanvas(m.avatar||'pilot',AB):null;
+          if(av){
+            const ac=av.getContext('2d'), rd=ac.getImageData(0,Math.round(AB*0.62),AB,Math.round(AB*0.35)).data, hc={};
+            for(let i=0;i<rd.length;i+=4){ if(rd[i+3]>200){ const k=rd[i]+','+rd[i+1]+','+rd[i+2]; hc[k]=(hc[k]||0)+1; } }
+            const top=Object.entries(hc).sort((a,b)=>b[1]-a[1])[0];
+            const shirt=top?('rgb('+top[0]+')'):'#ddd';
+            const sw=34, sx=px+Math.round((56-sw)/2), sy=ay+AB-8, lw=24, lx=px+Math.round((56-lw)/2);
+            x.fillStyle=shirt;
+            x.fillRect(sx, sy+2, sw, 5);
+            x.fillRect(sx+1, sy, sw-2, 2);
+            x.fillRect(lx, sy+7, lw, (y+60)-(sy+7));
+            x.fillStyle='rgba(0,0,0,.14)'; x.fillRect(sx, sy+7, 5, (y+60)-(sy+7)); x.fillRect(sx+sw-5, sy+7, 5, (y+60)-(sy+7));
+            x.drawImage(av, ax, ay, AB, AB);
+          }
         }
         if(m&&m.username===me){ x.strokeStyle='#ffc45c'; x.lineWidth=2; x.strokeRect(px+1,y+15,54,62); }
       } else {
@@ -3356,7 +3369,7 @@ async function loadAdmin(){
 function admFail(err){
   if(err==='no_session'){ toast('الجلسة خلصت، سجّل دخول تاني'); return; }
   toast('مش مسموح — الحساب ده مش أدمن');
-  showScreen('scProfile');
+  goScreen('scProfile');
 }
 function renderAdmin(){
   admNum('#admUsersN',ADM.tot.users); admNum('#admCrewsN',ADM.tot.crews);
