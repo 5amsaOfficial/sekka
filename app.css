@@ -521,3 +521,6 @@ footer{font-size:12px;line-height:1.9}
 #crewOwnerBox .btn.small:not(.ghost){background:transparent;box-shadow:inset 0 -2px 0 var(--gold);color:var(--gold)}
 
 /* 285726: other-user profile screen uses existing box, stat and row styles */
+
+/* 285728: route cards stack one per row so the route artwork reads at phone width */
+#routeList{grid-template-columns:1fr}
