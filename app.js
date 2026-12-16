@@ -1558,13 +1558,14 @@ function cabinLandscape(cv,w,h,name){
   g.addColorStop(0,'#12324f');g.addColorStop(.38,'#3d6d97');g.addColorStop(.62,'#e8754a');g.addColorStop(1,'#ffcf8a');
   cv.fillStyle=g; cv.fillRect(0,0,w,h);
   const hy=Math.round(h*.60);
-  const sunX=Math.round(w*.22), sunY=hy-9;
-  cv.fillStyle='#ffe9a8'; cv.fillRect(sunX-6,sunY-5,13,10);
-  cv.fillStyle='#fff6cf'; cv.fillRect(sunX-4,sunY-3,9,6);
-  for(let i=0;i<5;i++){
-    const cx2=(i*97+16)%w, cy=5+(i%3)*7;
-    cv.fillStyle='rgba(255,196,150,.42)';
-    cv.fillRect(cx2,cy,15,3); cv.fillRect(cx2+4,cy-2,8,2); cv.fillRect(cx2+10,cy+3,7,1);
+  const sunX=Math.round(w*.22), sunY=hy-11;
+  circlePx(cv,sunX,sunY,13,'rgba(255,200,130,.14)');
+  circlePx(cv,sunX,sunY,9,'#ffd07a');
+  circlePx(cv,sunX,sunY,6,'#ffeaa6');
+  circlePx(cv,sunX,sunY,3,'#fff6cf');
+  for(let i=0;i<4;i++){
+    const cx2=(i*113+30)%w, cy=6+(i%3)*6;
+    cloudShape(cv,cx2,cy,0.30,'rgba(255,200,160,.30)');
   }
   cv.fillStyle=a.tint; cv.globalAlpha=.72; cv.fillRect(0,hy,w,h-hy); cv.globalAlpha=1;
   cv.fillStyle='rgba(40,22,40,.45)'; cv.fillRect(0,hy,w,2);
@@ -1593,6 +1594,8 @@ function renderCabin(x,o){
   const sc=strip.getContext('2d'); sc.imageSmoothingEnabled=false;
   cabinLandscape(sc,bandW,winH,cs.cur);
   sc.save(); sc.translate(bandW,0); cabinLandscape(sc,bandW,winH,cs.nxt); sc.restore();
+  /* one horizon line across the whole strip, so no window can show a step */
+  sc.fillStyle='rgba(46,26,42,.50)'; sc.fillRect(0,Math.round(winH*.60)-1,bandW*2,2);
   const pan=Math.round(cs.q*bandW);
   x.save(); x.beginPath();
   for(let i=0;i<n;i++){ x.rect(sx+i*(winW+gap),wy,winW,winH); }
@@ -1868,7 +1871,7 @@ const heroCv=$('#heroCanvas'), hcx=heroCv.getContext('2d');
 hcx.imageSmoothingEnabled=false;
 function drawHero(){
   const p=(S.t*0.035)%1;
-  renderScene(hcx,480,240,{p,t:S.t,theme:S.route.theme,horizon:176,plane:true,yoff:-62});
+  renderScene(hcx,480,240,{p,t:S.t,theme:S.route.theme,horizon:176,plane:true,yoff:-10});
   const g=hcx.createLinearGradient(0,110,0,240);
   g.addColorStop(0,'rgba(14,26,43,0)');g.addColorStop(1,'rgba(14,26,43,.96)');
   hcx.fillStyle=g;hcx.fillRect(0,110,480,130);
