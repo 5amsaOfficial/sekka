@@ -1512,9 +1512,6 @@ function renderCabin(x,o){
     x.fillStyle='#ffb62e';x.fillRect(sx+12,105,3,8);x.fillRect(sx+10,107,8,4);
     x.fillStyle='rgba(0,0,0,.4)';x.fillRect(sx,114,30,2);
   }
-  x.fillStyle='#0d1824';x.fillRect(12,232,68,13);
-  x.fillStyle='rgba(255,196,92,.5)';x.fillRect(58,235,16,1);x.fillRect(58,238,10,1);
-  x.fillStyle='rgba(255,196,92,.10)';x.fillRect(13,233,66,11);
   // ---- warm sunset grade ----
   const wm=x.createLinearGradient(480,0,60,280);
   wm.addColorStop(0,'rgba(255,150,90,.13)');wm.addColorStop(.55,'rgba(255,140,90,.05)');
@@ -1725,7 +1722,7 @@ function updateHud(){
   $('#tripsTop').textContent=numLab(S.trips);
   const rf=$('#railfill'), pm=$('#planemk');
   if(rf) rf.style.width=(S.p*100).toFixed(1)+'%';
-  if(pm) pm.style.left=(100-S.p*100).toFixed(1)+'%';
+  if(pm) pm.style.left='calc(17px + (100% - 34px) * '+((100-S.p*100)/100).toFixed(4)+')';
   document.querySelectorAll('.stop').forEach(d=>{
     d.classList.toggle('done', S.p>=S.route.stops[+d.dataset.i].f-0.001);
   });
