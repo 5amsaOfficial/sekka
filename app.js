@@ -1157,7 +1157,7 @@ function buildPath(){
     const d=document.createElement('div'); d.className='stop'; d.dataset.i=i;
     /* the ride runs right to left: Cairo (f=0) sits at the right end, and the inset keeps
        the station label from being clipped at either edge */
-    d.style.left='calc(15.5px + (100% - 31px) * '+((1-s.f)).toFixed(4)+')';
+    d.style.left='calc(15.5px + (100% - 31px) * '+(s.f).toFixed(4)+')';
     const n=document.createElement('div'); n.className='node'; d.appendChild(n);
     const nm=document.createElement('div'); nm.className='nm'; nm.textContent=s.n; d.appendChild(nm);
     p.appendChild(d);
@@ -1783,8 +1783,8 @@ function updateHud(){
     else if(hn.style.display!=='none'){ hn.style.display='none'; hn.textContent=''; } }
   $('#tripsTop').textContent=numLab(S.trips);
   const rf=$('#railfill'), pm=$('#planemk');
-  if(rf) rf.style.width=(S.p*100).toFixed(1)+'%';
-  if(pm) pm.style.left='calc(17px + (100% - 34px) * '+((100-S.p*100)/100).toFixed(4)+')';
+  if(rf) rf.style.width='calc((100% - 31px) * '+S.p.toFixed(4)+')';
+  if(pm) pm.style.left='calc(15.5px + (100% - 31px) * '+S.p.toFixed(4)+')';
   document.querySelectorAll('.stop').forEach(d=>{
     d.classList.toggle('done', S.p>=S.route.stops[+d.dataset.i].f-0.001);
   });
