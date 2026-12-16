@@ -1967,7 +1967,7 @@ function loop(now){
 $('#goBtn').onclick=()=>startFlight();
 $('#startBtn').onclick=()=>beginStudy();
 $('#pauseBtn').onclick=()=>pauseStudy();
-$('#landBtn').onclick=async()=>{ if(!S.started&&!S.running){ toast('ابدأ الرحلة الأول'); return; } const n=(RIDE.id&&RIDE.members)?RIDE.members.length:1; if(n<=1){ land(false); return; } const host=!RIDE.id||!!RIDE.mine; const ok=await askConfirm('هبوط',host?('هنزّل الطيارة دلوقتي، والرحلة هتنتهي لـ'+ar(n)+' راكب. متأكد؟'):'هتنزل من الرحلة لوحدك، وهتفضل شغالة لباقي الشلة. متأكد؟','هبوط','كمّل'); if(ok) land(false); };
+$('#landBtn').onclick=async()=>{ if(!S.started&&!S.running){ toast('ابدأ الرحلة الأول'); return; } const n=(RIDE.id&&RIDE.members)?RIDE.members.length:1; const host=!RIDE.id||!!RIDE.mine; /* landing ends the ride, so it always asks first - riding alone is not a reason to skip the question */ const msg=(n<=1)?'هتنزل وتقفل الرحلة دلوقتي، والوقت ده هيتحسب في رحلاتك. متأكد؟':(host?('هنزّل الطيارة دلوقتي، والرحلة هتنتهي لـ'+ar(n)+' راكب. متأكد؟'):'هتنزل من الرحلة لوحدك، وهتفضل شغالة لباقي الشلة. متأكد؟'); const ok=await askConfirm('هبوط',msg,'هبوط','كمّل'); if(ok) land(false); };
 $('#viewBtn').onclick=()=>setView(S.view==='cabin'?'out':'cabin');
 $('#againBtn').onclick=()=>startFlight();
 $('#homeBtn').onclick=()=>{clearRide();rideEndServer();resetFlight();showScreen('scHome');rideRefresh();};
