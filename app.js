@@ -3183,7 +3183,7 @@ function renderAdmRides(){
                 '<div class="msub">'+esc(r.crew||'من غير شلة')+' · '+ar((r.riders||[]).length)+' راكب</div>';
     row.appendChild(m);
     const n1=document.createElement('div'); n1.className='mnum';
-    n1.innerHTML='<b>'+minsLab(r.mins,1)+'</b><span>'+pl(r.mins,'دقيقة','دقيقتين','دقايق')+'</span>'; row.appendChild(n1);
+    n1.innerHTML='<b>'+minsLab(r.mins,1)+'</b><span>'+'مدة الرحلة'+'</span>'; row.appendChild(n1);
     row.onclick=function(){ openAdminRide(r.id); };
     w.appendChild(row);
   });
@@ -3353,7 +3353,7 @@ function renderAdminCrew(){
                 '<div class="msub">'+ar(r.riders)+' راكب · بدأت '+fmtWhen(r.started)+' · '+ended+'</div>';
     row.appendChild(m);
     const n1=document.createElement('div'); n1.className='mnum';
-    n1.innerHTML='<b>'+minsLab(r.mins,1)+'</b><span>'+pl(r.mins,'دقيقة','دقيقتين','دقايق')+'</span>'; row.appendChild(n1);
+    n1.innerHTML='<b>'+minsLab(r.mins,1)+'</b><span>'+'مدة الرحلة'+'</span>'; row.appendChild(n1);
     rw.appendChild(row);
   });
 }
