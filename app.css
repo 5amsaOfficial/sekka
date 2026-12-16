@@ -488,3 +488,7 @@ footer{font-size:12px;line-height:1.9}
 .route .route-destination::before{content:'·';color:var(--dim);opacity:.85;margin-inline-end:.1em}
 .linkbtn{background:none;border:0;box-shadow:none;color:var(--dim);font:inherit;font-size:11px;padding:8px 0 2px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;align-self:center}
 
+
+/* 285719: footer sits at the bottom of the viewport on short screens */
+.wrap{min-height:calc(100dvh - 52px)}
+.wrap>footer{margin-top:auto}
