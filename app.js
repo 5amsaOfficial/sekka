@@ -1722,9 +1722,16 @@ function beginStudy(){
   $('#startBtn').textContent='الرحلة شغالة';
   $('#bubble').textContent='بدأنا! سيب الموبايل واسترخي، وأنا هقود.';
 }
+/* the phone's clock never decides where the plane is: the server stamps server_now on every
+   ride payload, and from that stamp we advance with a monotonic timer, so a device that is
+   minutes fast or slow shows exactly the same flight as everyone else */
+function srvNow(){
+  if(RIDE.serverNow && RIDE.serverNowAt) return RIDE.serverNow + (performance.now()-RIDE.serverNowAt);
+  return Date.now();
+}
 function serverElapsed(){
   if(RIDE.id && RIDE.joined && RIDE.startedAt)
-    return Math.max(0,Math.min(S.mins*60,(Date.now()-RIDE.startedAt)/1000-(RIDE.breakSecs||0)));
+    return Math.max(0,Math.min(S.mins*60,(srvNow()-RIDE.startedAt)/1000-(RIDE.breakSecs||0)));
   return null;
 }
 function nearestStop(){
@@ -2800,13 +2807,14 @@ function goScreen(id){
 /* ---- crews ---- */
 const CREW={crew:null,list:[]};
 /* ---- crew rides: server-backed, survive refresh, visible to the whole crew ---- */
-const RIDE={id:null,members:[],count:0,joined:false,from:'',to:'',mins:0,startedAt:0,by:''};
+const RIDE={id:null,members:[],count:0,joined:false,from:'',to:'',mins:0,startedAt:0,by:'',serverNow:0,serverNowAt:0};
 function rideApply(r){
-  if(!r){ RIDE.id=null; RIDE.members=[]; RIDE.count=0; RIDE.joined=false; RIDE.from=''; RIDE.to=''; RIDE.mins=0; RIDE.startedAt=0; RIDE.by=''; RIDE.joinable=true; }
+  if(!r){ RIDE.id=null; RIDE.members=[]; RIDE.count=0; RIDE.joined=false; RIDE.from=''; RIDE.to=''; RIDE.mins=0; RIDE.startedAt=0; RIDE.by=''; RIDE.joinable=true; RIDE.serverNow=0; RIDE.serverNowAt=0; }
   else {
     RIDE.id=r.id; RIDE.members=r.members||[]; RIDE.count=(r.count!=null?r.count:RIDE.members.length);
     RIDE.joined=!!r.joined; RIDE.mine=!!r.mine; RIDE.from=r.from||''; RIDE.to=r.to||''; RIDE.mins=r.mins||0; RIDE.by=r.by||'';
     RIDE.startedAt=r.started_at?new Date(r.started_at).getTime():0;
+    if(r.server_now){ RIDE.serverNow=new Date(r.server_now).getTime(); RIDE.serverNowAt=performance.now(); }
     RIDE.breakStop=r.break_stop||''; RIDE.breakUntil=r.break_until?new Date(r.break_until).getTime():0;
     RIDE.breakSecs=r.break_secs||0; RIDE.rests=r.rests||[];
     RIDE.joinable=(r.joinable!==false);
@@ -2864,7 +2872,7 @@ function renderRideBanner(){
     const bar=document.querySelector(barSel); if(!bar) return;
     bar.classList.toggle('on',inRide);
     if(!inRide) return;
-    const left=Math.max(0,RIDE.mins*60-Math.floor((Date.now()-RIDE.startedAt)/1000));
+    const left=Math.max(0,RIDE.mins*60-Math.floor((srvNow()-RIDE.startedAt)/1000));
     const t=document.querySelector(lineSel);
     if(t){
       const brk=RIDE.breakUntil&&RIDE.breakUntil>Date.now();
@@ -3040,7 +3048,7 @@ function syncToRide(){
   if(!RIDE.id||!RIDE.startedAt) return;
   adoptRideRoute();
   const _se=serverElapsed();
-  const el=(_se!=null?_se:(Date.now()-RIDE.startedAt)/1000);
+  const el=(_se!=null?_se:(srvNow()-RIDE.startedAt)/1000);
   S.elapsed=Math.max(0,Math.min(S.mins*60,el)); S.p=S.elapsed/(S.mins*60);
   S.started=true;
   if(S.p>=1 && !S.landing){ S.running=false; land(true); return; }   /* the server clock says the flight is over: land, do not freeze */
