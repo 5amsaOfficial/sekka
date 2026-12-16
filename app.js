@@ -1568,17 +1568,16 @@ function renderCabin(x,o){
   const mem=cabinOrder();
   const me=(AUTH.user&&AUTH.user.username)||'';
   for(let r=0;r<2;r++){
-    const y=(r===0)?96:180;
+    const y=(r===0)?94:186;
     for(let i=0;i<6;i++){
-      const px=22+i*76, idx=r*6+i, m=mem[idx];
+      const px=26+i*76, idx=r*6+i, m=mem[idx];
       if(m&&ART.seat&&ART.seat.ok){
-        x.drawImage(ART.seat, px, y+16, 60, 72);
-        if(ART.person&&ART.person.ok) x.drawImage(ART.person, px+10, y+30, 40, 48);
-        const av=(typeof avatarCanvas==='function')?avatarCanvas(m.avatar||'pilot',20):null;
-        if(av) x.drawImage(av, px+20, y+30, 20, 20);
-        if(m.username===me){ x.strokeStyle='#ffc45c'; x.lineWidth=2; x.strokeRect(px+1,y+17,58,70); }
+        x.drawImage(ART.seat, px, y+14, 56, 64);
+        const av=(typeof avatarCanvas==='function')?avatarCanvas(m.avatar||'pilot',24):null;
+        if(av) x.drawImage(av, px+16, y+22, 24, 24);
+        if(m.username===me){ x.strokeStyle='#ffc45c'; x.lineWidth=2; x.strokeRect(px+1,y+15,54,62); }
       } else if(ART.seat&&ART.seat.ok){
-        x.drawImage(ART.seat, px, y+16, 60, 72);
+        x.drawImage(ART.seat, px, y+14, 56, 64);
       } else {
         x.fillStyle='#16263d'; x.fillRect(px,y+16,60,72);
       }
