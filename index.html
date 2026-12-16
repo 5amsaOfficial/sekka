@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- sekka build: 285725 -->
+<!-- sekka build: 285726 -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -17,8 +17,8 @@
 
 <link rel="preload" href="art/fonts/sekka-baloo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="art/fonts/sekka-handjet.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="app.css?v=285725">
-<script src="app.js?v=285725" defer></script>
+<link rel="stylesheet" href="app.css?v=285726">
+<script src="app.js?v=285726" defer></script>
 </head>
 <body>
 <div class="wrap">
@@ -142,6 +142,28 @@
           </div>
         </div>
         <div class="stampbox" id="landStops"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="scUser">
+    <div class="panel">
+      <h2><span class="bar"></span> الملف</h2>
+      <div class="pcard">
+        <canvas class="pavc" id="uAvCv" width="56" height="56"></canvas>
+        <div>
+          <div class="pname" id="uName">—</div>
+          <div class="puser" id="uUser">@—</div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="stat"><span class="n" id="uTrips">0</span><span class="t" id="uTripsT">رحلات مكتملة</span></div>
+        <div class="stat"><span class="n" id="uMins">0</span><span class="t" id="uMinsT">دقيقة في الجو</span></div>
+      </div>
+      <div class="sechead" id="uCrewHead" style="display:none">الشلة</div>
+      <div id="uCrewWrap"></div>
+      <div class="btnrow" style="margin-top:12px">
+        <button class="btn ghost small" id="uBack">رجوع</button>
       </div>
     </div>
   </section>
