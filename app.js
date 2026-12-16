@@ -2971,11 +2971,15 @@ function renderCrewRequests(){
       mw.appendChild(mh);
       const ml=document.createElement('div'); ml.className='list';
       mine.forEach(q=>{
+        const rej=(q.status==='rejected');
         const row=document.createElement('div'); row.className='prow';
-        const ic=document.createElement('div'); ic.className='pdot'; ic.textContent='⏳'; ic.style.width='34px'; ic.style.height='34px';
+        const ic=document.createElement('div'); ic.className='pdot'; ic.textContent=rej?'✕':'⏳'; ic.style.width='34px'; ic.style.height='34px';
         const meta=document.createElement('div'); meta.className='pmeta';
         const bb=document.createElement('b'); bb.textContent=(q.crew_name||'—');
-        const sp=document.createElement('span'); sp.textContent='مستني موافقة الشلة'+(q.at?' · '+relTime(Date.parse(q.at)):'');
+        const sp=document.createElement('span');
+        sp.textContent = rej
+          ? 'الشلة رفضت طلبك'+(q.resolved_at?' · '+relTime(Date.parse(q.resolved_at)):'')
+          : 'مستني موافقة الشلة'+(q.at?' · '+relTime(Date.parse(q.at)):'');
         meta.appendChild(bb); meta.appendChild(sp);
         row.appendChild(ic); row.appendChild(meta); ml.appendChild(row);
       });
@@ -2999,6 +3003,61 @@ function renderCrewRequests(){
     list.appendChild(row);
   });
   w.appendChild(list);
+}
+
+function renderCrewOwner(){
+  const c=CREW.crew; if(!c) return;
+  const host=$('#crewMine'); if(!host) return;
+  let box=document.getElementById('crewOwnerBox');
+  if(!c.is_owner){ if(box) box.remove(); return; }
+  if(!box){ box=document.createElement('div'); box.id='crewOwnerBox'; host.appendChild(box); }
+  box.innerHTML='';
+  const h=document.createElement('div'); h.className='sechead'; h.textContent='\u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0627\u0644\u0634\u0644\u0629'; box.appendChild(h);
+  const kinds=[[1,'\u0639\u0627\u0645\u0629'],[2,'\u0628\u062f\u0639\u0648\u0629 \u0641\u0642\u0637'],[3,'\u062e\u0627\u0635\u0629']];
+  const kr=document.createElement('div'); kr.style.display='flex'; kr.style.gap='6px'; kr.style.margin='0 0 8px'; kr.style.flexWrap='wrap';
+  kinds.forEach(k=>{
+    const b=document.createElement('button'); b.className='btn small'+((c.kind===k[0])?'':' ghost'); b.textContent=k[1];
+    b.onclick=()=>setCrewKind(k[0]); kr.appendChild(b);
+  });
+  box.appendChild(kr);
+  if(c.kind===3){
+    const cr=document.createElement('div'); cr.style.display='flex'; cr.style.gap='8px'; cr.style.alignItems='center'; cr.style.margin='0 0 8px'; cr.style.flexWrap='wrap';
+    const lab=document.createElement('span'); lab.textContent='\u0643\u0648\u062f \u0627\u0644\u0634\u0644\u0629:'; cr.appendChild(lab);
+    const cd=document.createElement('b'); cd.dir='ltr'; cd.style.letterSpacing='3px'; cd.style.fontSize='16px'; cd.textContent=(c.code||'\u2014'); cr.appendChild(cd);
+    if(c.code){ const cp=document.createElement('button'); cp.className='btn small ghost'; cp.textContent='\u0646\u0633\u062e';
+      cp.onclick=async()=>{ try{ await navigator.clipboard.writeText(c.code); toast('\u0627\u0644\u0643\u0648\u062f \u0627ت\u0646\u0633\u062e'); }catch(e){ toast('\u0627\u0646\u0633\u062e\u0647 \u0628\u0627\u064a\u062f\u0643: '+c.code); } };
+      cr.appendChild(cp); }
+    box.appendChild(cr);
+    const tr=document.createElement('label'); tr.style.display='flex'; tr.style.gap='8px'; tr.style.alignItems='center'; tr.style.margin='0 0 6px';
+    const cb=document.createElement('input'); cb.type='checkbox'; cb.checked=!!c.join_by_code;
+    cb.onchange=()=>setCrewCodeOption(cb.checked);
+    const tx=document.createElement('span'); tx.textContent='\u0627\u0644\u0627\u0646\u0636\u0645\u0627\u0645 \u0628\u0627\u0644\u0643\u0648\u062f';
+    tr.appendChild(cb); tr.appendChild(tx); box.appendChild(tr);
+  }
+}
+async function setCrewKind(k){
+  try{ const r=await rpc('sekka_crew_set',{p_token:AUTH.token,p_kind:k});
+    if(r&&r.error){ toast(r.error==='not_owner'?'\u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0644\u0635\u0627\u062d\u0628 \u0627\u0644\u0634\u0644\u0629 \u0628\u0633':'\u0645\u0634 \u0639\u0627\u0631\u0641'); return; }
+    CREW.crew=r.crew||CREW.crew; renderCrew(); toast('\u0627\u062a\u063a\u064a\u0631 \u0646\u0648\u0639 \u0627\u0644\u0634\u0644\u0629');
+  }catch(e){ if(e!==SESSION_CHANGED) toast('\u0627\u0644\u0646\u062a \u0645\u0634 \u0631\u0627\u0636\u064a \u064a\u0648ص\u0644'); }
+}
+async function setCrewCodeOption(on){
+  try{ const r=await rpc('sekka_crew_set',{p_token:AUTH.token,p_join_by_code:!!on});
+    if(r&&r.error){ toast('\u0645\u0634 \u0639\u0627\u0631\u0641'); return; }
+    CREW.crew=r.crew||CREW.crew; renderCrew();
+    toast(on?'\u0627\u0644\u0643\u0648\u062f \u0634\u063a\u0627\u0644':'\u0627\u0644\u0643\u0648\u062f \u0627\u062a\u0642\u0641\u0644');
+  }catch(e){ if(e!==SESSION_CHANGED) toast('\u0627\u0644\u0646\u062a \u0645\u0634 \u0631\u0627\u0636\u064a \u064a\u0648ص\u0644'); }
+}
+async function joinCrewByCode(){
+  const el=$('#crewCodeIn'); const code=cln((el&&el.value)||'').toUpperCase();
+  if(code.length!==5){ toast('\u0627\u0644\u0643\u0648\u062f 5 \u062e\u0627\u0646\u0627\u062a'); return; }
+  try{
+    const r=await rpc('sekka_crew_request',{p_token:AUTH.token,p_code:code});
+    if(r&&r.error){ toast({bad_code:'\u0627\u0644\u0643\u0648\u062f \u0645\u0634 \u0635\u062d',code_off:'\u0627\u0644\u0634\u0644\u0629 \u062f\u064a \u0645\u0642\u0641\u0648\u0644\u0629 \u0639\u0644\u0649 \u0627\u0644\u0643\u0648\u062f\u060c \u0645\u062d\u062a\u0627\u062c \u062f\u0639\u0648\u0629',in_crew:'\u0625\u0646\u062a \u0641\u064a \u0634\u0644\u0629 \u062e\u0644\u0627\u0635'}[r.error]||'\u0645\u0634 \u0639\u0627\u0631\u0641'); return; }
+    if(el) el.value='';
+    toast('\u0628\u0639\u062a\u0646\u0627 \u0637\u0644\u0628 \u0644\u0640\u00ab'+((r.crew&&r.crew.name)||'\u0627\u0644\u0634\u0644\u0629')+'\u00bb \u0628\u0627\u0644\u0643\u0648\u062f \u2014 \u0645\u0633\u062a\u0646\u064a \u0645\u0648\u0627\u0641\u0642\u0629 \u0627\u0644\u0634\u0644\u0629');
+    await loadCrew(); try{ await loadCrewRequests(); }catch(e){}
+  }catch(e){ if(e!==SESSION_CHANGED) toast('\u0627\u0644\u0646\u062a \u0645\u0634 \u0631\u0627\u0636\u064a \u064a\u0648ص\u0644'); }
 }
 async function respondCrewRequest(username,accept){
   try{
@@ -3035,7 +3094,8 @@ function renderCrew(){
   none.style.display=c?'none':'block'; none.hidden=!!c;
   if(c){
     $('#crewName').textContent=c.name;
-    const b=$('#crewBadge'); b.textContent=c.private?'خاصة':'عامة'; b.classList.toggle('priv',!!c.private);
+    const b=$('#crewBadge'); const _k=(typeof c.kind==='number'?c.kind:(c.private?3:1));
+    b.textContent=_k===3?'خاصة':(_k===2?'بدعوة':'عامة'); b.classList.toggle('priv',_k===3);
     /* if he is already in a ride, the crew button must not invite him to board: it re-attaches to
        the ride he is on, so say that */
     const rb=$('#crewRideBtn');
@@ -3050,6 +3110,7 @@ function renderCrew(){
     const minsLabel=$('#crewMinsT'); if(minsLabel) minsLabel.textContent=crewMinutesUnit(_cmins)+' في الجو';
     $('#crewCount').textContent='('+c.members.length+' من 10)';
     renderCrewMembers();
+    renderCrewOwner();
     loadCrewRequests();
     const aw=$('#crewAddWrap'); aw.innerHTML='';
     const inCrew=new Set(c.members.map(m=>m.username));
@@ -3060,6 +3121,17 @@ function renderCrew(){
   }
   loadCrewRequests();
   const lw=$('#crewListWrap'); lw.innerHTML='';
+  if(lw && !document.getElementById('crewCodeWrap')){
+    const cw=document.createElement('div'); cw.id='crewCodeWrap';
+    const lb=document.createElement('div'); lb.className='sechead'; lb.textContent='عندك كود شلة؟'; cw.appendChild(lb);
+    const rw2=document.createElement('div'); rw2.style.display='flex'; rw2.style.gap='8px'; rw2.style.alignItems='center'; rw2.style.margin='0 0 10px';
+    const inp=document.createElement('input'); inp.id='crewCodeIn'; inp.placeholder='كود الشلة'; inp.maxLength=5; inp.dir='ltr';
+    inp.style.textTransform='uppercase'; inp.style.flex='1'; inp.style.minWidth='0';
+    const bb2=document.createElement('button'); bb2.className='btn small'; bb2.textContent='انضم';
+    bb2.onclick=()=>joinCrewByCode();
+    rw2.appendChild(inp); rw2.appendChild(bb2); cw.appendChild(rw2);
+    lw.parentNode.insertBefore(cw, lw);
+  }
   if(!CREW.list.length){ const e=document.createElement('div'); e.className='empty'; e.textContent='مفيش شلل عامة لسه. اعمل واحدة وابعت لصحابك.'; lw.appendChild(e); return; }
   CREW.list.forEach(cr=>{
     const row=document.createElement('div'); row.className='prow';
@@ -3088,7 +3160,7 @@ async function joinCrew(id,name){
   try{
     const r=await rpc('sekka_crew_join',{p_token:AUTH.token,p_crew_id:id,p_name:cln(name)||null});
     if(r&&r.requested){ CREW.crew=null; renderCrew(); toast('بعتنا طلب انضمام لـ«'+((r.crew&&r.crew.name)||'الشلة')+'» — مستني موافقة الشلة'); await loadCrew(); try{ await loadCrewRequests(); }catch(e){} return; }
-    if(r.error){ toast({in_crew:'إنت في شلة خلاص',private:'الشلة دي خاصة، محتاج اسمها',no_crew:'مفيش شلة بالاسم ده',crew_full:'الشلة كملت 10'}[r.error]||'مش عارف'); return; }
+    if(r.error){ toast({in_crew:'إنت في شلة خلاص',private:'الشلة دي خاصة، محتاج اسمها',need_code:'الشلة دي خاصة — محتاج الكود من صاحبها',no_crew:'مفيش شلة بالاسم ده',crew_full:'الشلة كملت 10'}[r.error]||'مش عارف'); return; }
     CREW.crew=r.crew; renderCrew(); toast('دخلت الشلة 🎈');
     await rideRefresh();
   }catch(e){ if(e!==SESSION_CHANGED) toast('النت مش راضي يوصل'); }
