@@ -1155,7 +1155,9 @@ function buildPath(){
   fill.style.width='0%'; p.appendChild(fill);
   S.route.stops.forEach((s,i)=>{
     const d=document.createElement('div'); d.className='stop'; d.dataset.i=i;
-    d.style.left=(s.f*100)+'%';
+    /* the ride runs right to left: Cairo (f=0) sits at the right end, and the inset keeps
+       the station label from being clipped at either edge */
+    d.style.left='calc(15.5px + (100% - 31px) * '+((1-s.f)).toFixed(4)+')';
     const n=document.createElement('div'); n.className='node'; d.appendChild(n);
     const nm=document.createElement('div'); nm.className='nm'; nm.textContent=s.n; d.appendChild(nm);
     p.appendChild(d);
