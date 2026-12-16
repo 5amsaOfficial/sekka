@@ -1526,6 +1526,66 @@ function renderCabin(x,o){
   x.fillStyle=fg;x.fillRect(0,236,480,44);
   x.restore();
 }
+
+/* ---- cabin v2: twelve seats from the approved sprites, one continuous window band ---- */
+const ART={}; const ART_FILES={seat:'seat_hd.png',person:'seat_person.png',pyr:'st_pyramids.png',oasis:'st_oasis.png',city:'st_city.png',t1:'st_tower1.png',t2:'st_tower2.png',t3:'st_tower3.png',coast:'st_coast.png',reef:'st_reef.png'};
+(function(){
+  const v=(window.__BUILD||'285705');
+  for(const k in ART_FILES){ const im=new Image(); im.onload=function(){ im.ok=true; try{ if(typeof drawCabinNow==='function') drawCabinNow(); }catch(e){} }; im.src='art/'+ART_FILES[k]+'?v='+v; ART[k]=im; }
+})();
+function cabinOrder(){
+  const mem=(RIDE&&RIDE.members)?RIDE.members.slice(0,12):[];
+  const me=(AUTH.user&&AUTH.user.username)||'';
+  const mine=mem.filter(m=>m.username===me);
+  const rest=mem.filter(m=>m.username!==me);
+  return mine.concat(rest);
+}
+function renderCabin(x,o){
+  const t=o&&o.t||0;
+  x.imageSmoothingEnabled=false;
+  x.fillStyle='#0b1622'; x.fillRect(0,0,480,270);
+  x.fillStyle='#16263d'; x.fillRect(0,0,480,22);
+  x.fillStyle='#1d3550'; for(let i=0;i<8;i++) x.fillRect(18+i*57,6,46,10);
+  x.fillStyle='#0a1420'; x.fillRect(0,22,480,3);
+  /* one wide scene, sliced by each window opening */
+  const sx=26, sy=30, sw=428, sh=58;
+  const strip=document.createElement('canvas'); strip.width=sw; strip.height=sh;
+  const sc=strip.getContext('2d'); sc.imageSmoothingEnabled=false;
+  sc.fillStyle='#132538'; sc.fillRect(0,0,sw,sh);
+  const seq=['pyr','oasis','city','t3','coast','reef','t1'];
+  for(let i=0;i<seq.length;i++){ const im=ART[seq[i]]; if(im&&im.ok) sc.drawImage(im, i*62+4, 10, 40, 40); }
+  const winW=60, winH=48, gap=6;
+  for(let i=0;i<6;i++){
+    const wx=sx+4+i*(winW+gap), wy=sy+4;
+    x.save(); x.beginPath(); x.rect(wx,wy,winW,winH); x.clip();
+    x.drawImage(strip, i*(winW+gap), 0, winW, winH, wx, wy, winW, winH);
+    x.restore();
+    x.strokeStyle='#0a1420'; x.lineWidth=3; x.strokeRect(wx-1.5,wy-1.5,winW+3,winH+3);
+    x.strokeStyle='#2b4a68'; x.lineWidth=1; x.strokeRect(wx,wy,winW,winH);
+  }
+  const mem=cabinOrder();
+  const me=(AUTH.user&&AUTH.user.username)||'';
+  for(let r=0;r<2;r++){
+    const y=(r===0)?96:180;
+    for(let i=0;i<6;i++){
+      const px=22+i*76, idx=r*6+i, m=mem[idx];
+      if(m&&ART.seat&&ART.seat.ok){
+        x.drawImage(ART.seat, px, y+16, 60, 72);
+        if(ART.person&&ART.person.ok) x.drawImage(ART.person, px+10, y+30, 40, 48);
+        const av=(typeof avatarCanvas==='function')?avatarCanvas(m.avatar||'pilot',20):null;
+        if(av) x.drawImage(av, px+20, y+30, 20, 20);
+        if(m.username===me){ x.strokeStyle='#ffc45c'; x.lineWidth=2; x.strokeRect(px+1,y+17,58,70); }
+      } else if(ART.seat&&ART.seat.ok){
+        x.drawImage(ART.seat, px, y+16, 60, 72);
+      } else {
+        x.fillStyle='#16263d'; x.fillRect(px,y+16,60,72);
+      }
+    }
+  }
+  x.fillStyle='#0a1420'; x.fillRect(0,262,480,8);
+  x.fillStyle='rgba(255,196,92,.35)'; x.fillRect(0,262,480,1);
+}
+
 function drawCabinNow(){
   paintPlaceTag(); renderCabin(cbx,{p:S.p,t:S.t}); }
 function setView(v){
