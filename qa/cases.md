@@ -99,3 +99,19 @@ Still open: the push subscribe round trip (needs a real permission grant this br
 - FIXED on live 285688 (SQL only, no build bump): every ended ride in the admin rides tab showed «0 راكب». `sekka_admin_rides` counted riders through the `sekka_ride_members` view, which is filtered `landed_at is null`, so an ended ride had no members left in it to count. The function's riders subquery now reads `sekka_ride_members_all`, changed through a DO block over `pg_get_functiondef` that asserts exactly one occurrence of the old subquery before replacing it. Read back: rider counts 1, 2, 1, 1 on the ended rides, and the row shows «1 راكب».
 - FIXED on live 285688 (SQL only, no build bump): the crew detail's member rows disagreed with the users tab on trips. jana_11 read «1 رحلة مكتملة» against «0» on the users tab, Muhamad «7» against «2». `sekka_admin_member_v` counted trips as `r.ended_at is not null or mm.landed_at is not null`; the users tab (`sekka_admin_v`) counts `landed_at is not null and not left_early`. The crew view now uses the users-tab rule, changed through a DO block over `pg_get_viewdef` with a one-occurrence assertion, then `create or replace view` (same columns, so grants and owner are untouched). Minutes already agreed on both screens and were left alone. Read back: jana_11 0/0 and Muhamad 2/2 on both screens; the crew tiles stay 3 عضو، 2 رحلتين مكتملة، 102 دقيقة.
 - Decided (محمد, 9:59pm): the admin tile keeps counting ended rides (24) — it sits on the rides tab, so ended rides is the right number there. The defect was the member rows inside the crew screen, and they now follow the users-tab rule. Standing consequence: the same word showing two numbers on two screens is a defect to fix on sight.
+## Night of 15-16 Dec — fixes and cases
+
+Fixed (SQL only, no build bump): `sekka_admin_rides` riders read `sekka_ride_members_all`; `sekka_admin_member_v` trips follow the users-tab rule; `sekka_admin_tot_v` mins = sum of `sekka_admin_v.mins` so the header tile equals the rows; `sekka_crew_join` returns `crew_full` on the private path instead of filing a request into a full crew; `sekka_inbox` hides rides already at ten riders from both its friend and crew lists.
+Fixed in the app: build 285689 — a joined rider's land confirm says «هتنزل من الرحلة لوحدك، وهتفضل شغالة لباقي الشلة. متأكد؟» while the owner keeps the old line; build 285690 — one character in search shows «اكتب حرفين على الأقل.»; build 285691 — accepting a crew request from someone already in another crew says «عنده شلة خلاص» instead of «اتقبل».
+
+Cases walked and passing:
+- A crew member joins an already-running ride: server returns the ride with the new count, the cabin seats them, the host sees them.
+- The host leaves mid-ride: ownership moves to the remaining rider, the host lands back on the route screen, nothing orphaned.
+- A crew of three, one lands early while two keep flying: the early leaver's numbers (0 trips, flown minutes) match the server and the crew tiles.
+- A ten-member crew: the eleventh join is refused on both paths with «الشلة كملت 10»; the cabin shows three seats plus «+7 راكب».
+- A friend's ride that fills to ten disappears from the inbox; a ride with room still shows and joins.
+- A deleted sender's friend request vanishes from the inbox and the badge drops to 0.
+- Accepting a request from someone who joined another crew: no duplicate membership, the row clears, the owner is told why.
+- A member leaves the crew mid-ride: they keep flying, the crew drops them, the ride still counts them.
+- A second start while a ride runs returns the same ride (no fork); rename while flying updates the ride member list.
+- Admin users/crews/rides tabs with drill-downs, desktop 1280 crew screen, messages empty/badge/accept.
