@@ -1478,7 +1478,11 @@ function renderCabin(x,o){
   }
   x.restore();
   // ---- cockpit door ----
-  rrect(x,382,112,90,100,8,'#112030');
+  x.fillStyle='#16263d'; x.fillRect(382,112,90,100);
+  x.strokeStyle='rgba(121,148,175,.75)'; x.lineWidth=2; x.strokeRect(382,112,90,100);
+  x.fillStyle='#0f1d2c'; x.fillRect(392,124,70,54);
+  x.strokeStyle='rgba(121,148,175,.45)'; x.lineWidth=1; x.strokeRect(392,124,70,54);
+  x.fillStyle='#ffc45c'; x.fillRect(452,170,6,14);
   rrect(x,386,116,82,96,7,'#203449');
   x.fillStyle='#294664';x.fillRect(388,118,78,2);
   x.fillStyle='rgba(255,196,140,.20)';x.fillRect(386,118,2,92);
@@ -2387,7 +2391,8 @@ function msgRow(o,actions){
   const top=document.createElement('div'); top.className='mtop';
   top.appendChild(avatarCanvas(o.avatar||'pilot',34));
   const m=document.createElement('div'); m.className='pmeta';
-  m.innerHTML='<b>'+esc(o.name||'')+'</b><div class="msub">'+(o.sub||'')+'</div>';
+  const _sub=String(o.sub||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/&lt;bdi dir="ltr"&gt;/g,'<bdi dir="ltr">').replace(/&lt;\/bdi&gt;/g,'</bdi>');
+  m.innerHTML='<b>'+esc(o.name||'')+'</b><div class="msub">'+_sub+'</div>';
   top.appendChild(m);
   card.appendChild(top);
   if(o.tag){ const t=document.createElement('div'); t.className='mtag'+(o.tagExp?' exp':''); t.textContent=o.tag; card.appendChild(t); }
