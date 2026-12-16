@@ -1983,6 +1983,9 @@ async function rpc(fn,body){
     /* a session the server no longer honours (revoked, expired, deleted) must tear the account
        down the same way the logout button does, wherever the answer arrives */
     if(!detached && result && result.error==='no_session' && epoch===AUTH.epoch) endSession();
+    /* every ride answer carries the server's own clock: stamp it here so the flight never
+       depends on the phone's clock, whichever call brought it in */
+    if(!detached && result && result.server_now){ RIDE.serverNow=new Date(result.server_now).getTime(); RIDE.serverNowAt=performance.now(); }
     return result;
   } catch(e){ if(!detached && epoch!==AUTH.epoch) throw SESSION_CHANGED; throw e; }
 }
@@ -2814,7 +2817,6 @@ function rideApply(r){
     RIDE.id=r.id; RIDE.members=r.members||[]; RIDE.count=(r.count!=null?r.count:RIDE.members.length);
     RIDE.joined=!!r.joined; RIDE.mine=!!r.mine; RIDE.from=r.from||''; RIDE.to=r.to||''; RIDE.mins=r.mins||0; RIDE.by=r.by||'';
     RIDE.startedAt=r.started_at?new Date(r.started_at).getTime():0;
-    if(r.server_now){ RIDE.serverNow=new Date(r.server_now).getTime(); RIDE.serverNowAt=performance.now(); }
     RIDE.breakStop=r.break_stop||''; RIDE.breakUntil=r.break_until?new Date(r.break_until).getTime():0;
     RIDE.breakSecs=r.break_secs||0; RIDE.rests=r.rests||[];
     RIDE.joinable=(r.joinable!==false);
