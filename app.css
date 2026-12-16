@@ -516,3 +516,6 @@ footer{font-size:12px;line-height:1.9}
 /* 285724: restore the admin tab border width that 285722 reset */
 .tab.on{border:2px solid var(--edge2)}
 #authTabs .tab.on{border:0}
+
+/* 285725: selected crew-settings segment is amber text with an underline, not a filled button */
+#crewOwnerBox .btn.small:not(.ghost){background:transparent;box-shadow:inset 0 -2px 0 var(--gold);color:var(--gold)}
