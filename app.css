@@ -467,3 +467,8 @@ footer{font-size:12px;line-height:1.9}
 .ridebar{border:0;box-shadow:none}
 .ridebar.joined.on{border:0}
 
+/* 285711: hero wordmark on two lines, the panel accent bar sits inside with air */
+.herowm .h2l{display:flex;align-items:baseline;gap:9px;margin-top:4px}
+.herowm .h2l em{margin-top:0}
+.panel h2 .bar{margin-inline-start:8px;width:3px;height:16px}
+
