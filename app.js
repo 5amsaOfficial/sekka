@@ -2183,6 +2183,17 @@ function wireAuth(){
   document.querySelectorAll('#navStrip .nv').forEach(b=>{ b.onclick=()=>goScreen(b.dataset.go); });
   $('#fSearch').addEventListener('input',onSearchInput);
   $('#crewCreateBtn').onclick=createCrew;
+  CREW.newKind=CREW.newKind||1;
+  (function(){
+    const kinds=[...document.querySelectorAll('#crewKindRow .kindopt')];
+    kinds.forEach(function(b){ b.onclick=function(){
+      kinds.forEach(function(x){ x.classList.toggle('on', x===b); });
+      const k=+b.dataset.kind; CREW.newKind=k;
+      const h=$('#crewKindHint');
+      if(h) h.textContent=(k===1)?'أي حد يقدر ينضم على طول من قائمة الشلل.':(k===2?'اللي عايز ينضم بيبعت طلب وانت اللي توافق.':'محدش ينضم غير بالكود. الكود هيظهر لك بعد ما تعمل الشلة.');
+      const cw=$('#crewCodeReqWrap'); if(cw) cw.style.display=(k===3)?'':'none';
+    }; });
+  })();
   $('#crewLeaveBtn').onclick=async()=>{
     /* say what really happens: the owner's seat passes to another member, and the crew only closes when it is empty */
     const n=((CREW.crew&&CREW.crew.members)||[]).length;
@@ -2630,7 +2641,7 @@ const PUSH_TEXT={
   ios_old:'نظام الآيفون عندك أقدم من 16.4، والإشعارات محتاجة 16.4 أو أحدث. حدّث النظام وجرّب تاني.',
   private:'الإشعارات مش بتشتغل في الوضع الخاص (Incognito). افتح سكة في نافذة عادية.',
   denied:'الإشعارات مقفولة من المتصفح، والزرار مش هيسأل تاني. افتح إعدادات الموقع (القفل اللي جنب العنوان) → الإشعارات → اسمح، وبعدين ارجع هنا.',
-  ask:'الإشعارات مش مفعّلة، فعّلها عشان يوصلك الانفايت',
+  ask:'الإشعارات مقفولة. فعّلها عشان يوصلك كل جديد.',
   granted:'الإشعارات شغالة على الجهاز ده',
   sw_fail:'المتصفح موافق على الإشعارات بس مش قادر يشغّل خدمتها. اقفل الصفحة وافتحها تاني، ولو كرر جرّب متصفح تاني.',
   sub_fail:'المتصفح موافق بس مش قادر يسجّل الجهاز. اتأكد من النت وجرّب تاني، ولو كرر حدّث الصفحة.',
@@ -3288,7 +3299,8 @@ async function createCrew(){
   if(!nm){ toast('اكتب اسم الشلة'); return; }
   if(nm.length<2){ toast('اسم الشلة حرفين على الأقل'); return; }
   try{
-    const r=await rpc('sekka_crew_create',{p_token:AUTH.token,p_name:cln(nm),p_private:$('#crewPrivate').checked});
+    const kind=CREW.newKind||1;
+    const r=await rpc('sekka_crew_create',{p_token:AUTH.token,p_name:cln(nm),p_private:kind===3,p_kind:kind,p_code_required:kind===3&&!!($('#crewCodeReq')&&$('#crewCodeReq').checked)});
     if(r.error){ toast({in_crew:'إنت في شلة خلاص',name_taken:'الاسم محجوز، جرّب اسم تاني',bad_name:'الاسم قصير'}[r.error]||'مش عارف'); return; }
     CREW.crew=r.crew; $('#crewNewName').value=''; renderCrew(); toast('الشلة اتعملت 🎈');
   }catch(e){ if(e!==SESSION_CHANGED) toast('النت مش راضي يوصل'); }
