@@ -115,3 +115,10 @@ Cases walked and passing:
 - A member leaves the crew mid-ride: they keep flying, the crew drops them, the ride still counts them.
 - A second start while a ride runs returns the same ride (no fork); rename while flying updates the ride member list.
 - Admin users/crews/rides tabs with drill-downs, desktop 1280 crew screen, messages empty/badge/accept.
+
+Fixed (SQL only, no build bump): `sekka_ride_end` credits a rest that is still running when the ride ends — the seconds go into `break_secs` and the rests entry, and the break fields are cleared; `sekka_ride_sweep` does the same for stale rides. Before this, a rider who landed mid-rest had those minutes counted as flying, and the ended row kept a `break_stop` and a future `break_until`.
+Fixed in the app: build 285692 — the admin rides row labels its number «مدة الرحلة» instead of «دقيقة/دقيقتين/دقايق», so a ride's length never reads as flying minutes; the same label went to the rides list inside a member's account detail. The two numbers stay different on purpose (محمد, 3:23am): the ride row is the ride's length, the member tile is minutes in the air.
+
+More cases walked and passing:
+- A ride that ends while a rest is running: the rest seconds are credited (22s of rest on a 23s ride left 1 flying second) and the ended row carries no break_stop or break_until.
+- Notification permission denied: the messages screen shows «الإشعارات مقفولة من المتصفح، والزرار مش هيسأل تاني…» with no action button and nothing else broken; on an iPhone user-agent that is not on the home screen the install note shows first, by design.
