@@ -3119,6 +3119,8 @@ function renderCrew(){
     addable.forEach(f=>aw.appendChild(prow(f,[{label:'ضيفه',mini:true,fn:()=>addToCrew(f.username)}])));
     return;
   }
+  loadCrewRequests();
+  const lw=$('#crewListWrap'); lw.innerHTML='';
   if(lw && !document.getElementById('crewCodeWrap')){
     const cw=document.createElement('div'); cw.id='crewCodeWrap';
     const lb=document.createElement('label'); lb.className='fld'; lb.style.marginTop='11px';
