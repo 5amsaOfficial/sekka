@@ -120,7 +120,7 @@ body{
 .stop.done .node{background:var(--gold);box-shadow:0 0 8px var(--gold)}
 .stop .nm{position:absolute;top:14px;font-size:10.5px;color:#a9c3dc;white-space:nowrap;font-weight:600;text-shadow:1.5px 1.5px 0 rgba(5,12,21,.9)}
 .stop.done .nm{color:var(--cream)}
-.planemk{position:absolute;top:1px;width:34px;height:18px;transform:translateX(-50%);transition:left .3s linear;image-rendering:pixelated;filter:drop-shadow(0 2px 0 rgba(2,6,12,.55))}
+.planemk{position:absolute;top:1px;width:34px;height:18px;transform:translateX(-50%) scaleX(-1);transition:left .3s linear;image-rendering:pixelated;filter:drop-shadow(0 2px 0 rgba(2,6,12,.55))}
 .tb2{flex-basis:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .tb2 .btn{width:100%}
 .controls{display:grid;grid-template-columns:1fr 210px;gap:10px;margin-top:11px;align-items:stretch}
