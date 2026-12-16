@@ -1467,10 +1467,13 @@ function renderCabin(x,o){
       if(i===0){
         const avId=(typeof AUTH!=='undefined'&&AUTH.user&&AUTH.user.avatar)||'pilot';
         const avIm=AV_IMG[avId];
-        if(avIm&&avIm.ok){ x.drawImage(avIm, s.x+1, 134, 76, 80); } else { cabinPerson(x,s.x+25,139,2,true); }
+        /* the sprite is a 34x34 square of head + body: drawn 1:1 so the figure keeps its shape,
+           with its base sitting on the cushion (y=208) and the headrest (135..155) left showing
+           above it, inside the 66px back cushion so the wings stay visible at both sides */
+        if(avIm&&avIm.ok){ x.drawImage(avIm, s.x+9, 148, 60, 60); } else { cabinPerson(x,s.x+25,152,2,true); }
         const a2=0.40+0.30*Math.sin(t*3);
         x.strokeStyle='rgba(255,196,92,'+a2.toFixed(2)+')';x.lineWidth=2;
-        x.strokeRect(s.x+1,134,76,80);
+        x.strokeRect(s.x+9,148,60,60);
       } else {
         x.fillStyle='#16263d'; x.fillRect(s.x+14,152,50,32);
         x.fillStyle='#0f1d2c'; x.fillRect(s.x+14,152,50,4);
@@ -1970,7 +1973,7 @@ $('#pauseBtn').onclick=()=>pauseStudy();
 $('#landBtn').onclick=async()=>{ if(!S.started&&!S.running){ toast('ابدأ الرحلة الأول'); return; } const n=(RIDE.id&&RIDE.members)?RIDE.members.length:1; const host=!RIDE.id||!!RIDE.mine; /* landing ends the ride, so it always asks first - riding alone is not a reason to skip the question */ const msg=(n<=1)?'هتنزل وتقفل الرحلة دلوقتي، والوقت ده هيتحسب في رحلاتك. متأكد؟':(host?('هنزّل الطيارة دلوقتي، والرحلة هتنتهي لـ'+ar(n)+' راكب. متأكد؟'):'هتنزل من الرحلة لوحدك، وهتفضل شغالة لباقي الشلة. متأكد؟'); const ok=await askConfirm('هبوط',msg,'هبوط','كمّل'); if(ok) land(false); };
 $('#viewBtn').onclick=()=>setView(S.view==='cabin'?'out':'cabin');
 $('#againBtn').onclick=()=>startFlight();
-$('#homeBtn').onclick=()=>{clearRide();rideEndServer();resetFlight();showScreen('scHome');rideRefresh();};
+$('#homeBtn').onclick=async()=>{ /* going home ends the ride the same way landing does, so it asks too - but only when a ride is live */ if(RIDE.id||S.started||S.running){ const ok=await askConfirm('الرئيسية','الرحلة لسه شغالة — لو رجعت للرئيسية دلوقتي هتتقفل. متأكد؟','الرئيسية','كمّل'); if(!ok) return; } clearRide();rideEndServer();resetFlight();showScreen('scHome');rideRefresh(); };
 document.addEventListener('keydown',e=>{
   if(e.key===' '&&$('#scFlight').classList.contains('on')){
     e.preventDefault(); S.running?pauseStudy():beginStudy();
