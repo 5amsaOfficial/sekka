@@ -931,7 +931,7 @@ function buildRoutes(){
     const cv=document.createElement('canvas'); cv.width=160; cv.height=72;
     b.appendChild(cv);
     const meta=document.createElement('div'); meta.className='meta';
-    meta.innerHTML='<div class="r1" dir="rtl"><span class="route-place">'+esc(r.from)+'</span><span class="route-destination"><span aria-hidden="true">←</span><span class="sr-only"> إلى </span><span class="route-place">'+esc(r.to)+'</span></span></div><div class="r2">'+esc(r.tag)+'</div><div class="r2"><span class="keep">'+ar(r.stops.length)+' محطات</span></div>';
+    meta.innerHTML='<div class="r1" dir="rtl"><span class="route-place">'+esc(r.from)+'</span><span class="route-destination"><span class="sr-only"> إلى </span><span class="route-place">'+esc(r.to)+'</span></span></div><div class="r2">'+esc(r.tag)+'</div><div class="r2"><span class="keep">'+ar(r.stops.length)+' محطات</span></div>';
     b.appendChild(meta);
     
     b.onclick=()=>{S.route=r;[...wrap.children].forEach(c=>c.classList.remove('sel'));b.classList.add('sel');
