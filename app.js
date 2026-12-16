@@ -3237,7 +3237,7 @@ function admUserRow(u){
   const n1=document.createElement('div'); n1.className='mnum';
   n1.innerHTML='<b>'+ar(u.trips)+'</b><span>'+pl(u.trips,'رحلة مكتملة','رحلتين مكتملتين','رحلات مكتملة')+'</span>'; row.appendChild(n1);
   const n2=document.createElement('div'); n2.className='mnum';
-  /* minutes dropped from the admin user row: completed rides only */
+  n2.innerHTML='<b>'+minsLab(u.mins,u.trips)+'</b><span>'+pl(u.mins,'دقيقة','دقيقتين','دقايق')+'</span>'; row.appendChild(n2);
   if(!u.admin && u.id){
     const del=document.createElement('button'); del.className='btn ghost small'; del.textContent='حذف';
     del.onclick=async function(ev){
