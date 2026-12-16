@@ -1542,28 +1542,70 @@ function cabinOrder(){
   const rest=mem.filter(m=>m.username!==me);
   return mine.concat(rest);
 }
+const CABIN_ST_ART={'القاهرة':'pyr','المنيا':'oasis','سوهاج':'city','الأقصر':'t1','أسوان':'t3','السويس':'coast','شرم الشيخ':'reef','سانت كاترين':'t2','الإسكندرية':'coast','دمنهور':'oasis','طنطا':'city'};
+function cabinScenes(){
+  const st=(S.route&&S.route.stops)||[];
+  if(st.length<2) return {cur:'',nxt:'',q:0};
+  const p=S.p||0; let k=st.length-2;
+  for(let i=0;i<st.length-1;i++){ if(p<st[i+1].f){ k=i; break; } }
+  const f0=st[k].f, f1=st[k+1].f;
+  return {cur:st[k].n,nxt:st[k+1].n,q:Math.min(1,Math.max(0,(p-f0)/((f1-f0)||1)))};
+}
+/* one station's landscape, painted wide enough to be sliced by the window openings */
+function cabinLandscape(cv,w,h,name){
+  const a=STATION_ART[name]||{tint:'#7f97ad'};
+  const g=cv.createLinearGradient(0,0,0,h);
+  g.addColorStop(0,'#12324f');g.addColorStop(.38,'#3d6d97');g.addColorStop(.62,'#e8754a');g.addColorStop(1,'#ffcf8a');
+  cv.fillStyle=g; cv.fillRect(0,0,w,h);
+  const hy=Math.round(h*.60);
+  const sunX=Math.round(w*.22), sunY=hy-9;
+  cv.fillStyle='#ffe9a8'; cv.fillRect(sunX-6,sunY-5,13,10);
+  cv.fillStyle='#fff6cf'; cv.fillRect(sunX-4,sunY-3,9,6);
+  for(let i=0;i<5;i++){
+    const cx2=(i*97+16)%w, cy=5+(i%3)*7;
+    cv.fillStyle='rgba(255,196,150,.42)';
+    cv.fillRect(cx2,cy,15,3); cv.fillRect(cx2+4,cy-2,8,2); cv.fillRect(cx2+10,cy+3,7,1);
+  }
+  cv.fillStyle=a.tint; cv.globalAlpha=.72; cv.fillRect(0,hy,w,h-hy); cv.globalAlpha=1;
+  cv.fillStyle='rgba(40,22,40,.45)'; cv.fillRect(0,hy,w,2);
+  const im=ART[CABIN_ST_ART[name]];
+  const gh=Math.round(h*.50);
+  for(let x0=-18;x0<w+40;x0+=108){
+    if(im&&im.ok){ cv.drawImage(im,x0,hy-gh+6,gh,gh); }
+    else { cv.fillStyle='rgba(56,30,54,.55)'; cv.beginPath(); cv.moveTo(x0,hy+2); cv.lineTo(x0+gh*.5,hy-gh*.55); cv.lineTo(x0+gh,hy+2); cv.closePath(); cv.fill(); }
+  }
+  cv.fillStyle='rgba(255,207,138,.32)'; cv.fillRect(0,hy-1,w,1);
+}
 function renderCabin(x,o){
-  const t=o&&o.t||0;
   x.imageSmoothingEnabled=false;
   x.fillStyle='#0b1622'; x.fillRect(0,0,480,270);
-  x.fillStyle='#16263d'; x.fillRect(0,0,480,22);
-  x.fillStyle='#1d3550'; for(let i=0;i<8;i++) x.fillRect(18+i*57,6,46,10);
-  x.fillStyle='#0a1420'; x.fillRect(0,22,480,3);
-  /* one wide scene, sliced by each window opening */
-  const sx=26, sy=30, sw=428, sh=58;
-  const strip=document.createElement('canvas'); strip.width=sw; strip.height=sh;
+  const cg=x.createLinearGradient(0,0,0,30);
+  cg.addColorStop(0,'#1b3149'); cg.addColorStop(1,'#16263d');
+  x.fillStyle=cg; x.fillRect(0,0,480,30);
+  x.fillStyle='rgba(255,255,255,.05)'; x.fillRect(0,4,480,1);
+  x.fillStyle='#0a1420'; x.fillRect(0,29,480,2);
+  /* one row of six windows: a single wide landscape sits behind the openings */
+  const n=6, winW=64, winH=54, gap=8, bandW=n*winW+(n-1)*gap;
+  const sx=Math.round((480-bandW)/2), wy=34;
+  x.fillStyle='#1b2f47'; x.fillRect(sx-6,wy-5,bandW+12,winH+10);
+  const cs=cabinScenes();
+  const strip=document.createElement('canvas'); strip.width=bandW*2; strip.height=winH;
   const sc=strip.getContext('2d'); sc.imageSmoothingEnabled=false;
-  sc.fillStyle='#132538'; sc.fillRect(0,0,sw,sh);
-  const seq=['pyr','oasis','city','t3','coast','reef','t1'];
-  for(let i=0;i<seq.length;i++){ const im=ART[seq[i]]; if(im&&im.ok) sc.drawImage(im, i*62+4, 10, 40, 40); }
-  const winW=60, winH=48, gap=6;
-  for(let i=0;i<6;i++){
-    const wx=sx+4+i*(winW+gap), wy=sy+4;
-    x.save(); x.beginPath(); x.rect(wx,wy,winW,winH); x.clip();
-    x.drawImage(strip, i*(winW+gap), 0, winW, winH, wx, wy, winW, winH);
-    x.restore();
-    x.strokeStyle='#0a1420'; x.lineWidth=3; x.strokeRect(wx-1.5,wy-1.5,winW+3,winH+3);
-    x.strokeStyle='#2b4a68'; x.lineWidth=1; x.strokeRect(wx,wy,winW,winH);
+  cabinLandscape(sc,bandW,winH,cs.cur);
+  sc.save(); sc.translate(bandW,0); cabinLandscape(sc,bandW,winH,cs.nxt); sc.restore();
+  const pan=Math.round(cs.q*bandW);
+  x.save(); x.beginPath();
+  for(let i=0;i<n;i++){ x.rect(sx+i*(winW+gap),wy,winW,winH); }
+  x.clip();
+  for(let k=0;k<2;k++) x.drawImage(strip, sx-pan+k*bandW*2, wy);
+  x.fillStyle='rgba(255,255,255,.045)'; x.fillRect(sx,wy,bandW,3);
+  x.restore();
+  /* openings only: the wall between them, no frame around any scene */
+  for(let i=0;i<n;i++){
+    const wx=sx+i*(winW+gap);
+    x.fillStyle='rgba(10,20,32,.85)'; x.fillRect(wx-1,wy,1,winH); x.fillRect(wx+winW,wy,1,winH);
+    x.fillStyle='rgba(10,20,32,.60)'; x.fillRect(wx,wy-1,winW,1); x.fillRect(wx,wy+winH,winW,1);
+    x.fillStyle='rgba(255,255,255,.10)'; x.fillRect(wx,wy+winH-1,winW,1);
   }
   const mem=cabinOrder();
   const me=(AUTH.user&&AUTH.user.username)||'';
@@ -1571,22 +1613,21 @@ function renderCabin(x,o){
     const y=(r===0)?94:186;
     for(let i=0;i<6;i++){
       const px=26+i*76, idx=r*6+i, m=mem[idx];
-      if(m&&ART.seat&&ART.seat.ok){
+      if(ART.seat&&ART.seat.ok){
         x.drawImage(ART.seat, px, y+14, 56, 64);
-        const av=(typeof avatarCanvas==='function')?avatarCanvas(m.avatar||'pilot',24):null;
-        if(av) x.drawImage(av, px+16, y+22, 24, 24);
-        if(m.username===me){ x.strokeStyle='#ffc45c'; x.lineWidth=2; x.strokeRect(px+1,y+15,54,62); }
-      } else if(ART.seat&&ART.seat.ok){
-        x.drawImage(ART.seat, px, y+14, 56, 64);
+        if(m){
+          const av=(typeof avatarCanvas==='function')?avatarCanvas(m.avatar||'pilot',24):null;
+          if(av) x.drawImage(av, px+16, y+22, 24, 24);
+        }
+        if(m&&m.username===me){ x.strokeStyle='#ffc45c'; x.lineWidth=2; x.strokeRect(px+1,y+15,54,62); }
       } else {
-        x.fillStyle='#16263d'; x.fillRect(px,y+16,60,72);
+        x.fillStyle='#16263d'; x.fillRect(px,y+16,56,64);
       }
     }
   }
   x.fillStyle='#0a1420'; x.fillRect(0,262,480,8);
   x.fillStyle='rgba(255,196,92,.35)'; x.fillRect(0,262,480,1);
 }
-
 function drawCabinNow(){
   paintPlaceTag(); renderCabin(cbx,{p:S.p,t:S.t}); }
 function setView(v){
