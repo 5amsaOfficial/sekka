@@ -1559,7 +1559,7 @@ function cabinLandscape(cv,w,h,name){
   cv.fillStyle=g; cv.fillRect(0,0,w,h);
   const hy=Math.round(h*.60);
   const sunX=Math.round(w*.22), sunY=hy-11;
-  circlePx(cv,sunX,sunY,13,'rgba(255,200,130,.14)');
+  circlePx(cv,sunX,sunY,11,'rgba(255,200,130,.10)');
   circlePx(cv,sunX,sunY,9,'#ffd07a');
   circlePx(cv,sunX,sunY,6,'#ffeaa6');
   circlePx(cv,sunX,sunY,3,'#fff6cf');
@@ -1575,7 +1575,10 @@ function cabinLandscape(cv,w,h,name){
     if(im&&im.ok){ cv.drawImage(im,x0,hy-gh+6,gh,gh); }
     else { cv.fillStyle='rgba(56,30,54,.55)'; cv.beginPath(); cv.moveTo(x0,hy+2); cv.lineTo(x0+gh*.5,hy-gh*.55); cv.lineTo(x0+gh,hy+2); cv.closePath(); cv.fill(); }
   }
-  cv.fillStyle='rgba(255,207,138,.32)'; cv.fillRect(0,hy-1,w,1);
+  /* the skyline recedes so the horizon stays one clean edge in every window */
+  cv.fillStyle='rgba(28,16,30,.32)'; cv.fillRect(0,hy-gh-2,w,gh+2);
+  cv.fillStyle='rgba(52,22,38,.20)'; cv.fillRect(0,hy+Math.round((h-hy)*.55),w,Math.round((h-hy)*.45));
+  cv.fillStyle='rgba(255,207,138,.28)'; cv.fillRect(0,hy-1,w,1);
 }
 function renderCabin(x,o){
   x.imageSmoothingEnabled=false;
@@ -1595,7 +1598,7 @@ function renderCabin(x,o){
   cabinLandscape(sc,bandW,winH,cs.cur);
   sc.save(); sc.translate(bandW,0); cabinLandscape(sc,bandW,winH,cs.nxt); sc.restore();
   /* one horizon line across the whole strip, so no window can show a step */
-  sc.fillStyle='rgba(46,26,42,.50)'; sc.fillRect(0,Math.round(winH*.60)-1,bandW*2,2);
+  sc.fillStyle='rgba(36,20,34,.62)'; sc.fillRect(0,Math.round(winH*.60)-1,bandW*2,3);
   const pan=Math.round(cs.q*bandW);
   x.save(); x.beginPath();
   for(let i=0;i<n;i++){ x.rect(sx+i*(winW+gap),wy,winW,winH); }
