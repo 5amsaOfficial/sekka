@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- sekka build: 285730 -->
+<!-- sekka build: 285731 -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -17,8 +17,8 @@
 
 <link rel="preload" href="art/fonts/sekka-baloo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="art/fonts/sekka-handjet.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="app.css?v=285730">
-<script src="app.js?v=285730" defer></script>
+<link rel="stylesheet" href="app.css?v=285731">
+<script src="app.js?v=285731" defer></script>
 </head>
 <body>
 <div class="wrap">
@@ -230,7 +230,14 @@
       <label class="fld" style="margin-top:11px"><span>أو ادخل شلة خاصة باسمها</span><input id="crewJoinName" maxlength="24" placeholder="اسم الشلة" autocomplete="off"></label>
       <button class="btn ghost small" id="crewJoinBtn">دخول</button>
       <label class="fld" style="margin-top:11px"><span>اسم شلة جديدة</span><input id="crewNewName" maxlength="24" placeholder="مثال: شلة المذاكرة" autocomplete="off"></label>
-      <label class="chk"><input type="checkbox" id="crewPrivate"> <span>شلة خاصة (مش هتظهر في البحث)</span></label>
+      <label class="fld" style="margin-top:11px"><span>مين يقدر ينضم؟</span></label>
+      <div id="crewKindRow" style="display:flex;gap:6px;margin-top:6px">
+        <button type="button" class="btn ghost small kindopt on" data-kind="1" style="flex:1;justify-content:center">عامة</button>
+        <button type="button" class="btn ghost small kindopt" data-kind="2" style="flex:1;justify-content:center">بدعوة فقط</button>
+        <button type="button" class="btn ghost small kindopt" data-kind="3" style="flex:1;justify-content:center">خاصة</button>
+      </div>
+      <p class="hint" id="crewKindHint" style="margin:7px 0 0">أي حد يقدر ينضم على طول من قائمة الشلل.</p>
+      <label class="chk" id="crewCodeReqWrap" style="display:none"><input type="checkbox" id="crewCodeReq"> <span>كود + طلب: اللي معاه الكود يستنى موافقتك</span></label>
       <button class="btn" id="crewCreateBtn" style="margin-top:10px;width:100%;justify-content:center">اعمل شلة</button>
       <div class="sechead">شلل عامة</div>
       <div id="crewListWrap" class="list"></div>
