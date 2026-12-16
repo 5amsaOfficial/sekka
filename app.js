@@ -3043,13 +3043,17 @@ async function rideJoinServer(){
 }
 async function rideLeaveServer(){
   if(!AUTH.token) return;
-  try{ await rpc('sekka_ride_leave',{p_token:AUTH.token}); }catch(e){ if(e===SESSION_CHANGED) return; toast('مش عارف أخرج من الرحلة على السيرفر — جرّب تاني'); }
+  /* a failed leave must leave the ride exactly as it is: the server still has you on it, so the
+     screen cannot claim you are out. keep the button live so it can be retried. */
+  try{ await rpc('sekka_ride_leave',{p_token:AUTH.token}); }catch(e){ if(e===SESSION_CHANGED) return; toast('مش عارف أخرج من الرحلة على السيرفر — جرّب تاني'); return; }
   rideApply(null); broadcastRide();
   toast('خرجت من الرحلة');
 }
 async function rideEndServer(){
   if(!AUTH.token) return;
-  try{ await rpc('sekka_ride_end',{p_token:AUTH.token}); }catch(e){ if(e===SESSION_CHANGED) return; toast('الرحلة لسه مسجّلة على السيرفر — اضغط هبوط تاني'); }
+  /* same rule on landing: if the server did not record the end, keep the ride on screen so the
+     landing button still has something to send */
+  try{ await rpc('sekka_ride_end',{p_token:AUTH.token}); }catch(e){ if(e===SESSION_CHANGED) return; toast('الرحلة لسه مسجّلة على السيرفر — اضغط هبوط تاني'); return; }
   rideApply(null); broadcastRide();
 }
 function breakLine(){
@@ -3302,7 +3306,8 @@ function renderCrew(){
     const row=document.createElement('div'); row.className='prow';
     const ic=document.createElement('div'); ic.className='pdot'; ic.textContent='🎈'; ic.style.width='34px'; ic.style.height='34px'; row.appendChild(ic);
     const m=document.createElement('div'); m.className='pmeta';
-    m.innerHTML='<b>'+esc(cr.name)+'</b><span>'+ar(cr.members)+' '+pl(cr.members,'عضو','عضوين','أعضاء')+' · '+ar(cr.trips)+' '+pl(cr.trips,'رحلة مكتملة','رحلتين مكتملتين','رحلات مكتملة')+'</span>';
+    const _kt=(typeof cr.kind==='number'&&cr.kind!==1)?' <span class="tag2 priv">'+kindLabel(cr)+'</span>':'';
+    m.innerHTML='<b>'+esc(cr.name)+_kt+'</b><span>'+ar(cr.members)+' '+pl(cr.members,'عضو','عضوين','أعضاء')+' · '+ar(cr.trips)+' '+pl(cr.trips,'رحلة مكتملة','رحلتين مكتملتين','رحلات مكتملة')+'</span>';
     row.appendChild(m);
     const act=document.createElement('div'); act.className='pact';
     const b=document.createElement('button'); b.className='btn small'; b.textContent='انضم';
