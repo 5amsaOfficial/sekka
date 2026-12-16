@@ -1457,8 +1457,6 @@ function renderCabin(x,o){
         x.setLineDash([4,3]); x.strokeStyle='rgba(121,148,175,.55)'; x.lineWidth=2;
         x.strokeRect(s.x+17,155,44,26); x.setLineDash([]);
         drawText(x,'+',s.x+31,158,2,'rgba(168,191,214,.8)');
-        x.fillStyle='rgba(168,191,214,.65)'; x.font='8px "Noto Sans Arabic",sans-serif'; x.textAlign='center';
-        x.fillText('فاضي',s.x+39,196); x.textAlign='start';
       }
     });
   } else {
@@ -1513,7 +1511,6 @@ function renderCabin(x,o){
   x.fillStyle='#0d1824';x.fillRect(12,232,68,13);
   x.fillStyle='rgba(255,196,92,.5)';x.fillRect(58,235,16,1);x.fillRect(58,238,10,1);
   x.fillStyle='rgba(255,196,92,.10)';x.fillRect(13,233,66,11);
-  drawText(x,'14',16,235,1,'rgba(255,196,92,.95)');
   // ---- warm sunset grade ----
   const wm=x.createLinearGradient(480,0,60,280);
   wm.addColorStop(0,'rgba(255,150,90,.13)');wm.addColorStop(.55,'rgba(255,140,90,.05)');
@@ -1724,7 +1721,7 @@ function updateHud(){
   $('#tripsTop').textContent=numLab(S.trips);
   const rf=$('#railfill'), pm=$('#planemk');
   if(rf) rf.style.width=(S.p*100).toFixed(1)+'%';
-  if(pm) pm.style.left=(S.p*100).toFixed(1)+'%';
+  if(pm) pm.style.left=(100-S.p*100).toFixed(1)+'%';
   document.querySelectorAll('.stop').forEach(d=>{
     d.classList.toggle('done', S.p>=S.route.stops[+d.dataset.i].f-0.001);
   });
