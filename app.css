@@ -477,3 +477,10 @@ footer{font-size:12px;line-height:1.9}
 .wm-l{margin-top:0}
 .panel,.pathbar,.timerbox,.stage,.hero{border:2px solid var(--edge);box-shadow:4px 4px 0 #02060c;background:var(--panel)}
 
+/* 285715: the wordmark is a mark, not body text - kept outside the type scale */
+.herowm b{font-size:46px}
+.herowm span{font-size:21px}
+@media (max-width:520px){.herowm b{font-size:44px}.herowm span{font-size:19px}}
+.wm-a{font-size:23px}
+.wm-l{font-size:12px}
+
