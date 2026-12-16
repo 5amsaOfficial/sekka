@@ -3646,3 +3646,48 @@ initAuth();
   setTimeout(window.__fitCanvases,250);
   setTimeout(window.__fitCanvases,900);
 })();
+
+/* 285726: other-user profile — opened from a friend-search row or a crew member row */
+var UPROF_FROM='scFriends';
+async function openUserProfile(username){
+  if(!AUTH.token||!username) return;
+  var cur=[].slice.call(document.querySelectorAll('.screen')).filter(function(s){return s.classList.contains('on');})[0];
+  if(cur&&cur.id!=='scUser') UPROF_FROM=cur.id;
+  try{
+    var r=await rpc('sekka_user_profile',{p_token:AUTH.token,p_username:username});
+    if(!r||r.error){ toast(r&&r.error==='not_found'?'مش لاقي الحساب ده':'النت مش راضي يوصل'); return; }
+    var u=r.user||{};
+    var nm=document.querySelector('#uName'); if(nm) nm.textContent=u.name||u.username||'—';
+    var us=document.querySelector('#uUser'); if(us) us.textContent='@'+(u.username||'');
+    var tp=document.querySelector('#uTrips'); if(tp) tp.textContent=u.trips||0;
+    var tt=document.querySelector('#uTripsT'); if(tt) tt.textContent=pl(u.trips||0,'رحلة مكتملة','رحلتين مكتملتين','رحلات مكتملة');
+    var mi=document.querySelector('#uMins'); if(mi) mi.textContent=Math.round(u.total_mins||0);
+    var mt=document.querySelector('#uMinsT'); if(mt) mt.textContent=pl(Math.round(u.total_mins||0),'دقيقة في الجو','دقيقتين في الجو','دقايق في الجو');
+    var cv=document.querySelector('#uAvCv'); if(cv) drawAvatar(cv,u.avatar||'pilot',56);
+    var hd=document.querySelector('#uCrewHead'), wr=document.querySelector('#uCrewWrap');
+    if(hd&&wr){
+      wr.textContent='';
+      if(u.crew&&u.crew.name){
+        hd.style.display='';
+        var row=document.createElement('div'); row.className='prow';
+        var meta=document.createElement('div'); meta.className='pmeta';
+        var b=document.createElement('b'); b.textContent=u.crew.name;
+        var sp=document.createElement('span'); sp.textContent=(u.crew.kind===2?'بدعوة فقط':'شلة عامة');
+        meta.appendChild(b); meta.appendChild(sp); row.appendChild(meta); wr.appendChild(row);
+      } else { hd.style.display='none'; }
+    }
+    showScreen('scUser');
+  }catch(e){ if(e!==SESSION_CHANGED) toast('النت مش راضي يوصل'); }
+}
+document.addEventListener('click',function(ev){
+  var t=ev.target;
+  if(!t||!t.closest) return;
+  if(t.closest('button')) return;
+  var row=t.closest('#fSearchWrap .prow')||t.closest('#crewMine .prow');
+  if(!row) return;
+  var un='';
+  var bdi=row.querySelector('bdi'); if(bdi) un=bdi.textContent.replace('@','').trim();
+  if(!un){ var m=(row.textContent||'').match(/@([A-Za-z0-9_]+)/); if(m) un=m[1]; }
+  if(un) openUserProfile(un);
+});
+(function(){ var b=document.querySelector('#uBack'); if(b) b.onclick=function(){ showScreen(UPROF_FROM); }; })();
