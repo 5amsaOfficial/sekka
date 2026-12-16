@@ -2,21 +2,19 @@
 if(!self.__sekkaSW){
 self.__sekkaSW=1;
 /* sekka service worker: push notifications + app shell cache */
-const CACHE='sekka-v285728';
+const CACHE='sekka-v285730';
 
-const SHELL=['./','./app.css?v=285728','./app.js?v=285728','./index.html','./manifest.webmanifest'];
+const SHELL=['./','./app.css?v=285730','./app.js?v=285730','./index.html','./manifest.webmanifest'];
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const c = await caches.open(CACHE);
     try { await c.addAll(SHELL); } catch (_) {}
-    await self.skipWaiting();
   })());
 });
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
     const keys = await caches.keys();
     await Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)));
-    await self.clients.claim();
   })());
 });
 self.addEventListener('fetch', e => {
@@ -25,20 +23,20 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   const isNav = req.mode === 'navigate' || (req.headers.get('accept') || '').indexOf('text/html') >= 0;
-  /* network-first for the page and the code: a deploy must show up on the next load.
-     the cache is a fallback for when the network is gone, never the first answer - a stale app.js
-     after a deploy is invisible to the rider and costs a day of chasing a bug that is not there. */
+  /* cache-first for the page and the code, scoped to this SW version: a tab that is already open keeps
+     the build it started on, and a deploy reaches the rider only once this worker is the active one.
+     a new worker never takes over a live tab. */
   const isCode = isNav || /\/app\.(js|css)$/.test(url.pathname);
   if (isCode) {
     e.respondWith((async () => {
       const cache = await caches.open(CACHE);
+      const hit = await cache.match(isNav ? './index.html' : req);
+      if (hit) return hit;
       try {
         const res = await fetch(req, { cache: 'no-store' });
         if (res && res.ok) { try { await cache.put(isNav ? './index.html' : req, res.clone()); } catch (_) {} }
         return res;
       } catch (_) {
-        const hit = await cache.match(isNav ? './index.html' : req);
-        if (hit) return hit;
         return new Response('offline', { status: 503, headers: { 'Content-Type': 'text/plain' } });
       }
     })());
@@ -66,9 +64,6 @@ function iconUrl(){
     return URL.createObjectURL(new Blob([arr],{type:'image/png'}));
   }catch(e){ return ICON_URL; }
 }
-self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
-
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data ? e.data.text() : '' }; }
