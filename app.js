@@ -3119,17 +3119,15 @@ function renderCrew(){
     addable.forEach(f=>aw.appendChild(prow(f,[{label:'ضيفه',mini:true,fn:()=>addToCrew(f.username)}])));
     return;
   }
-  loadCrewRequests();
-  const lw=$('#crewListWrap'); lw.innerHTML='';
   if(lw && !document.getElementById('crewCodeWrap')){
     const cw=document.createElement('div'); cw.id='crewCodeWrap';
-    const lb=document.createElement('div'); lb.className='sechead'; lb.textContent='عندك كود شلة؟'; cw.appendChild(lb);
-    const rw2=document.createElement('div'); rw2.style.display='flex'; rw2.style.gap='8px'; rw2.style.alignItems='center'; rw2.style.margin='0 0 10px';
-    const inp=document.createElement('input'); inp.id='crewCodeIn'; inp.placeholder='كود الشلة'; inp.maxLength=5; inp.dir='ltr';
-    inp.style.textTransform='uppercase'; inp.style.flex='1'; inp.style.minWidth='0';
-    const bb2=document.createElement('button'); bb2.className='btn small'; bb2.textContent='انضم';
+    const lb=document.createElement('label'); lb.className='fld'; lb.style.marginTop='11px';
+    const sp=document.createElement('span'); sp.textContent='عندك كود شلة؟';
+    const inp=document.createElement('input'); inp.id='crewCodeIn'; inp.placeholder='كود الشلة'; inp.maxLength=5; inp.dir='ltr'; inp.autocomplete='off'; inp.style.textTransform='uppercase';
+    lb.appendChild(sp); lb.appendChild(inp); cw.appendChild(lb);
+    const bb2=document.createElement('button'); bb2.className='btn'; bb2.style.marginTop='10px'; bb2.style.width='100%'; bb2.style.justifyContent='center'; bb2.textContent='انضم';
     bb2.onclick=()=>joinCrewByCode();
-    rw2.appendChild(inp); rw2.appendChild(bb2); cw.appendChild(rw2);
+    cw.appendChild(bb2);
     lw.parentNode.insertBefore(cw, lw);
   }
   if(!CREW.list.length){ const e=document.createElement('div'); e.className='empty'; e.textContent='مفيش شلل عامة لسه. اعمل واحدة وابعت لصحابك.'; lw.appendChild(e); return; }
