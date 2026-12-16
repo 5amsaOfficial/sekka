@@ -1990,19 +1990,22 @@ async function rpc(fn,body){
   const detached=fn==='sekka_logout';
   const entry=detached || fn==='sekka_login' || fn==='sekka_signup';
   if(!entry && (!token || token!==(AUTH.token||tokenGet()))) throw SESSION_CHANGED;
+  /* login and signup belong to the person, not to the session: a background poll that ends a
+     session mid-request must not abort the call that is creating the account */
+  const detachedCall=detached || entry;
   try {
-    const r=await fetch(API+'/'+fn,{method:'POST',headers:{'apikey':AKEY,'Authorization':'Bearer '+AKEY,'Content-Type':'application/json'},body:JSON.stringify(body||{}),...(detached?{}:{signal:AUTH.abort.signal})});
-    if(!r.ok) throw new Error('net');
+    const r=await fetch(API+'/'+fn,{method:'POST',headers:{'apikey':AKEY,'Authorization':'Bearer '+AKEY,'Content-Type':'application/json'},body:JSON.stringify(body||{}),...(detachedCall?{}:{signal:AUTH.abort.signal})});
+    if(!r.ok){ const err=new Error('net'); err.status=r.status; throw err; }
     const result=await r.json();
-    if(!detached && epoch!==AUTH.epoch) throw SESSION_CHANGED;
+    if(!detachedCall && epoch!==AUTH.epoch) throw SESSION_CHANGED;
     /* a session the server no longer honours (revoked, expired, deleted) must tear the account
        down the same way the logout button does, wherever the answer arrives */
-    if(!detached && result && result.error==='no_session' && epoch===AUTH.epoch) endSession();
+    if(!detachedCall && result && result.error==='no_session' && epoch===AUTH.epoch) endSession();
     /* every ride answer carries the server's own clock: stamp it here so the flight never
        depends on the phone's clock, whichever call brought it in */
     if(!detached && result && result.server_now){ RIDE.serverNow=new Date(result.server_now).getTime(); RIDE.serverNowAt=performance.now(); }
     return result;
-  } catch(e){ if(!detached && epoch!==AUTH.epoch) throw SESSION_CHANGED; throw e; }
+  } catch(e){ if(!entry && epoch!==AUTH.epoch) throw SESSION_CHANGED; throw e; }
 }
 const ACCOUNT_CONTENT=[
   'rbLine','rbAv','rjLine','rjAv','rbLine2','rbAv2','rjLine2','rjAv2','friendsHint','crew','stMins','stMinsT','stTrips','stTripsT','stStops','stStopsT','stStreak','landHead','landTitle','landLine','landStops',
@@ -2022,6 +2025,8 @@ function removeAccountStorage(){
     for(const k of keys) if(k && /^(sekka|skystudy)\./.test(k) && !/^(sekka\.build$|sekka\.pref\.)/.test(k)) localStorage.removeItem(k);
   }catch(e){}
 }
+function crewKindOf(c){ return (c&&typeof c.kind==='number')?c.kind:((c&&c.private)?3:1); }
+function kindLabel(c){ var k=crewKindOf(c); return k===3?'خاصة':(k===2?'بدعوة فقط':'عامة'); }
 function resetAccountState(){
   AUTH.epoch++; AUTH.abort.abort(); AUTH.abort=new AbortController(); AUTH.token=null;
   clearInterval(accountPoll); accountPoll=null;
@@ -2094,7 +2099,7 @@ function authBusy(b){
   AUTH.busy=b; const g=$('#authGo'); if(!g)return;
   g.disabled=b; g.textContent=b?'لحظة…':(AUTH.mode==='in'?'دخول':'ابدأ الرحلة ✈️');
 }
-const AUTH_ERR={throttled:'حاول بعد شوية — جرّب تاني بعد 10 دقايق',busy:'مش قادر أعمل حساب دلوقتي، جرّب بعد شوية',taken:'الاسم ده محجوز، جرّب اسم تاني',bad_login:'الاسم أو كلمة السر غلط',bad_password:'كلمة السر 8 حروف على الأقل',bad_username:'اسم المستخدم 3-20 حرف إنجليزي أو رقم أو _',no_session:'الجلسة خلصت، سجّل دخول تاني',bad_name:'الاسم قصير أوي'};
+const AUTH_ERR={throttled:'حاول بعد شوية — جرّب تاني بعد 10 دقايق',busy:'مش قادر أعمل حساب دلوقتي، جرّب بعد شوية',taken:'الاسم ده محجوز. لو ده حسابك، اكتب كلمة السر ودوس دخول.',bad_login:'الاسم أو كلمة السر غلط',bad_password:'كلمة السر 8 حروف على الأقل',bad_username:'اسم المستخدم 3-20 حرف إنجليزي أو رقم أو _',no_session:'الجلسة خلصت، سجّل دخول تاني',bad_name:'الاسم قصير أوي'};
 async function doAuth(){
   if(AUTH.busy) return;
   const u=($('#fUser').value||'').trim(), p=$('#fPass').value||'', n=($('#fName').value||'').trim();
@@ -2110,6 +2115,13 @@ async function doAuth(){
     if(res.error){authErr(AUTH_ERR[res.error]||'مش عارف أعمل الحساب'); authBusy(false);
       const f=(res.error==='taken'||res.error==='bad_username')?$('#fUser'):$('#fPass');
       if(f) f.focus();
+      /* the name is taken: give them the way out instead of leaving them stuck on signup */
+      if(res.error==='taken' && AUTH.mode!=='in'){
+        AUTH.mode='in';
+        document.querySelectorAll('#authTabs .tab').forEach(x=>x.classList.toggle('on',x.dataset.tab==='in'));
+        $('#fNameWrap').style.display='none'; $('#authGo').textContent='دخول';
+        $('#fPass').focus();
+      }
       return;}
     resetAccountState();
     AUTH.token=res.token; tokenSet(res.token); applyUser(res.user); authBusy(false); startAccountPoll();
@@ -2117,7 +2129,12 @@ async function doAuth(){
     showScreen('scHome'); setNav('scHome'); drawHero(); loadInbox(false); loadCrew();
     const epoch=AUTH.epoch;
     requestAnimationFrame(()=>{ if(sessionActive(epoch) && $('#scHome').classList.contains('on')) toast('أهلاً '+res.user.name+' 👋',1500,true); });
-  }catch(e){ authErr('النت مش راضي يوصل، جرّب تاني'); authBusy(false); }
+  }catch(e){
+    authBusy(false);
+    if(e===SESSION_CHANGED || (e&&e.name==='AbortError')){ authErr('حصل تعارض بسيط، دوس تاني'); return; }
+    if(e&&e.status===429){ authErr(AUTH_ERR.throttled); return; }
+    authErr('النت مش راضي يوصل، جرّب تاني');
+  }
 }
 async function refreshMe(){
   const t=tokenGet(); if(!t){AUTH.token=null;return false;}
@@ -3503,7 +3520,7 @@ function renderAdmCrews(){
     const row=document.createElement('div'); row.className='mrow click';
     const ic=document.createElement('div'); ic.className='mavatar'; ic.textContent='🎈'; row.appendChild(ic);
     const m=document.createElement('div'); m.className='pmeta';
-    m.innerHTML='<div class="mname">'+esc(c.name)+(c.private?' <span class="tag2 priv">خاصة</span>':'')+(c.riding?' <span class="tag2 live">في رحلة</span>':'')+'</div>'+
+    m.innerHTML='<div class="mname">'+esc(c.name)+(crewKindOf(c)!==1?' <span class="tag2 priv">'+kindLabel(c)+'</span>':'')+(c.riding?' <span class="tag2 live">في رحلة</span>':'')+'</div>'+
                 '<div class="msub">'+ar(c.members)+' عضو · المالك '+un(c.owner)+'</div>';
     row.appendChild(m);
     const n1=document.createElement('div'); n1.className='mnum';
@@ -3541,12 +3558,12 @@ async function openAdminCrew(id){
 function renderAdminCrew(){
   const d=ADM.detail||{}, c=d.crew||{}, ms=d.members||[], rs=d.rides||[];
   const nm=$('#acName'); if(nm) nm.textContent=c.name||'—';
-  const bd=$('#acBadge'); if(bd){ bd.textContent=c.private?'خاصة':'عامة'; bd.classList.toggle('priv',!!c.private); }
+  const bd=$('#acBadge'); if(bd){ bd.textContent=kindLabel(c); bd.classList.toggle('priv',crewKindOf(c)!==1); }
   const meta=$('#acMeta');
   if(meta){
     const bits=['المالك '+unt(c.owner||'—')];
     if(c.created) bits.push('اتعملت '+fmtWhen(c.created));
-    bits.push(c.private?'شلة خاصة':'شلة عامة');
+    bits.push('شلة '+kindLabel(c));
     meta.textContent=bits.join(' · ');
   }
   admNum('#acMembersN',ms.length); admNum('#acTripsN',c.trips); admNum('#acMinsN',minsLab(c.mins,c.trips));
@@ -3691,7 +3708,7 @@ async function openUserProfile(username){
         var row=document.createElement('div'); row.className='prow';
         var meta=document.createElement('div'); meta.className='pmeta';
         var b=document.createElement('b'); b.textContent=u.crew.name;
-        var sp=document.createElement('span'); sp.textContent=(u.crew.kind===2?'بدعوة فقط':'شلة عامة');
+        var sp=document.createElement('span'); sp.textContent='شلة '+kindLabel(u.crew);
         meta.appendChild(b); meta.appendChild(sp); row.appendChild(meta); wr.appendChild(row);
       } else { hd.style.display='none'; }
     }
