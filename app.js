@@ -1465,10 +1465,12 @@ function renderCabin(x,o){
     seats.forEach((s,i)=>{
       cabinSeat(x,s.x);
       if(i===0){
+        const avId=(typeof AUTH!=='undefined'&&AUTH.user&&AUTH.user.avatar)||'pilot';
+        const avIm=AV_IMG[avId];
+        if(avIm&&avIm.ok){ x.drawImage(avIm, s.x+1, 134, 76, 80); } else { cabinPerson(x,s.x+25,139,2,true); }
         const a2=0.40+0.30*Math.sin(t*3);
         x.strokeStyle='rgba(255,196,92,'+a2.toFixed(2)+')';x.lineWidth=2;
         x.strokeRect(s.x+1,134,76,80);
-        cabinPerson(x,s.x+25,139,2,true);
       } else {
         x.fillStyle='#16263d'; x.fillRect(s.x+14,152,50,32);
         x.fillStyle='#0f1d2c'; x.fillRect(s.x+14,152,50,4);
